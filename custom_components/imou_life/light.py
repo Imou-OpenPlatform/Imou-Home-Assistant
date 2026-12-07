@@ -29,6 +29,7 @@ from pyimouapi.bulb_light import (
     BULB_PROP_SCENE,
     BULB_PROP_SWITCH,
     BULB_PROP_VALUE,
+    BULB_SCENE_WRITE_PROPERTY_IDS,
     BULB_V2_PROPERTY_IDS,
     MAX_KELVIN,
     MIN_KELVIN,
@@ -243,6 +244,26 @@ class ImouBulbLight(ImouEntity, LightEntity):
         return set(BULB_V2_PROPERTY_IDS)
 
     @property
+    def _writable_property_ids(self) -> set[str]:
+        """Polled bulb ids plus scene color/transition when capability allows."""
+        allowed = set(self._supported_property_ids)
+        if self.device.capability_ids is not None:
+            allowed.update(
+                property_id
+                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
+                if property_id in self.device.capability_ids
+            )
+        elif self.device.capability_set is not None:
+            allowed.update(
+                property_id
+                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
+                if property_id in self.device.capability_set.properties
+            )
+        else:
+            allowed.update(BULB_SCENE_WRITE_PROPERTY_IDS)
+        return allowed
+
+    @property
     def _supported_color_modes(self) -> set[ColorMode]:
         """Return modes valid for the device's current property subset."""
         supported_property_ids = self._supported_property_ids
@@ -437,10 +458,11 @@ class ImouBulbLight(ImouEntity, LightEntity):
                 translation_domain=DOMAIN,
                 translation_key="unknown_bulb_effect",
             ) from err
+        writable = self._writable_property_ids
         payload = {
             property_id: value
             for property_id, value in payload.items()
-            if property_id in self._supported_property_ids
+            if property_id in writable
         }
         await self._async_write(payload)
 
@@ -449,7 +471,7 @@ class ImouBulbLight(ImouEntity, LightEntity):
         """Turn the bulb off. Color is left as it was."""
         await self._async_write(properties_for_turn_off())
 
-    async def _async_write(self, payload: dict[str, int]) -> None:
+    async def _async_write(self, payload: dict[str, int | str]) -> None:
         """Send one property map and refresh the light card."""
         try:
             await self.coordinator.device_manager.async_set_bulb_light(

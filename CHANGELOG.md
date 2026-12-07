@@ -21,7 +21,7 @@
 
 #### Changed
 
-- Requires **pyimouapi 2.0.1**, installed automatically with this integration.
+- Requires **pyimouapi 2.0.2**, installed automatically with this integration.
 - Entities are created only for features each device reports on your account (same rule for cameras, plugs, bulbs, and sensors).
 - Unchecked devices under **Configure → Polling and cameras** do not appear in the Home Assistant device list. That page still lists every device on the account so you can check one again later.
 - **Night vision mode** includes **Starlight full-color night vision** on devices that support it.
@@ -37,6 +37,7 @@
 
 #### Fixed
 
+- Choosing a scene on a color bulb applies the same look as the Imou Life app, including animated scenes such as Party and Christmas (#120).
 - The **Live** camera reuses the last still for 30 seconds. Opening it again in that window shows the same picture without spending another snapshot call.
 - **Live** preview and a downloaded snapshot show the whole picture.
 - A camera that cannot list which days have recordings shows a folder for each day, through today in the current month. Open a day to load that day's clips.
@@ -401,7 +402,7 @@
 
 #### 变更
 
-- 需要 **pyimouapi 2.0.1**，随本集成自动安装。
+- 需要 **pyimouapi 2.0.2**，随本集成自动安装。
 - 仅根据账号下每台设备实际支持的功能创建实体（摄像头、插座、灯泡与传感器使用同一规则）。
 - **配置 → 轮询与摄像头** 里没勾选的设备，不会出现在 Home Assistant 的设备列表里。这一页仍列出账号下的全部设备，重新勾选后会再出现。
 - **夜视模式** 在支持的设备上包含 **黑光全彩夜视**。
@@ -417,6 +418,7 @@
 
 #### 修复
 
+- 彩灯选择场景后，灯光效果与乐橙 App 一致，含 Party、Christmas 等动态场景（#120）。
 - **直播** 会将最近一张静止画面保留 30 秒，这段时间内再次打开直接复用，不会重复请求云端抓图。
 - **直播** 的预览和下载的抓图显示完整画面。
 - 不能按月列出有录像的日期时，每一天都有一个文件夹，当前月只到今天。点进某一天再加载当天的片段。
