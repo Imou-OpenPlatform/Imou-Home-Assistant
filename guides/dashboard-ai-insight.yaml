@@ -7,26 +7,28 @@ title: AI Insight
 views:
   - title: AI Briefing
     path: briefing
-    cards:
-      - type: entities
-        title: AI Briefing
-        entities:
-          - entity: select.imou_life_insight_workbench_device
-            name: Camera
-          - entity: input_datetime.imou_insight_briefing_end
-            name: Date
-      - type: markdown
-        title: Daily briefing
-        content: >
-          {{ state_attr('sensor.imou_life_insight_briefing', 'markdown')
-             or states('sensor.imou_life_insight_briefing') }}
-  - title: Smart Messages
-    path: search
-    cards:
-      - type: vertical-stack
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
         cards:
           - type: entities
-            title: Smart Messages
+            entities:
+              - entity: select.imou_life_insight_workbench_device
+                name: Camera
+              - entity: input_datetime.imou_insight_briefing_end
+                name: Date
+          - type: custom:imou-life-insight-briefing-card
+            title: Daily briefing
+            entity: sensor.imou_life_insight_briefing
+  - title: Smart Messages
+    path: search
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: entities
             entities:
               - entity: select.imou_life_insight_workbench_device
                 name: Camera
@@ -58,18 +60,14 @@ views:
                     entity_id: select.imou_life_insight_workbench_device
                   data:
                     page: next
-      - type: markdown
-        title: Results
-        content: >
-          {{ state_attr('sensor.imou_life_insight_search_result', 'markdown')
-             or states('sensor.imou_life_insight_search_result') }}
+          - type: custom:imou-life-insight-search-card
+            title: Results
+            entity: sensor.imou_life_insight_search_result
   - title: Request a trial
     path: trial
+    type: panel
     cards:
-      - type: markdown
-        content: >
-          AI Insight adds search and a daily briefing.
-
-          Plans are opened in the Imou cloud console.
-
-          For questions, add official WhatsApp +86 19106884129.
+      - type: custom:imou-life-insight-trial-card
+        wechat: "17799860785"
+        whatsapp: "+86 19106884129"
+        wechat_label: WeChat

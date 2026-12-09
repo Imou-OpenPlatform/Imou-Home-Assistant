@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import override
+from typing import Any, override
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -204,9 +204,17 @@ class ImouInsightSearchSensor(ImouAccountEntity, SensorEntity):
             runtime.workbench_search_sensor = self
 
     @callback
-    def set_markdown(self, summary: str, markdown: str) -> None:
+    def set_markdown(
+        self,
+        summary: str,
+        markdown: str,
+        panel: dict[str, Any] | None = None,
+    ) -> None:
         self._attr_native_value = summary[:255]
-        self._attr_extra_state_attributes = {"markdown": markdown}
+        attrs: dict[str, Any] = {"markdown": markdown}
+        if panel is not None:
+            attrs["panel"] = panel
+        self._attr_extra_state_attributes = attrs
         self.async_write_ha_state()
 
 
@@ -224,9 +232,17 @@ class ImouInsightBriefingSensor(ImouAccountEntity, SensorEntity):
             runtime.workbench_briefing_sensor = self
 
     @callback
-    def set_briefing(self, summary: str, markdown: str) -> None:
+    def set_briefing(
+        self,
+        summary: str,
+        markdown: str,
+        panel: dict[str, Any] | None = None,
+    ) -> None:
         self._attr_native_value = summary[:255]
-        self._attr_extra_state_attributes = {"markdown": markdown}
+        attrs: dict[str, Any] = {"markdown": markdown}
+        if panel is not None:
+            attrs["panel"] = panel
+        self._attr_extra_state_attributes = attrs
         self.async_write_ha_state()
 
 

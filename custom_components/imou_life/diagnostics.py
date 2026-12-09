@@ -1,8 +1,12 @@
-"""Diagnostics support for Imou Life."""
+"""Diagnostics support for Imou Life.
+
+Reports only state the integration already holds. Never calls the Open API, so
+Download diagnostics stays usable while the cloud is down or setup is retrying.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from importlib.metadata import version
 from typing import Any
 
@@ -19,13 +23,17 @@ from .const import (
     PARAM_APP_ID,
     PARAM_DEVICE_PASSWORDS,
     PARAM_ENABLE_EVENT_PUSH,
-    PARAM_EVENT_PUSH_TYPES,
     PARAM_STATUS,
     PARAM_WEBHOOK_ID,
     PARAM_WEBHOOK_URL,
     imou_life_device_key,
 )
-from .helpers import alarm_pictures_enabled, get_selected_device_ids
+from .helpers import (
+    alarm_pictures_enabled,
+    configured_event_push_types,
+    effective_entry_config,
+    get_selected_device_ids,
+)
 from .pic_thumbnail import (
     native_libs_present,
     native_platform_label,
@@ -36,6 +44,14 @@ from .runtime_data import get_runtime_data
 # Resolved at import time: reading package metadata touches the filesystem and
 # must not run inside the event loop.
 _PYIMOUAPI_VERSION = version("pyimouapi")
+
+
+def _safe(fn: Callable[[], Any], default: Any = None) -> Any:
+    """Return ``default`` when an accessor raises (partial runtime is common)."""
+    try:
+        return fn()
+    except Exception:  # noqa: BLE001 — diagnostics must never 500
+        return default
 
 
 def _redact_id(value: str, keep: int) -> str:
@@ -113,50 +129,79 @@ def _device_key_from_entry(device_entry: DeviceEntry) -> str | None:
     return None
 
 
+def _event_push_block(entry: ConfigEntry, runtime: Any) -> dict[str, Any]:
+    """Configured / subscribed / arrived_unhandled triage for support."""
+    configured = configured_event_push_types(entry)
+    subscribed = (
+        list(runtime.push_subscribed_types)
+        if runtime is not None
+        else []
+    )
+    return {
+        "enabled": bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH)),
+        "webhook_url_configured": bool(entry.options.get(PARAM_WEBHOOK_URL, "")),
+        "configured": configured,
+        # Back-compat for older issue attachments.
+        "event_push_types": configured,
+        "subscribed": subscribed,
+        "base_push": BASE_PUSH_ALWAYS,
+        "selected_devices_count": _safe(
+            lambda: (
+                None
+                if get_selected_device_ids(entry) is None
+                else len(get_selected_device_ids(entry) or [])
+            )
+        ),
+        "recent_msg_type_counts": (
+            dict(runtime.push_msg_type_counts) if runtime is not None else {}
+        ),
+        "last_msg_type": (runtime.push_last_msg_type if runtime is not None else None),
+        "last_received_at": (
+            runtime.push_last_received_at.isoformat()
+            if runtime is not None and runtime.push_last_received_at is not None
+            else None
+        ),
+        "arrived_unhandled": (
+            dict(runtime.push_unhandled_counts) if runtime is not None else {}
+        ),
+        "arrived_unhandled_last_reason": (
+            runtime.push_unhandled_last_reason if runtime is not None else None
+        ),
+        "arrived_unhandled_last_msg_type": (
+            runtime.push_unhandled_last_msg_type if runtime is not None else None
+        ),
+    }
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
     app_id = entry.data.get(PARAM_APP_ID, "")
     webhook_id = entry.data.get(PARAM_WEBHOOK_ID, "")
-    webhook_url = entry.options.get(PARAM_WEBHOOK_URL, "")
-    selected = get_selected_device_ids(entry)
+    selected = _safe(lambda: get_selected_device_ids(entry))
     selected_count = None if selected is None else len(selected)
 
     runtime = get_runtime_data(entry)
     coordinator = runtime.coordinator if runtime is not None else None
-    last_update_success = (
-        coordinator.last_update_success if coordinator is not None else None
+    last_update_success = _safe(
+        lambda: coordinator.last_update_success if coordinator is not None else None
     )
-    devices_by_key = coordinator.devices_by_key if coordinator is not None else {}
-
-    last_received = (
-        runtime.push_last_received_at.isoformat()
-        if runtime is not None and runtime.push_last_received_at is not None
-        else None
-    )
-
-    event_push = {
-        "enabled": bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH)),
-        "webhook_url_configured": bool(webhook_url),
-        "event_push_types": list(entry.options.get(PARAM_EVENT_PUSH_TYPES, [])),
-        "base_push": BASE_PUSH_ALWAYS,
-        "selected_devices_count": selected_count,
-        "recent_msg_type_counts": (
-            dict(runtime.push_msg_type_counts) if runtime is not None else {}
+    devices_by_key = _safe(
+        lambda: (
+            coordinator.devices_by_key if coordinator is not None else {}
         ),
-        "last_msg_type": (runtime.push_last_msg_type if runtime is not None else None),
-        "last_received_at": last_received,
-    }
+        {},
+    )
 
     return {
-        "app_id": _redact_id(app_id, 4),
+        "app_id": _redact_id(str(app_id), 4),
         "api_url": entry.data.get(PARAM_API_URL),
         "selected_devices_count": selected_count,
-        "coordinator_device_count": len(devices_by_key),
+        "coordinator_device_count": len(devices_by_key or {}),
         "event_push_enabled": bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH)),
-        "webhook_id": _redact_id(webhook_id, 8),
-        "webhook_url_configured": bool(webhook_url),
+        "webhook_id": _redact_id(str(webhook_id), 8),
+        "webhook_url_configured": bool(entry.options.get(PARAM_WEBHOOK_URL, "")),
         "last_update_success": last_update_success,
         "pyimouapi_version": _PYIMOUAPI_VERSION,
         "attach_decrypted_thumbnail": alarm_pictures_enabled(entry.options),
@@ -166,7 +211,16 @@ async def async_get_config_entry_diagnostics(
         "native_platform": native_platform_label(),
         "native_platform_supported": native_platform_supported(),
         "device_password_serials": _device_password_serials(entry.options),
-        "event_push": event_push,
+        "effective": effective_entry_config(entry),
+        "event_push": _event_push_block(entry, runtime),
+        "write_refusals": _safe(
+            lambda: (
+                coordinator.write_refusals.as_diagnostics()
+                if coordinator is not None
+                else []
+            ),
+            [],
+        ),
     }
 
 
@@ -177,10 +231,15 @@ async def async_get_device_diagnostics(
     device_key = _device_key_from_entry(device_entry)
     runtime = get_runtime_data(entry)
     coordinator = runtime.coordinator if runtime is not None else None
-    devices_by_key = coordinator.devices_by_key if coordinator is not None else {}
-    device = devices_by_key.get(device_key) if device_key else None
+    devices_by_key = _safe(
+        lambda: (
+            coordinator.devices_by_key if coordinator is not None else {}
+        ),
+        {},
+    )
+    device = (devices_by_key or {}).get(device_key) if device_key else None
 
-    selected_ids = get_selected_device_ids(entry)
+    selected_ids = _safe(lambda: get_selected_device_ids(entry))
     if device is not None:
         selected = None if selected_ids is None else device.device_id in selected_ids
         return _device_diagnostics_payload(device, selected=selected, present=True)

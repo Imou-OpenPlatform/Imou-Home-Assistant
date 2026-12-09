@@ -43,6 +43,7 @@ from .helpers import (
     get_selected_device_ids,
 )
 from .pic_thumbnail import async_remember_picture_passwords
+from .refusals import WriteRefusalMemory
 from .repairs import async_delete_quota_issue, async_notify_imou_api_error
 from .runtime_data import ImouRuntimeData, get_runtime_data
 
@@ -116,6 +117,8 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
         self._last_discovery: float | None = None
         self._v2_state_snapshots: set[str] = set()
         self.new_device_callbacks: list[Callable[[list[ImouHaDevice]], None]] = []
+        self.write_refusals = WriteRefusalMemory()
+        self._device_write_locks: dict[str, asyncio.Lock] = {}
 
     @property
     def devices(self) -> list[ImouHaDevice]:
@@ -126,6 +129,10 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
     def device_manager(self) -> ImouHaDeviceManager:
         """Underlying pyimouapi device manager."""
         return self._device_manager
+
+    def device_write_lock(self, device_key: str) -> asyncio.Lock:
+        """Return the per-device lock that serialises cloud writes."""
+        return self._device_write_locks.setdefault(device_key, asyncio.Lock())
 
     def get_device(self, device_key: str) -> ImouHaDevice | None:
         """Return the current device for device_key, if still on the account."""

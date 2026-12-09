@@ -35,12 +35,21 @@ Two things worth knowing:
 - **Self-signed certificates.** A phone that does not trust the certificate can refuse to download the alarm picture even though the notification itself arrives. Use a certificate the phone trusts.
 - **Reverse proxy on a different hostname, port, or path.** Leave the network setting alone and type the address your proxy exposes into **Callback URL**; that field always wins over the generated one.
 
+### How data is updated
+
+Two separate paths — do not read one as the other:
+
+| Path | What it carries | Timing |
+| --- | --- | --- |
+| **Alarm push** (webhook) | Motion, calls, capability alarms, online/offline, and anything driven by them (notifications, alarm pictures, record on alarm) | Arrives as soon as the Imou cloud POSTs; the polling interval has no effect |
+| **Status polling** | Switch / select / sensor values that are not pushed | Every polling interval (default 300 s). A change made in the Imou app can take up to one interval to appear here |
+
 ### Polling and cameras
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| Enable status polling | Periodically refresh device state from the cloud. Off means entity states can go stale; setup and reload still fetch the device list once. | On |
-| Polling interval | Seconds between refreshes, 30–900. Ignored while polling is off. | 300 |
+| Enable status polling | Periodically refresh device state from the cloud. Off means entity states can go stale; setup and reload still fetch the device list once. Does not stop alarm push. | On |
+| Polling interval | Seconds between refreshes, 30–900. Ignored while polling is off. Does not delay alarms. | 300 |
 
 **Camera defaults** on the same page:
 
@@ -196,12 +205,21 @@ Alarm notifications include detected targets and a picture description when the 
 - **自签证书。** 手机不信任证书时，通知本身能到，但图片可能拒绝下载。请使用手机信任的证书。
 - **反向代理的主机名、端口或路径不同。** 网络设置照原样放着，把代理对外暴露的地址直接填进 **回调地址**，这个字段永远优先于自动生成的地址。
 
+### 数据如何更新
+
+两条路径，不要混读：
+
+| 路径 | 带什么 | 时机 |
+| --- | --- | --- |
+| **告警推送**（Webhook） | 移动侦测、来电、能力告警、上下线，以及由其驱动的通知、告警图片、告警时录像 | Imou 云一 POST 就到；与轮询间隔无关 |
+| **状态轮询** | 未被推送的开关 / 选择 / 传感器数值 | 按轮询间隔（默认 300 秒）。在乐橙 App 里改的设置最多等一轮才出现在 HA |
+
 ### 轮询与摄像头
 
 | 选项 | 作用 | 默认 |
 | --- | --- | --- |
-| 启用状态轮询 | 定期从云端刷新设备状态。关闭后实体状态可能过期；但初始化和重新加载仍会拉取一次设备列表。 | 开 |
-| 轮询间隔 | 两次刷新之间的秒数，30–900。轮询关闭时此项无效。 | 300 |
+| 启用状态轮询 | 定期从云端刷新设备状态。关闭后实体状态可能过期；但初始化和重新加载仍会拉取一次设备列表。不会停止告警推送。 | 开 |
+| 轮询间隔 | 两次刷新之间的秒数，30–900。轮询关闭时此项无效。不会推迟告警。 | 300 |
 
 同一页里的 **摄像头默认**：
 

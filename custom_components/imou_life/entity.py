@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from datetime import datetime
 from typing import Any, NoReturn, override
 
@@ -14,7 +14,11 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException, InvalidAppIdOrSecretException
+from pyimouapi.exceptions import (
+    ImouException,
+    InvalidAppIdOrSecretException,
+    RequestFailedException,
+)
 from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
 
 from .const import (
@@ -26,6 +30,7 @@ from .const import (
 )
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .devices import imou_device_info
+from .refusals import is_permanent_write_refusal
 from .repairs import async_notify_imou_api_error
 
 
@@ -107,6 +112,42 @@ class ImouEntity(CoordinatorEntity[ImouDataUpdateCoordinator]):
             translation_key=translation_key,
             translation_placeholders={"error": err.message},
         ) from err
+
+    async def _async_device_write(
+        self,
+        operation: Callable[[], Awaitable[Any]],
+        *,
+        translation_key: str,
+    ) -> None:
+        """Run a cloud write under the per-device lock, with refusal memory."""
+        refusals = self.coordinator.write_refusals
+        if refusals.is_refused(self._device_key, self._entity_type):
+            code = refusals.reason(self._device_key, self._entity_type) or "refused"
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key=translation_key,
+                translation_placeholders={"error": code},
+            )
+        async with self.coordinator.device_write_lock(self._device_key):
+            if refusals.is_refused(self._device_key, self._entity_type):
+                code = refusals.reason(self._device_key, self._entity_type) or "refused"
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key=translation_key,
+                    translation_placeholders={"error": code},
+                )
+            try:
+                await operation()
+            except RequestFailedException as err:
+                if is_permanent_write_refusal(err.api_code):
+                    refusals.remember(
+                        self._device_key,
+                        self._entity_type,
+                        err.api_code or "unknown",
+                    )
+                self._raise_imou_ha_error(err, translation_key)
+            except ImouException as err:
+                self._raise_imou_ha_error(err, translation_key)
 
 
 class ImouAlarmPushEntity(ImouEntity):

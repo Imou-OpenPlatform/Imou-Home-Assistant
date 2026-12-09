@@ -738,6 +738,7 @@ async def async_handle_imou_webhook(
     entry, runtime = entry_and_runtime
     if not entry.options.get(PARAM_ENABLE_EVENT_PUSH):
         _LOGGER.debug("Push is disabled, ignoring event")
+        runtime.record_unhandled_push("push_disabled", msg_type_raw)
         return web.Response(status=200, text="ok")
 
     if not _accepted_push(entry, msg_type_raw):
@@ -745,6 +746,7 @@ async def async_handle_imou_webhook(
             "Ignoring push %r (not an accepted v2 capability event or device status)",
             msg_type_raw,
         )
+        runtime.record_unhandled_push("type_not_accepted", msg_type_raw)
         return web.Response(status=200, text="ok")
 
     # Filter: None = all devices; [] = none; otherwise allow-list.
@@ -752,6 +754,7 @@ async def async_handle_imou_webhook(
     # before the full reload finishes (same race as enable_event_push).
     if device_id and device_id in get_excluded_device_ids(entry):
         _LOGGER.debug("Ignoring push from excluded device %s", device_id)
+        runtime.record_unhandled_push("excluded_device", msg_type_raw)
         return web.Response(status=200, text="ok")
 
     selected_devices = get_selected_device_ids(entry)
@@ -763,6 +766,7 @@ async def async_handle_imou_webhook(
             device_id,
             selected_devices,
         )
+        runtime.record_unhandled_push("unselected_device", msg_type_raw)
         return web.Response(status=200, text="ok")
 
     msg_type = event_data.get("msg_type")
@@ -790,6 +794,7 @@ async def async_handle_imou_webhook(
             device_id,
             event_data.get("msg_type"),
         )
+        runtime.record_unhandled_push("no_ha_device", msg_type)
         return web.Response(status=200, text="ok")
 
     event_data["device_name"] = ha_device_name
@@ -802,6 +807,7 @@ async def async_handle_imou_webhook(
                 device_id,
                 msg_type,
             )
+            runtime.record_unhandled_push("capability_not_allowed", msg_type)
             return web.Response(status=200, text="ok")
 
     # ACK first so Imou does not stop pushing while we resolve/notify. The task is

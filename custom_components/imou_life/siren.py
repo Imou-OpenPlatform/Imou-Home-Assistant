@@ -8,7 +8,6 @@ from homeassistant.components.siren import SirenEntity, SirenEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pyimouapi.const import PARAM_SIREN_START, PARAM_SIREN_STOP
-from pyimouapi.exceptions import ImouException
 from pyimouapi.ha_device import ImouHaDevice
 
 from .const import PARAM_SIREN, SIREN_OFF_DELAY
@@ -95,12 +94,13 @@ class ImouSiren(ImouAlarmPushEntity, SirenEntity):
         button_type = PARAM_SIREN_START if enable else PARAM_SIREN_STOP
         if button_type not in self.device.buttons:
             return
-        try:
+
+        async def _op() -> None:
             await self.coordinator.device_manager.async_press_button(
                 self.device,
                 button_type,
                 0,
             )
-        except ImouException as err:
-            self._raise_imou_ha_error(err, "button_press_failed")
+
+        await self._async_device_write(_op, translation_key="button_press_failed")
         self._set_push_state(enable, auto_off=enable)

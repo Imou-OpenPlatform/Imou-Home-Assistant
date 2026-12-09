@@ -45,6 +45,7 @@ def test_briefing_follows_the_date_without_a_refresh_button() -> None:
     briefing = config["views"][0]
     assert briefing["path"] == "briefing"
     assert briefing["title"] == "AI简报"
+    assert briefing["type"] == "sections"
     rendered = str(briefing)
     assert "input_datetime.imou_insight_briefing_end" in rendered
     assert "refresh_ai_insight_briefing" not in rendered
@@ -52,7 +53,7 @@ def test_briefing_follows_the_date_without_a_refresh_button() -> None:
 
 
 def test_trial_page_shows_the_dialog_copy_without_a_button() -> None:
-    """Trial sits beside Briefing and Search, with the dialog text on the page."""
+    """Trial sits beside Briefing and Search, with the carousel card on the page."""
     config = _config()
     trial = config["views"][2]
     assert [view["path"] for view in config["views"]] == [
@@ -62,14 +63,19 @@ def test_trial_page_shows_the_dialog_copy_without_a_button() -> None:
     ]
     assert trial["title"] == "申请试用"
     assert len(trial["cards"]) == 1
-    rendered = trial["cards"][0]["content"]
-    assert "✨" in rendered
-    assert "WhatsApp" in rendered
-    assert "start a trial" in rendered
-    assert "button" not in rendered
-    search = config["views"][1]["cards"][0]
-    assert search["type"] == "vertical-stack"
-    search_cards = search["cards"]
+    card = trial["cards"][0]
+    assert card["type"] == "custom:imou-life-insight-trial-card"
+    assert card["whatsapp"] == "+86 19106884129"
+    assert card["wechat"] == "17799860785"
+    search_view = config["views"][1]
+    assert search_view["type"] == "sections"
+    assert search_view["max_columns"] == 1
+    sections = search_view["sections"]
+    assert len(sections) == 1
+    workbench = sections[0]
+    assert workbench["type"] == "grid"
+    search_cards = workbench["cards"]
+    assert search_cards[-1]["type"] == "custom:imou-life-insight-search-card"
     actions = [
         button["tap_action"]
         for card in search_cards
@@ -86,7 +92,7 @@ def test_trial_page_shows_the_dialog_copy_without_a_button() -> None:
         {"type": "section", "label": "End date"},
         {"entity": "input_datetime.imou_insight_search_end", "name": " "},
     ]
-    rendered = str(search)
+    rendered = str(search_view)
     assert "input_datetime.imou_insight_search_begin" in rendered
     assert "input_datetime.imou_insight_search_end" in rendered
     assert {action["service"] for action in actions} == {"imou_life.search_ai_alarms"}
@@ -118,9 +124,11 @@ def test_several_accounts_pick_the_account_before_the_camera() -> None:
         copy=copy,
         account_entity="input_select.imou_insight_account",
     )
-    search = config["views"][1]["cards"][0]
-    assert search["type"] == "vertical-stack"
-    shared = search["cards"][0]["entities"]
+    search = config["views"][1]
+    assert search["type"] == "sections"
+    assert search["max_columns"] == 1
+    workbench = search["sections"][0]["cards"]
+    shared = workbench[0]["entities"]
     assert shared[0:2] == [
         {"type": "section", "label": "账号"},
         {"entity": "input_select.imou_insight_account", "name": " "},
@@ -139,7 +147,17 @@ def test_several_accounts_pick_the_account_before_the_camera() -> None:
         "Start date",
         "End date",
     ]
-    switches = [card for card in search["cards"][1:] if card["type"] == "conditional"]
+    switches = [
+        card
+        for card in workbench
+        if card["type"] == "conditional"
+        and "search_ai_alarms" in str(card)
+    ]
+    results = [
+        card
+        for card in workbench
+        if card["type"] == "conditional" and "insight-search-card" in str(card)
+    ]
     assert [card["conditions"][0]["state"] for card in switches] == [
         "Imou Life Official (lc27d0)",
         "Imou Life Official (lc1e8f)",
@@ -150,10 +168,12 @@ def test_several_accounts_pick_the_account_before_the_camera() -> None:
         "Next",
     ]
     assert first_actions[1]["tap_action"]["target"] == {"entity_id": "select.sg"}
-    result_cards = config["views"][1]["cards"][1:]
-    assert all(card["type"] == "conditional" for card in result_cards)
-    assert "sensor.search_cn" not in str(result_cards[0])
-    briefing_rows = config["views"][0]["cards"][0]["entities"]
+    assert "sensor.search_sg" in str(results[0])
+    assert "sensor.search_cn" not in str(results[0])
+    briefing = config["views"][0]
+    assert briefing["type"] == "sections"
+    assert briefing["max_columns"] == 1
+    briefing_rows = briefing["sections"][0]["cards"][0]["entities"]
     assert briefing_rows[0:2] == [
         {"type": "section", "label": "账号"},
         {"entity": "input_select.imou_insight_account", "name": " "},

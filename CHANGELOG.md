@@ -2,6 +2,13 @@
 
 ## English
 
+### [2.0.2]
+
+#### Changed
+
+- **AI Briefing** and **Smart Messages** use richer result cards: risk summary, hourly breakdown, and alarm bars on the briefing; search hits with thumbnails, labels, and a 10-step risk bar. Tap a thumbnail to open a larger picture. A quiet day shows only the status line—not empty charts.
+- Docs clarify that **alarm push** arrives as soon as the cloud posts; **status polling** only refreshes switch/sensor values and does not delay alarms.
+
 ### [2.0.0]
 
 #### Breaking
@@ -382,6 +389,13 @@
 ---
 
 ## 中文
+
+### [2.0.2]
+
+#### 变更
+
+- **AI简报** 与 **智慧消息** 使用更丰富的结果卡：简报含风险摘要、分时段统计与告警条；搜索结果带缩略图、标签与 10 格风险条。点缩略图可看大图。当天无告警时只显示状态，不再铺空图表。
+- 文档说明 **告警推送** 随云端到达；**状态轮询** 只刷新开关/传感器数值，不会推迟告警。
 
 ### [2.0.0]
 

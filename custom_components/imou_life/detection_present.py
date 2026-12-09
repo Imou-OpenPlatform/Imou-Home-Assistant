@@ -57,6 +57,16 @@ def seen_line(labels: dict[str, str], tags: list[str]) -> str:
     return f"**{heading}** {' · '.join(names)}"
 
 
+def first_tag_chip(labels: dict[str, str], tags: list[str]) -> str:
+    """First detection label without the icon, for compact result chips."""
+    names = _seen_names(labels, tags)
+    if not names:
+        return ""
+    first = names[0]
+    parts = first.split(" ", 1)
+    return parts[1] if len(parts) > 1 else first
+
+
 def confidence_line(labels: dict[str, str], score: float) -> str:
     """How sure a capture-and-detect result is, on the same 10-step bar."""
     word_key = _sure_word_key(score)

@@ -81,8 +81,9 @@ The link yields a zip. After you extract it, the two libraries are under `Open-P
   - **Configure** menu: **Polling and cameras**, **Alarm push and notifications**, and **Bind a new device**; each section saves independently and hands you back to the menu, which shows what is currently on. Alarm pictures are decrypted on this Home Assistant. Clip length for **Record on alarm** is on **Alarm push and notifications**
   - Login aligned with Home Assistant Core: **server region** dropdown (Imou Life default, Singapore, Europe, North America, China)
   - UI available in English, Simplified Chinese, German, French, and Italian (follows Home Assistant language)
-  - Built on [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.1 for Open Platform API access
+  - Built on [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.2 for Open Platform API access
 * **Event push & automations**
+  - Alarms arrive over the webhook as soon as the cloud POSTs; status polling only refreshes switch/sensor values and does not delay alarms. Details: [Configure reference — How data is updated](guides/configuration.md#english)
   - Optional webhook callback for real-time messages from Imou cloud (requires public HA URL or manual callback URL)
   - **Configure → Alarm push and notifications** — callback URL (suggested URL; replace hostname and port if it is not public), message types, and phone notify.
   - Home Assistant events: `imou_life_event` (all accepted pushes), `imou_life_alarm` (alarm-type only)
@@ -234,13 +235,14 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
   - **配置** 菜单：**轮询与摄像头**、**告警推送与通知**、**绑定新设备**；每一项可独立保存并回到菜单，菜单会显示当前哪些已开启。告警图片在本机解密。**告警时录像** 的时长在 **告警推送与通知** 里设置
   - 登录界面与 Home Assistant Core 对齐：**服务器区域**（Imou Life 默认、新加坡、欧洲、北美、中国）
   - 界面支持英语、简体中文、德语、法语、意大利语（跟随 Home Assistant 语言设置）
-  - 基于 [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.1 访问开放平台 API
+  - 基于 [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.2 访问开放平台 API
 * **事件推送与自动化**
   - 可选 Webhook 回调接收 Imou 云端实时消息（需公网可访问的 HA 地址或手动填写回调 URL）
   - **配置 → 告警推送与通知** — 回调地址（建议地址；不可达时改主机名和端口）、消息类型、手机通知。
   - Home Assistant 事件：`imou_life_event`（所有已接受推送）、`imou_life_alarm`（仅告警类）
   - 可选告警通知：在 **配置 → 告警推送与通知** 中选择 Companion App 等通知目标（默认网页通知栏与 Companion App 服务，手机不会收到两条）；某台不想推可在设备页关掉 **告警时通知**（默认开）。Companion App：点通知打开该设备在 Home Assistant 中的设备页
   - 告警图片在本机解密（**仅 linux x86-64**）。[自行下载官方库](#获取官方解密库)，把两个 `.so` 放到 `/config/imou_life/native/`。许多移动侦测推送没有图片 URL，此时仍为纯文本。完整步骤：[配置项参考](guides/configuration.md#zh-hans)
+  - 告警经 Webhook 即时到达；状态轮询只刷新开关/传感器数值，不会推迟告警。说明见 [配置项参考 — 数据如何更新](guides/configuration.md#zh-hans)
   - 可选择推送消息类型（**设备能力事件** 与 **设备上下线**）。勾选 **设备能力事件** 时，智能插座、灯泡、传感器等通过实时状态推送即时更新，不再按轮询间隔拉取；消息也会同步到乐橙 App
   - **告警时录像** — 内置：每路镜头一个开关（默认关），时长在 **配置 → 告警推送与通知**。片段保存在媒体目录，在媒体浏览器查看。不用写 YAML 自动化。完整步骤：[配置项参考](guides/configuration.md#record-on-alarm-zh)
 * **摄像头**

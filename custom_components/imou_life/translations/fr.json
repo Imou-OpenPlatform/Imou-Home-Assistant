@@ -792,18 +792,54 @@
   },
   "services": {
     "control_move_ptz": {
-      "name": "Contrôler le PTZ",
-      "description": "Contrôler la rotation PTZ",
+      "name": "Control PTZ",
+      "description": "Control PTZ rotation",
       "fields": {
         "duration": {
-          "name": "Durée",
-          "description": "Durée de rotation PTZ"
+          "name": "Duration",
+          "description": "PTZ rotation duration"
         }
       }
     },
     "device_snap_detect": {
-      "name": "Capture et détection",
-      "description": "Prend une image et lance la détection. Le volet de notifications et les téléphones connectés affichent l'image. Un cadre et le résultat ne sont ajoutés que lorsque le résultat est sûr à au moins 85 %."
+      "name": "Capture and detect",
+      "description": "Take a picture and run detection. The notification drawer and signed-in phone apps show the picture. A box and the detection result are included only when the result is at least 85% sure."
+    },
+    "search_ai_alarms": {
+      "name": "Search AI Insight alarms",
+      "description": "Search AI Insight alarm history for a camera channel by keyword and date range.",
+      "fields": {
+        "keyword": {
+          "name": "Keyword",
+          "description": "What to search for"
+        },
+        "begin_date": {
+          "name": "Begin date",
+          "description": "First day to include"
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day to include"
+        },
+        "days": {
+          "name": "Days",
+          "description": "Look-back window when dates are omitted"
+        },
+        "page": {
+          "name": "Page",
+          "description": "Load the next page of results"
+        }
+      }
+    },
+    "refresh_ai_insight_briefing": {
+      "name": "Refresh AI Insight briefing",
+      "description": "Reload the daily AI Insight briefing for a camera channel.",
+      "fields": {
+        "end_date": {
+          "name": "End date",
+          "description": "Briefing day to load"
+        }
+      }
     }
   },
   "exceptions": {

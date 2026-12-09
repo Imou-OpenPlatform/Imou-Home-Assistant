@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 from pathlib import Path
 
 from aiohttp import web
@@ -20,6 +21,7 @@ _WWW = Path(__file__).parent / "www"
 _SCRIPTS = (
     ("trial-dialog.js", "imou_life:trial_dialog", 3),
     ("insight-form.js", "imou_life:insight_form", 1),
+    ("insight-panel-cards.js", "imou_life:insight_panel_cards", 10),
 )
 
 
@@ -27,30 +29,25 @@ def _module_url(filename: str, version: int) -> str:
     return f"{_STATIC_URL}/{filename}?v={version}"
 
 
-def _make_script_view(filename: str, view_name: str) -> type[HomeAssistantView]:
-    script_path = _WWW / filename
+class ImouInsightStaticView(HomeAssistantView):
+    """Serve one AI Insight static file with no-store."""
 
-    class ImouInsightScriptView(HomeAssistantView):
-        """Serve one AI Insight script with no-store."""
+    requires_auth = False
+    url = _STATIC_URL + r"/{filename:[\w.\-]+}"
+    name = "imou_life:insight_static"
 
-        requires_auth = False
-        url = f"{_STATIC_URL}/{filename}"
-        name = view_name
-
-        async def get(self, request: web.Request) -> web.Response:
-            """Return the current script with no-store."""
-            body = await request.app["hass"].async_add_executor_job(
-                script_path.read_bytes
-            )
-            return web.Response(
-                body=body,
-                content_type="text/javascript",
-                charset="utf-8",
-                headers={"Cache-Control": "no-store"},
-            )
-
-    ImouInsightScriptView.__name__ = f"ImouInsight_{filename.replace('.', '_')}"
-    return ImouInsightScriptView
+    async def get(self, request: web.Request, filename: str) -> web.Response:
+        """Return a file from www/, rejecting path traversal."""
+        path = (_WWW / filename).resolve()
+        if not path.is_relative_to(_WWW.resolve()) or not path.is_file():
+            raise web.HTTPNotFound
+        body = await request.app["hass"].async_add_executor_job(path.read_bytes)
+        content_type, _encoding = mimetypes.guess_type(filename)
+        return web.Response(
+            body=body,
+            content_type=content_type or "application/octet-stream",
+            headers={"Cache-Control": "no-store"},
+        )
 
 
 async def async_register_insight_trial_frontend(hass: HomeAssistant) -> bool:
@@ -67,8 +64,8 @@ async def async_register_insight_trial_frontend(hass: HomeAssistant) -> bool:
         return False
 
     try:
-        for filename, view_name, version in _SCRIPTS:
-            hass.http.register_view(_make_script_view(filename, view_name)())
+        hass.http.register_view(ImouInsightStaticView())
+        for filename, _view_name, version in _SCRIPTS:
             frontend.add_extra_js_url(hass, _module_url(filename, version))
     except (KeyError, RuntimeError):
         _LOGGER.warning("Unable to register the optional AI Insight frontend")

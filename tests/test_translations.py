@@ -14,6 +14,7 @@ LANGUAGE_FILES = sorted((COMPONENT_DIR / "translations").glob("*.json"))
 RAISED_KEY_RE = re.compile(
     r"translation_domain=DOMAIN,\s*\n\s*translation_key=\"([^\"]+)\""
     r"|_raise_imou_ha_error\(\w+,\s*\"([^\"]+)\""
+    r"|_async_device_write\([^)]*translation_key=\"([^\"]+)\""
 )
 PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
 

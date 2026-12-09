@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from .coordinator import ImouDataUpdateCoordinator
 
 _MAX_PUSH_MSG_TYPE_KEYS = 50
+_MAX_UNHANDLED_REASON_KEYS = 20
 
 
 @dataclass
@@ -34,6 +35,12 @@ class ImouRuntimeData:
     push_msg_type_counts: dict[str, int] = field(default_factory=dict)
     push_last_msg_type: str | None = None
     push_last_received_at: datetime | None = None
+    # Last callback types successfully written to the Imou cloud (selector keys).
+    push_subscribed_types: list[str] = field(default_factory=list)
+    # Pushes that reached HA but were dropped locally, keyed by reason.
+    push_unhandled_counts: dict[str, int] = field(default_factory=dict)
+    push_unhandled_last_reason: str | None = None
+    push_unhandled_last_msg_type: str | None = None
     local_record_started_at: dict[str, float] = field(default_factory=dict)
     pic_decoder: LCOpenPicDecoder | None = None
     pic_decoder_failed: bool = False
@@ -76,6 +83,28 @@ class ImouRuntimeData:
         )
         self.push_last_msg_type = display
         self.push_last_received_at = datetime.now(UTC)
+
+    def record_unhandled_push(
+        self, reason: str, msg_type: str | None = None
+    ) -> None:
+        """Record a push that arrived but was not applied locally."""
+        count_key = reason or "_unknown"
+        if (
+            count_key not in self.push_unhandled_counts
+            and len(self.push_unhandled_counts) >= _MAX_UNHANDLED_REASON_KEYS
+        ):
+            count_key = "_other"
+        self.push_unhandled_counts[count_key] = (
+            self.push_unhandled_counts.get(count_key, 0) + 1
+        )
+        self.push_unhandled_last_reason = reason or "_unknown"
+        self.push_unhandled_last_msg_type = (
+            msg_type if msg_type is not None else "_unknown"
+        )
+
+    def set_push_subscribed_types(self, types: list[str]) -> None:
+        """Remember the callback types last written to the cloud."""
+        self.push_subscribed_types = list(types)
 
 
 def get_runtime_data(entry: ConfigEntry) -> ImouRuntimeData | None:

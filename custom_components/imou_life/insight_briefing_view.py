@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from pyimouapi.insight.statistics import (
     DailyAlarmRollup,
@@ -26,6 +27,27 @@ _SERIES_EN = (
     ("Package", "package", "#7c6bb0"),
     ("Total", "total", "#4c5d73"),
 )
+# Panel card colors match the trial mock (index.1.html).
+_PANEL_SERIES_ZH = (
+    ("人", "human", "#03a9f4"),
+    ("车", "vehicle", "#ff9800"),
+    ("宠物", "pet", "#4caf50"),
+    ("包裹", "package", "#7e57c2"),
+    ("全部", "total", "#4c5d73"),
+)
+_PANEL_SERIES_EN = (
+    ("Person", "human", "#03a9f4"),
+    ("Vehicle", "vehicle", "#ff9800"),
+    ("Pet", "pet", "#4caf50"),
+    ("Package", "package", "#7e57c2"),
+    ("Total", "total", "#4c5d73"),
+)
+_TIMING_TO_SERIES = {
+    "humanAlarm": "human",
+    "carAlarm": "vehicle",
+    "petAlarm": "pet",
+    "packageAlarm": "package",
+}
 _EVENT_ZH = {
     "ELDERLY_APPEAR": "老人出现",
     "PACKAGE_APPEAR": "包裹出现",
@@ -128,6 +150,113 @@ def briefing_card(
         return _summary(briefing, chinese), title
     url = _write_chart(folder, entry_id, briefing, language)
     return _summary(briefing, chinese), f"![{title}]({url})"
+
+
+def briefing_panel(briefing: InsightBriefing, language: str = "zh") -> dict[str, Any]:
+    """Structured series, hour grid, and risk notes for the custom briefing card."""
+    chinese = _chinese(language)
+    copy = _copy(chinese)
+    if not briefing.daily:
+        text = "这段时间没有简报。" if chinese else "No briefing for this period."
+        return {
+            "where": "",
+            "total": 0,
+            "series": [],
+            "hours": [],
+            "risks": [],
+            "headline": text,
+            "calm": True,
+            "empty": True,
+        }
+    day = briefing.daily[0]
+    counts = _panel_counts(day)
+    series_table = _PANEL_SERIES_ZH if chinese else _PANEL_SERIES_EN
+    series = [
+        {
+            "key": key,
+            "label": label,
+            "count": counts[key],
+            "color": color,
+        }
+        for label, key, color in series_table
+    ]
+    sentences = [risk.text for risk in day.risks if risk.text]
+    calm = not sentences
+    if (
+        day.total == 0
+        and not sentences
+        and not any(counts[key] for key in ("human", "vehicle", "pet", "package"))
+    ):
+        headline = copy["quiet"]
+    else:
+        headline = sentences[0] if sentences else copy["headline"]
+    return {
+        "where": _display_date(day.date),
+        "total": day.total,
+        "series": series,
+        "hours": _panel_hours(day, chinese),
+        "risks": _panel_risks(day, copy),
+        "headline": headline,
+        "calm": calm,
+        "empty": False,
+    }
+
+
+def _panel_counts(day: DailyAlarmRollup) -> dict[str, int]:
+    """Prefer direct category fields; otherwise sum the hour buckets."""
+    counts = {
+        "human": day.human,
+        "vehicle": day.vehicle,
+        "pet": day.pet,
+        "package": day.package,
+        "total": day.total,
+    }
+    if any(counts[key] for key in ("human", "vehicle", "pet", "package")):
+        return counts
+    for timing in day.timings:
+        key = _TIMING_TO_SERIES.get(timing.label)
+        if key is None:
+            continue
+        counts[key] = sum(timing.buckets)
+    return counts
+
+
+def _panel_hours(day: DailyAlarmRollup, chinese: bool) -> list[dict[str, Any]]:
+    """Keep active hour rows; if the day is quiet, still show the four empty rows."""
+    by_label = {timing.label: timing for timing in day.timings}
+    rows: list[dict[str, Any]] = []
+    names = _TIMING_ZH if chinese else _TIMING_EN
+    for label in _TIMING_ZH:
+        timing = by_label.get(label)
+        buckets = list(timing.buckets) if timing is not None else []
+        if len(buckets) < 12:
+            buckets.extend([0] * (12 - len(buckets)))
+        else:
+            buckets = buckets[:12]
+        fill, text = _timing_color(label)
+        rows.append(
+            {
+                "key": label,
+                "label": names[label],
+                "buckets": buckets,
+                "fill": fill,
+                "color": text,
+            }
+        )
+    return [row for row in rows if any(row["buckets"])]
+
+
+def _panel_risks(day: DailyAlarmRollup, copy: dict[str, str]) -> list[dict[str, Any]]:
+    periods = [
+        {
+            "period": f"{risk.start_hour}:00-{risk.end_hour}:00",
+            "count": risk.count,
+            "text": risk.text,
+        }
+        for risk in day.risks
+        if risk.start_hour and risk.end_hour and risk.count
+    ]
+    return periods
 
 
 def _event_name(event: IdentifiedEvent, chinese: bool) -> str:
