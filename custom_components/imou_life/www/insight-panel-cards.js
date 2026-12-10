@@ -14,6 +14,7 @@
       mcpAlt: "Show me all the cameras in my account",
       prev: "Previous story",
       next: "Next story",
+      clickHere: "Click here",
       slides: [
         {
           id: "insight",
@@ -35,6 +36,8 @@
             ],
           ],
           mock: "insight",
+          endpoint:
+            "https://open.imoulife.com/aiInsightPackage?article_id=IjRQ34rAtq1hZaJS",
         },
         {
           id: "mcp",
@@ -56,7 +59,8 @@
             ],
           ],
           mock: "mcp",
-          endpoint: "https://open.imoulife.com/mcpServe",
+          endpoint:
+            "https://open.imoulife.com/mcpServe?article_id=cSQp8alg4RQkQcdJ",
         },
       ],
     },
@@ -70,6 +74,7 @@
       mcpAlt: "看看账号里有哪些摄像机",
       prev: "上一个",
       next: "下一个",
+      clickHere: "点击这里",
       slides: [
         {
           id: "insight",
@@ -91,6 +96,8 @@
             ],
           ],
           mock: "insight",
+          endpoint:
+            "https://open.imoulife.com/aiInsightPackage?article_id=IjRQ34rAtq1hZaJS",
         },
         {
           id: "mcp",
@@ -112,7 +119,8 @@
             ],
           ],
           mock: "mcp",
-          endpoint: "https://open.imoulife.com/mcpServe",
+          endpoint:
+            "https://open.imoulife.com/mcpServe?article_id=cSQp8alg4RQkQcdJ",
         },
       ],
     },
@@ -662,7 +670,7 @@
             )
             .join("");
           const endpoint = slide.endpoint
-            ? `<a class="endpoint" href="${escapeHtml(slide.endpoint)}" target="_blank" rel="noopener"><span>MCP</span>${escapeHtml(slide.endpoint.replace("https://", ""))}</a>`
+            ? `<p class="more">${escapeHtml(c.clickHere)}: <a class="endpoint" href="${escapeHtml(slide.endpoint)}" target="_blank" rel="noopener">${escapeHtml(slide.kicker)}</a></p>`
             : "";
           const shot =
             slide.mock === "mcp"
@@ -702,8 +710,9 @@
           .points li { display:flex; gap:0.4em; align-items:flex-start; }
           .points b { display:block; font-weight:500; }
           .point-line { display:block; margin-top:0.12em; color: var(--secondary-text-color, rgba(0,0,0,.6)); font-weight:400; }
-          .endpoint { display:inline-flex; margin-top:0.45em; padding:0.2em 0.5em; border-radius:0.4em; background: var(--secondary-background-color, #f5f5f5); color: inherit; text-decoration:none; font-size:0.78em; width:fit-content; }
-          .endpoint span { color: var(--disabled-text-color, rgba(0,0,0,.45)); margin-right:8px; }
+          .more { margin: 0.55em 0 0; font-size: 0.95em; color: var(--secondary-text-color, rgba(0,0,0,.6)); }
+          .endpoint { color: var(--primary-color, #0288d1); text-decoration: none; }
+          .endpoint:hover { color: #0277bd; }
           .shot { min-width:0; min-height:0; height:100%; display:flex; align-items:center; justify-content:center; }
           .shot img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; border-radius:0.4em; }
           .trial { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:0.35em; padding:0.35em 1em 0.55em; text-align:center; }
