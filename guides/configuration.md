@@ -35,12 +35,21 @@ Two things worth knowing:
 - **Self-signed certificates.** A phone that does not trust the certificate can refuse to download the alarm picture even though the notification itself arrives. Use a certificate the phone trusts.
 - **Reverse proxy on a different hostname, port, or path.** Leave the network setting alone and type the address your proxy exposes into **Callback URL**; that field always wins over the generated one.
 
+### How data is updated
+
+Two separate paths — do not read one as the other:
+
+| Path | What it carries | Timing |
+| --- | --- | --- |
+| **Alarm push** (webhook) | Motion, calls, capability alarms, online/offline, and anything driven by them (notifications, alarm pictures, record on alarm) | Arrives as soon as the Imou cloud POSTs; the polling interval has no effect |
+| **Status polling** | Switch / select / sensor values that are not pushed | Every polling interval (default 300 s). A change made in the Imou app can take up to one interval to appear here |
+
 ### Polling and cameras
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| Enable status polling | Periodically refresh device state from the cloud. Off means entity states can go stale; setup and reload still fetch the device list once. | On |
-| Polling interval | Seconds between refreshes, 30–900. Ignored while polling is off. | 300 |
+| Enable status polling | Periodically refresh device state from the cloud. Off means entity states can go stale; setup and reload still fetch the device list once. Does not stop alarm push. | On |
+| Polling interval | Seconds between refreshes, 30–900. Ignored while polling is off. Does not delay alarms. | 300 |
 
 **Camera defaults** on the same page:
 
@@ -70,7 +79,7 @@ Alarm pictures arrive encrypted. Home Assistant downloads the ciphertext itself 
 
 Prerequisites:
 
-- **linux x86-64 only.** The integration does not ship the native libraries; download the official Demo package yourself. China: [ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt). Overseas: [HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). The download is a zip; after extracting, copy both `libLCOpenApiClient.so` and `libLCOpenSDK.so` from `Open-PicDecode/src/main/resources/linux-x86-64` into `/config/imou_life/native/`. `libLCOpenSDK.so` does the decrypting and `libLCOpenApiClient.so` supplies the OpenSSL symbols it links against, so one alone will not load.
+- **linux x86-64 only.** The integration does not ship the native libraries; download the official Demo package yourself. China: [ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt). International: [HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). The download is a zip; after extracting, copy both `libLCOpenApiClient.so` and `libLCOpenSDK.so` from `Open-PicDecode/src/main/resources/linux-x86-64` into `/config/imou_life/native/`. `libLCOpenSDK.so` does the decrypting and `libLCOpenApiClient.so` supplies the OpenSSL symbols it links against, so one alone will not load.
 - **An internet-reachable Home Assistant URL** (Step 0), or phones off the LAN cannot load the picture.
 
 Pictures are written to `/local/imou_life/thumbs/` and served **without authentication** for roughly 24 hours, so anyone holding the URL can view them. If `/config/www` did not exist before, restart Home Assistant once after the first picture is written. Many motion pushes carry no picture URL at all; those notifications stay text-only.
@@ -122,7 +131,7 @@ Per account (integration device page):
 | **AI Insight device** | Choose which camera channel search and briefing use |
 | **AI Insight search** | Markdown text updated by **`imou_life.search_ai_alarms`** |
 | **AI Insight briefing** | Markdown text updated by **`imou_life.refresh_ai_insight_briefing`** |
-| **AI Insight trial** | Opens a persistent notification with how plans are opened (not in-app purchase). Default contact text follows your login region (China vs overseas); **Configure → AI Insight workbench** can add an extra link. |
+| **AI Insight trial** | Opens a persistent notification with how plans are opened (not in-app purchase). Default contact text follows the platform where the app was created (China or International); **Configure → AI Insight workbench** can add an extra link. |
 
 | Service | Fields | Default window |
 | --- | --- | --- |
@@ -196,12 +205,21 @@ Alarm notifications include detected targets and a picture description when the 
 - **自签证书。** 手机不信任证书时，通知本身能到，但图片可能拒绝下载。请使用手机信任的证书。
 - **反向代理的主机名、端口或路径不同。** 网络设置照原样放着，把代理对外暴露的地址直接填进 **回调地址**，这个字段永远优先于自动生成的地址。
 
+### 数据如何更新
+
+两条路径，不要混读：
+
+| 路径 | 带什么 | 时机 |
+| --- | --- | --- |
+| **告警推送**（Webhook） | 移动侦测、来电、能力告警、上下线，以及由其驱动的通知、告警图片、告警时录像 | Imou 云一 POST 就到；与轮询间隔无关 |
+| **状态轮询** | 未被推送的开关 / 选择 / 传感器数值 | 按轮询间隔（默认 300 秒）。在乐橙 App 里改的设置最多等一轮才出现在 HA |
+
 ### 轮询与摄像头
 
 | 选项 | 作用 | 默认 |
 | --- | --- | --- |
-| 启用状态轮询 | 定期从云端刷新设备状态。关闭后实体状态可能过期；但初始化和重新加载仍会拉取一次设备列表。 | 开 |
-| 轮询间隔 | 两次刷新之间的秒数，30–900。轮询关闭时此项无效。 | 300 |
+| 启用状态轮询 | 定期从云端刷新设备状态。关闭后实体状态可能过期；但初始化和重新加载仍会拉取一次设备列表。不会停止告警推送。 | 开 |
+| 轮询间隔 | 两次刷新之间的秒数，30–900。轮询关闭时此项无效。不会推迟告警。 | 300 |
 
 同一页里的 **摄像头默认**：
 
@@ -231,7 +249,7 @@ Alarm notifications include detected targets and a picture description when the 
 
 前置条件：
 
-- **仅 linux x86-64。** 集成不附带原生库，现阶段请自行下载官方 Demo 包。国内：[ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt)。海外：[HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)。下载到的是压缩包，解压后从 `Open-PicDecode/src/main/resources/linux-x86-64` 把 `libLCOpenApiClient.so` 和 `libLCOpenSDK.so` 都复制到 `/config/imou_life/native/`。`libLCOpenSDK.so` 负责解密，`libLCOpenApiClient.so` 提供它链接的 OpenSSL 符号，只放一个加载不起来。
+- **仅 linux x86-64。** 集成不附带原生库，现阶段请自行下载官方 Demo 包。中国：[ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt)。国际：[HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)。下载到的是压缩包，解压后从 `Open-PicDecode/src/main/resources/linux-x86-64` 把 `libLCOpenApiClient.so` 和 `libLCOpenSDK.so` 都复制到 `/config/imou_life/native/`。`libLCOpenSDK.so` 负责解密，`libLCOpenApiClient.so` 提供它链接的 OpenSSL 符号，只放一个加载不起来。
 - **一个公网可达的 Home Assistant 地址**（第 0 步），否则不在局域网的手机加载不出图片。
 
 图片写在 `/local/imou_life/thumbs/`，**不做身份验证**，保留约 24 小时，也就是说拿到 URL 的人都能查看。如果 `/config/www` 原先不存在，首次生成图片后需要重启一次 Home Assistant。很多移动侦测推送根本不带图片 URL，这类通知仍是纯文本。
@@ -285,7 +303,7 @@ iOS 上未展开的通知只显示小缩略图，**长按或下拉展开才是�
 | **智见设备** | 选择搜索与简报针对哪路镜头 |
 | **智见搜索** | 由 **`imou_life.search_ai_alarms`** 写入的 Markdown 文本 |
 | **智见简报** | 由 **`imou_life.refresh_ai_insight_briefing`** 写入的 Markdown 文本 |
-| **AI智见试用** | 弹出持久通知，说明如何人工开通（非应用内购买）；默认联系文案随登录区域（国内 / 海外）不同，**配置 → 智见工作台** 可再附自定义链接。 |
+| **AI智见试用** | 弹出持久通知，说明如何人工开通（非应用内购买）；默认联系文案随应用所在平台（中国或国际）不同，**配置 → 智见工作台** 可再附自定义链接。 |
 
 | 服务 | 字段 | 默认时间范围 |
 | --- | --- | --- |

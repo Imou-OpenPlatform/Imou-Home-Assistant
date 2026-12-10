@@ -26,10 +26,10 @@ from .const import (
     SERVICE_SEARCH_AI_ALARMS,
 )
 from .coordinator import ImouConfigEntry
-from .detection_present import seen_line, ten_bar
+from .detection_present import first_tag_chip, seen_line, ten_bar
 from .helpers import async_display_language, fill_template, selector_option_label
 from .insight_account import camera_select_options
-from .insight_briefing_view import briefing_card
+from .insight_briefing_view import briefing_card, briefing_panel
 from .insight_dashboard import keyword_entity_id, search_date_entity_ids
 from .pic_thumbnail import async_maybe_decrypt_thumbnail
 from .runtime_data import ImouRuntimeData, get_runtime_data
@@ -296,9 +296,10 @@ async def async_handle_search_ai_alarms(hass: HomeAssistant, call: ServiceCall) 
     ]
     labels = await _search_labels(hass)
     summary, markdown = search_card(keyword, shown, page=page, labels=labels)
+    panel = search_panel(keyword, shown, page=page, labels=labels)
     search_sensor = runtime.workbench_search_sensor
     if search_sensor is not None:
-        search_sensor.set_markdown(summary, markdown)
+        search_sensor.set_markdown(summary, markdown, panel)
     runtime.search_session = _SearchSession(
         device_id=device.device_id,
         channel=str(channel),
@@ -378,9 +379,10 @@ async def async_handle_refresh_briefing(hass: HomeAssistant, call: ServiceCall) 
     summary, markdown = await hass.async_add_executor_job(
         briefing_card, chart_dir, entry.entry_id, briefing, language
     )
+    panel = briefing_panel(briefing, language)
     briefing_sensor = runtime.workbench_briefing_sensor
     if briefing_sensor is not None:
-        briefing_sensor.set_briefing(summary, markdown)
+        briefing_sensor.set_briefing(summary, markdown, panel)
 
 
 _MESSAGE_ICONS = (
@@ -488,9 +490,10 @@ async def _attach_search_pictures(
         return
     labels = await _search_labels(hass)
     summary, markdown = search_card(keyword, updated, page=page, labels=labels)
+    panel = search_panel(keyword, updated, page=page, labels=labels)
     search_sensor = runtime.workbench_search_sensor
     if search_sensor is not None and runtime.search_revision == revision:
-        search_sensor.set_markdown(summary, markdown)
+        search_sensor.set_markdown(summary, markdown, panel)
 
 
 async def _decrypt_search_picture(
@@ -555,6 +558,62 @@ def search_card(
         count_label, "{count} alarms", count=str(len(rows))
     )
     return summary[:255], "\n\n---\n\n".join(blocks)
+
+
+def search_panel(
+    keyword: str,
+    rows: list[tuple[InsightAlarmHit, str | None]],
+    *,
+    page: int = 1,
+    labels: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Structured rows for the custom search results card."""
+    copy = labels or {}
+    empty = copy.get("empty") or 'No alarms match "{keyword}".'
+    if not rows:
+        return {
+            "keyword": keyword,
+            "page": page,
+            "empty": fill_template(
+                empty, 'No alarms match "{keyword}".', keyword=keyword
+            ),
+            "items": [],
+        }
+    items: list[dict[str, Any]] = []
+    for hit, image in rows[:_SEARCH_PAGE_SIZE]:
+        level = hit.security_risk_level
+        word = ""
+        if level is not None:
+            word_key = _risk_word_key(level)
+            word = copy.get(word_key) or _RISK_FALLBACKS[word_key]
+        items.append(
+            {
+                "time": _short_time(hit.begin_time),
+                "title": hit.ai_copywriting or hit.begin_time or "",
+                "image": image or "",
+                "chip": first_tag_chip(copy, list(hit.ai_tags)),
+                "risk_level": level,
+                "risk_word": word,
+                "icon": _message_icon(hit),
+            }
+        )
+    return {
+        "keyword": keyword,
+        "page": page,
+        "empty": "",
+        "items": items,
+    }
+
+
+def _short_time(begin_time: str | None) -> str:
+    """Prefer HH:MM when the cloud timestamp includes a clock time."""
+    if not begin_time:
+        return ""
+    text = begin_time.strip()
+    for part in reversed(text.replace("T", " ").split()):
+        if len(part) >= 5 and part[2] == ":":
+            return part[:5]
+    return text
 
 
 async def _search_labels(hass: HomeAssistant) -> dict[str, str]:

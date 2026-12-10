@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,6 +11,7 @@ from custom_components.imou_life.const import (
     PARAM_MOTION_DETECT,
     imou_life_device_key,
 )
+from custom_components.imou_life.refusals import WriteRefusalMemory
 from custom_components.imou_life.switch import SWITCH_TYPES, ImouSwitch
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.exceptions import HomeAssistantError
@@ -55,6 +57,8 @@ async def test_switch_turn_on_starts_reauth_on_invalid_credentials(hass) -> None
     coordinator.device_manager.async_switch_operation = AsyncMock(
         side_effect=InvalidAppIdOrSecretException("bad secret")
     )
+    coordinator.write_refusals = WriteRefusalMemory()
+    coordinator.device_write_lock = MagicMock(return_value=asyncio.Lock())
     entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
     entry.add_to_hass(hass)
 

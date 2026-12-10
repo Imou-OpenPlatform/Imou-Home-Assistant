@@ -24,7 +24,7 @@ Have you tried workarounds (automations, other integrations, App-only controls)?
 
 Useful if the request depends on a specific setup:
 
-- **Region:** China / Overseas
+- **Region:** China / International
 - **Home Assistant version:**
 - **Integration version:**
 - **Device model / SN:** (if relevant)

@@ -14,7 +14,6 @@ from pyimouapi.const import (
     PARAM_CURRENT_OPTION,
     PARAM_OPTIONS,
 )
-from pyimouapi.exceptions import ImouException
 from pyimouapi.ha_device import ImouHaDevice
 from pyimouapi.select_option import to_friendly
 
@@ -204,12 +203,13 @@ class ImouSelect(ImouEntity, SelectEntity):
     @override
     async def async_select_option(self, option: str) -> None:
         """Change the selected option."""
-        try:
+
+        async def _op() -> None:
             await self.coordinator.device_manager.async_select_option(
                 self.device,
                 self._entity_type,
                 option,
             )
-        except ImouException as err:
-            self._raise_imou_ha_error(err, "select_option_failed")
+
+        await self._async_device_write(_op, translation_key="select_option_failed")
         self.async_write_ha_state()

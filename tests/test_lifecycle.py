@@ -77,11 +77,12 @@ async def test_trial_frontend_registers_once(hass: HomeAssistant) -> None:
         assert await async_register_insight_trial_frontend(hass) is True
         assert await async_register_insight_trial_frontend(hass) is True
 
-    assert register.call_count == 2
-    assert add_js.call_count == 2
+    assert register.call_count == 1
+    assert add_js.call_count == 3
     assert [call.args[1] for call in add_js.call_args_list] == [
         "/imou_life_static/trial-dialog.js?v=3",
         "/imou_life_static/insight-form.js?v=1",
+        "/imou_life_static/insight-panel-cards.js?v=14",
     ]
 
 

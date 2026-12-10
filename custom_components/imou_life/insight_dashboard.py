@@ -227,12 +227,20 @@ def build_insight_dashboard(
             ],
         }
         briefing_card = (
-            _markdown_card(copy["briefing"], account.briefing_entity)
+            _panel_card(
+                "custom:imou-life-insight-briefing-card",
+                copy["briefing"],
+                account.briefing_entity,
+            )
             if account.briefing_entity
             else None
         )
         search_card = (
-            _markdown_card(copy["results"], account.search_entity)
+            _panel_card(
+                "custom:imou-life-insight-search-card",
+                copy["results"],
+                account.search_entity,
+            )
             if account.search_entity
             else None
         )
@@ -281,37 +289,44 @@ def build_insight_dashboard(
         seen_contacts.add(note)
         trial_notes.append(note)
 
-    trial_markdown = copy["trial_markdown"].rstrip()
-    intro = copy.get("trial_intro", "").strip()
+    wechat = copy.get("wechat", "17799860785")
+    whatsapp = copy.get("whatsapp", "+86 19106884129")
     wechat_label = copy.get("wechat_label", "WeChat")
-    contacts = (
-        f"💬 **{wechat_label}** {copy.get('wechat', '17799860785')}\n\n"
-        f"📱 **WhatsApp** {copy.get('whatsapp', '+86 19106884129')}"
-    )
-    extra = [note for note in trial_notes if note not in contacts]
-    tail = "\n\n".join(part for part in (intro, contacts, *extra) if part)
-    if tail:
-        trial_markdown = f"{trial_markdown}\n\n---\n\n{tail}"
+    trial_card: dict[str, Any] = {
+        "type": "custom:imou-life-insight-trial-card",
+        "wechat": wechat,
+        "whatsapp": whatsapp,
+        "wechat_label": wechat_label,
+        "trial_note": copy.get("trial_intro", "").strip()
+        or (
+            "AI Insight adds smart search and a daily briefing. "
+            "Add the official WeChat or WhatsApp below to start a trial."
+        ),
+        "extra_notes": trial_notes,
+    }
 
-    briefing_view = _entities_then(copy["view_briefing"], briefing_rows, briefing_cards)
-    search_view = _search_view(
-        copy["view_search"], search_rows, search_actions, search_cards
-    )
+    briefing_view = _centered_workbench(briefing_rows, [], briefing_cards)
+    search_view = _centered_workbench(search_rows, search_actions, search_cards)
     views = [
         {
             "title": copy["view_briefing"],
             "path": "briefing",
-            "cards": briefing_view,
+            "type": "sections",
+            "max_columns": 1,
+            "sections": briefing_view,
         },
         {
             "title": copy["view_search"],
             "path": "search",
-            "cards": search_view,
+            "type": "sections",
+            "max_columns": 1,
+            "sections": search_view,
         },
         {
             "title": copy["view_trial"],
             "path": "trial",
-            "cards": [{"type": "markdown", "content": trial_markdown}],
+            "type": "panel",
+            "cards": [trial_card],
         },
     ]
     return {"views": views}
@@ -400,6 +415,14 @@ def _account_conditional(
     }
 
 
+def _panel_card(card_type: str, title: str, entity_id: str) -> dict[str, Any]:
+    return {
+        "type": card_type,
+        "title": title,
+        "entity": entity_id,
+    }
+
+
 def _markdown_card(title: str, entity_id: str) -> dict[str, Any]:
     return {
         "type": "markdown",
@@ -410,33 +433,20 @@ def _markdown_card(title: str, entity_id: str) -> dict[str, Any]:
     }
 
 
-def _search_view(
-    title: str,
+def _centered_workbench(
     rows: list[dict[str, Any]],
     actions: list[dict[str, Any]],
     cards: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Conditions stay in one list. Search and paging are real buttons."""
-    if not rows:
-        return cards
-    return [
-        {
-            "type": "vertical-stack",
-            "cards": [
-                {"type": "entities", "title": title, "entities": rows},
-                *actions,
-            ],
-        },
-        *cards,
-    ]
-
-
-def _entities_then(
-    title: str, rows: list[dict[str, Any]], cards: list[dict[str, Any]]
-) -> list[dict[str, Any]]:
-    if not rows:
-        return cards
-    return [{"type": "entities", "title": title, "entities": rows}, *cards]
+    """One centered column: filters on top, results below."""
+    stack: list[dict[str, Any]] = []
+    if rows:
+        stack.append({"type": "entities", "entities": rows})
+        stack.extend(actions)
+    stack.extend(cards)
+    if not stack:
+        return []
+    return [{"type": "grid", "cards": stack}]
 
 
 def _stored_entity(data: Mapping[str, Any], key: str, fallback: str) -> str:

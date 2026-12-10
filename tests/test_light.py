@@ -43,6 +43,8 @@ from pyimouapi.bulb_light import (
     BULB_PROP_MODE,
     BULB_PROP_SATURATION,
     BULB_PROP_SCENE,
+    BULB_PROP_SCENE_DATA,
+    BULB_PROP_SCENE_TRANSITION,
     BULB_PROP_SWITCH,
     BULB_PROP_VALUE,
     MODE_COLOR,
@@ -563,7 +565,7 @@ def test_iter_bulbs_skips_cameras() -> None:
 
 @pytest.mark.usefixtures("enable_custom_integrations")
 async def test_bulb_scene_is_one_property_write(hass: HomeAssistant) -> None:
-    """Picking a scene turns the bulb on in scene mode with that scene."""
+    """Picking a scene turns the bulb on with scene colors and transition."""
     device = _bulb_device()
     light = _bulb(hass, device)
     light.async_write_ha_state = MagicMock()
@@ -572,7 +574,46 @@ async def test_bulb_scene_is_one_property_write(hass: HomeAssistant) -> None:
 
     light.coordinator.device_manager.async_set_bulb_light.assert_awaited_once_with(
         device,
-        {BULB_PROP_SWITCH: 1, BULB_PROP_MODE: MODE_SCENE, BULB_PROP_SCENE: 2},
+        {
+            BULB_PROP_SWITCH: 1,
+            BULB_PROP_MODE: MODE_SCENE,
+            BULB_PROP_SCENE: 2,
+            BULB_PROP_SCENE_DATA: '[{"h":211,"s":57,"v":1}]',
+            BULB_PROP_SCENE_TRANSITION: '{"mode":0,"speed":0}',
+            BULB_PROP_BRIGHTNESS: 100,
+        },
+    )
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_bulb_scene_write_keeps_capability_gated_scene_payload(
+    hass: HomeAssistant,
+) -> None:
+    """Scene color fields pass only when capability.list advertises them."""
+    supported = {
+        BULB_PROP_SWITCH,
+        BULB_PROP_MODE,
+        BULB_PROP_SCENE,
+        BULB_PROP_BRIGHTNESS,
+        BULB_PROP_SCENE_DATA,
+        BULB_PROP_SCENE_TRANSITION,
+    }
+    device = _bulb_device(supported_refs=supported)
+    light = _bulb(hass, device)
+    light.async_write_ha_state = MagicMock()
+
+    await light.async_turn_on(**{ATTR_EFFECT: "Christmas"})
+
+    light.coordinator.device_manager.async_set_bulb_light.assert_awaited_once_with(
+        device,
+        {
+            BULB_PROP_SWITCH: 1,
+            BULB_PROP_MODE: MODE_SCENE,
+            BULB_PROP_SCENE: 6,
+            BULB_PROP_SCENE_DATA: '[{"h":117,"s":99,"v":51},{"h":0,"s":100,"v":100}]',
+            BULB_PROP_SCENE_TRANSITION: '{"mode":1,"speed":800}',
+            BULB_PROP_BRIGHTNESS: 100,
+        },
     )
 
 

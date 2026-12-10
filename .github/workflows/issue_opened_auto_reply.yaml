@@ -25,7 +25,7 @@ jobs:
               '**Tip:** For professional technical support, you may also submit a support ticket:',
               '',
               '- **For China Region:** [Click here to submit a ticket (Imou Open)](https://open.imou.com/support)',
-              '- **For Overseas Region:** [Click here to submit a ticket (Imou Cloud)](https://www.imou.com/support/contact-us)',
+              '- **For the international platform:** [Click here to submit a ticket (Imou Cloud)](https://www.imou.com/support/contact-us)',
             ].join('\n');
             await github.rest.issues.createComment({
               owner: context.repo.owner,

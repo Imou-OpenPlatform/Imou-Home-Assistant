@@ -1,0 +1,27 @@
+# Fail a tag whose name does not match custom_components/imou_life/manifest.json.
+name: Tag version gate
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "[0-9]*"
+
+jobs:
+  manifest_matches_tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Require tag == manifest version
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          # Accept both 2.0.1 and v2.0.1
+          TAG_VERSION="${TAG#v}"
+          MANIFEST_VERSION="$(python3 -c "import json; print(json.load(open('custom_components/imou_life/manifest.json'))['version'])")"
+          echo "tag=${TAG} tag_version=${TAG_VERSION} manifest=${MANIFEST_VERSION}"
+          if [ "${TAG_VERSION}" != "${MANIFEST_VERSION}" ]; then
+            echo "::error::Tag ${TAG} does not match manifest.json version ${MANIFEST_VERSION}"
+            exit 1
+          fi

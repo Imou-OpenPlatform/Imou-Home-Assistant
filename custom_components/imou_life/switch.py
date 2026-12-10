@@ -14,7 +14,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException
 from pyimouapi.ha_device import ImouHaDevice
 
 from .const import (
@@ -209,14 +208,15 @@ class ImouSwitch(ImouEntity, SwitchEntity):
 
     async def _async_switch_operation(self, enable: bool) -> None:
         """Call the vendor library to change switch state."""
-        try:
+
+        async def _op() -> None:
             await self.coordinator.device_manager.async_switch_operation(
                 self.device,
                 self._entity_type,
                 enable,
             )
-        except ImouException as err:
-            self._raise_imou_ha_error(err, "switch_operation_failed")
+
+        await self._async_device_write(_op, translation_key="switch_operation_failed")
         self.async_write_ha_state()
 
 

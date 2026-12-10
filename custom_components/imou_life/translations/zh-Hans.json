@@ -23,7 +23,7 @@
           "app_secret": "App secret"
         },
         "data_description": {
-          "api_url": "须与创建应用时使用的区域一致。open.imoulife.com 及海外账号一般选「国际」；在乐橙/国内开放平台创建的应用选「中国」。",
+          "api_url": "须与创建应用时使用的区域一致。在 open.imoulife.com 创建的应用选「国际」；在乐橙开放平台（open.imou.com）创建的应用选「中国」。",
           "app_id": "在 Imou 开放平台创建应用后获得的 App ID",
           "app_secret": "在 Imou 开放平台创建应用后获得的 App secret"
         }
@@ -83,7 +83,7 @@
     },
     "decrypt_libs_missing": {
       "title": "告警图片需要官方库",
-      "description": "告警图片在本机解密。请把 `libLCOpenApiClient.so` 和 `libLCOpenSDK.so` 都复制到 `{native_dir}`（已找到 {found}/2）。官方包：[国内](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt)、[海外](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)。两个文件都放好后，重新加载 Imou Life。"
+      "description": "告警图片在本机解密。请把 `libLCOpenApiClient.so` 和 `libLCOpenSDK.so` 都复制到 `{native_dir}`（已找到 {found}/2）。官方包：[中国](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt)、[国际](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)。两个文件都放好后，重新加载 Imou Life。"
     },
     "decrypt_libs_unsupported": {
       "title": "这台 Home Assistant 解不了告警图片",
@@ -804,6 +804,42 @@
     "device_snap_detect": {
       "name": "抓图检测",
       "description": "抓取当前画面并做检测。通知栏和已登录的手机显示图片。把握达到 85% 时才画框并写出检测结果。"
+    },
+    "search_ai_alarms": {
+      "name": "搜索智见告警",
+      "description": "按关键词与日期范围搜索某路摄像头的智见告警历史。",
+      "fields": {
+        "keyword": {
+          "name": "关键词",
+          "description": "要搜索的内容"
+        },
+        "begin_date": {
+          "name": "开始日期",
+          "description": "包含的第一天"
+        },
+        "end_date": {
+          "name": "结束日期",
+          "description": "包含的最后一天"
+        },
+        "days": {
+          "name": "天数",
+          "description": "未填日期时的回溯天数"
+        },
+        "page": {
+          "name": "翻页",
+          "description": "加载下一页结果"
+        }
+      }
+    },
+    "refresh_ai_insight_briefing": {
+      "name": "刷新智见简报",
+      "description": "重新加载某路摄像头的每日智见简报。",
+      "fields": {
+        "end_date": {
+          "name": "结束日期",
+          "description": "要加载的简报日期"
+        }
+      }
     }
   },
   "exceptions": {

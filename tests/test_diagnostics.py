@@ -75,7 +75,11 @@ async def test_diagnostics_includes_push_msg_counts(hass) -> None:
 
     assert event_push["enabled"] is True
     assert event_push["webhook_url_configured"] is True
-    assert event_push["event_push_types"] == ["alarm", "device_status"]
+    # Legacy "alarm" is dropped; only hassfest-safe selector keys remain.
+    assert event_push["configured"] == ["device_status"]
+    assert event_push["event_push_types"] == ["device_status"]
+    assert event_push["subscribed"] == []
+    assert event_push["arrived_unhandled"] == {}
     assert event_push["base_push"] == "1"
     assert event_push["recent_msg_type_counts"] == {
         "closeCamera": 1,
@@ -83,6 +87,9 @@ async def test_diagnostics_includes_push_msg_counts(hass) -> None:
     }
     assert event_push["last_msg_type"] == "abAlarmSound"
     assert event_push["last_received_at"] is not None
+    assert result["effective"]["enable_event_push"] is True
+    assert result["effective"]["event_push_types"] == ["device_status"]
+    assert result["effective"]["enable_polling"] is True
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -173,3 +180,47 @@ async def test_diagnostics_redacts_device_passwords(hass) -> None:
     assert "native_libs_present" in result
     assert "native_platform" in result
     assert "native_platform_supported" in result
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_diagnostics_push_triage_and_safe_without_coordinator(hass) -> None:
+    """Triage fields work; broken coordinator accessors must not raise."""
+
+    class _BoomCoordinator:
+        last_update_success = True
+
+        @property
+        def devices_by_key(self):
+            raise RuntimeError("boom")
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**USER_INPUT, PARAM_WEBHOOK_ID: "abcd1234efgh5678"},
+        options={
+            "enable_event_push": True,
+            PARAM_EVENT_PUSH_TYPES: ["capability_event", "device_status"],
+            "enable_polling": False,
+            "update_interval": 120,
+            "local_record_duration": 45,
+        },
+    )
+    entry.add_to_hass(hass)
+    runtime = ImouRuntimeData(coordinator=_BoomCoordinator())  # type: ignore[arg-type]
+    runtime.set_push_subscribed_types(["capability_event"])
+    runtime.record_unhandled_push("unselected_device", "human")
+    entry.runtime_data = runtime
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert result["event_push"]["configured"] == [
+        "capability_event",
+        "device_status",
+    ]
+    assert result["event_push"]["subscribed"] == ["capability_event"]
+    assert result["event_push"]["arrived_unhandled"] == {"unselected_device": 1}
+    assert result["event_push"]["arrived_unhandled_last_reason"] == "unselected_device"
+    assert result["event_push"]["arrived_unhandled_last_msg_type"] == "human"
+    assert result["effective"]["enable_polling"] is False
+    assert result["effective"]["update_interval_seconds"] is None
+    assert result["effective"]["local_record_duration_seconds"] == 45
+    assert result["coordinator_device_count"] == 0

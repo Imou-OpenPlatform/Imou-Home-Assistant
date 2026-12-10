@@ -23,7 +23,7 @@
           "app_secret": "App secret"
         },
         "data_description": {
-          "api_url": "Must match where your App was created. Choose International for open.imoulife.com and most overseas accounts; choose China for apps created on the China open platform.",
+          "api_url": "Must match where your App was created. Choose International for an app created on open.imoulife.com; choose China for an app created on the China open platform.",
           "app_id": "The app ID obtained from the Imou cloud platform",
           "app_secret": "The app secret obtained from the Imou cloud platform"
         }
@@ -83,7 +83,7 @@
     },
     "decrypt_libs_missing": {
       "title": "Alarm pictures need the official libraries",
-      "description": "Alarm pictures are decrypted on this Home Assistant. Copy both `libLCOpenApiClient.so` and `libLCOpenSDK.so` into `{native_dir}` ({found} of 2 found). Download the official package for [China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) or [overseas](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). Reload Imou Life after both files are in place."
+      "description": "Alarm pictures are decrypted on this Home Assistant. Copy both `libLCOpenApiClient.so` and `libLCOpenSDK.so` into `{native_dir}` ({found} of 2 found). Download the official package for [China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) or [International](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). Reload Imou Life after both files are in place."
     },
     "decrypt_libs_unsupported": {
       "title": "This Home Assistant cannot decrypt alarm pictures",
@@ -804,6 +804,42 @@
     "device_snap_detect": {
       "name": "Capture and detect",
       "description": "Take a picture and run detection. The notification drawer and signed-in phone apps show the picture. A box and the detection result are included only when the result is at least 85% sure."
+    },
+    "search_ai_alarms": {
+      "name": "Search AI Insight alarms",
+      "description": "Search AI Insight alarm history for a camera channel by keyword and date range.",
+      "fields": {
+        "keyword": {
+          "name": "Keyword",
+          "description": "What to search for"
+        },
+        "begin_date": {
+          "name": "Begin date",
+          "description": "First day to include"
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day to include"
+        },
+        "days": {
+          "name": "Days",
+          "description": "Look-back window when dates are omitted"
+        },
+        "page": {
+          "name": "Page",
+          "description": "Load the next page of results"
+        }
+      }
+    },
+    "refresh_ai_insight_briefing": {
+      "name": "Refresh AI Insight briefing",
+      "description": "Reload the daily AI Insight briefing for a camera channel.",
+      "fields": {
+        "end_date": {
+          "name": "End date",
+          "description": "Briefing day to load"
+        }
+      }
     }
   },
   "exceptions": {

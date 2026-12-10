@@ -18,16 +18,22 @@ from pyimouapi.ha_device import ImouHaDevice
 from .const import (
     DEFAULT_DORMANT_WRITE_RETRY_WAIT,
     DEFAULT_EVENT_PUSH_TYPES,
+    DEFAULT_LOCAL_RECORD_DURATION,
+    DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
     EVENT_PUSH_TYPE_CAPABILITY_EVENT,
     PARAM_DORMANT_WRITE_RETRY_WAIT,
     PARAM_ENABLE_EVENT_PUSH,
+    PARAM_ENABLE_POLLING,
     PARAM_EVENT_PUSH_TYPES,
     PARAM_EXCLUDED_DEVICES,
+    PARAM_LOCAL_RECORD_DURATION,
     PARAM_NOTIFY_SERVICES,
     PARAM_SELECTED_DEVICES,
+    PARAM_UPDATE_INTERVAL,
     callback_flags_to_event_push_types,
     imou_life_device_keys_from_ids,
+    sanitize_event_push_types,
 )
 from .devices import registry_row_for_key
 
@@ -86,6 +92,36 @@ def alarm_pictures_enabled(options: Mapping[str, Any]) -> bool:
     """Alarm pictures are always decrypted on this Home Assistant."""
     del options
     return True
+
+
+def configured_event_push_types(entry: ConfigEntry) -> list[str]:
+    """Return the push types selected in options (sanitized selector keys)."""
+    raw = entry.options.get(PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES)
+    return sanitize_event_push_types(list(raw) if raw else [])
+
+
+def effective_entry_config(entry: ConfigEntry) -> dict[str, Any]:
+    """Return the options that actually drive runtime behaviour."""
+    selected = get_selected_device_ids(entry)
+    enable_polling = bool(entry.options.get(PARAM_ENABLE_POLLING, True))
+    update_interval = int(
+        entry.options.get(PARAM_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
+    )
+    enable_push = bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH))
+    return {
+        "enable_polling": enable_polling,
+        "update_interval_seconds": update_interval if enable_polling else None,
+        "enable_event_push": enable_push,
+        "event_push_types": configured_event_push_types(entry) if enable_push else [],
+        "alarm_pictures": alarm_pictures_enabled(entry.options),
+        "local_record_duration_seconds": int(
+            entry.options.get(
+                PARAM_LOCAL_RECORD_DURATION, DEFAULT_LOCAL_RECORD_DURATION
+            )
+        ),
+        "selected_devices_count": None if selected is None else len(selected),
+        "dormant_write_retry_wait_seconds": dormant_write_retry_wait_seconds(entry),
+    }
 
 
 def decrypt_pictures_active(entry: ConfigEntry) -> bool:

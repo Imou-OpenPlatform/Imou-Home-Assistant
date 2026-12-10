@@ -48,6 +48,7 @@ from .const import (
     DOMAIN,
     DORMANT_WRITE_RETRY_WAIT_MAX,
     DORMANT_WRITE_RETRY_WAIT_MIN,
+    HA_CALLBACK_FLAGS,
     PARAM_API_URL,
     PARAM_APP_ID,
     PARAM_APP_SECRET,
@@ -66,6 +67,7 @@ from .const import (
     PARAM_WEBHOOK_URL,
     api_url_from_region,
     api_url_region_from_value,
+    callback_flags_to_event_push_types,
     checked_ha_push_types,
     event_push_selector_options,
     merge_callback_flags,
@@ -1012,6 +1014,13 @@ class ImouOptionsFlow(OptionsFlow):
         finally:
             if owned:
                 await client.async_close()
+        if runtime is not None:
+            ha_flags = merged & HA_CALLBACK_FLAGS
+            runtime.set_push_subscribed_types(
+                callback_flags_to_event_push_types(sorted(ha_flags))
+                if enable_push or ha_flags
+                else []
+            )
         return None
 
     def _stored_selected_devices(self) -> list[str] | None:
