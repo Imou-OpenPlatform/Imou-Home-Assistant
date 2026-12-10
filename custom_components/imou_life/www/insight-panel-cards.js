@@ -1,7 +1,7 @@
 (() => {
   const STATIC = "/imou_life_static";
   const BRIEFING_SHOT = `${STATIC}/trial-shot-briefing.png`;
-  const MCP_SHOT = `${STATIC}/trial-shot-mcp.jpg?v=2`;
+  const MCP_SHOT = `${STATIC}/trial-shot-mcp.jpg?v=3`;
 
   const TRIAL_COPY = {
     en: {
