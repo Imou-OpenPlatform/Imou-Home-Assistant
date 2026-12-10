@@ -603,7 +603,7 @@
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const count = this._copy()?.slides?.length || 0;
       if (count < 2) return;
-      this._timer = window.setInterval(() => this._advance(), 5000);
+      this._timer = window.setInterval(() => this._advance(), 10000);
     }
     _advance() {
       const count = this._copy().slides.length;
