@@ -16,7 +16,7 @@ labels: bug
 
 ## Environment
 
-- **Region:** China / Overseas
+- **Region:** China / International
 - **Home Assistant version:**
 - **Integration version:**
 - **AppId:**

@@ -23,7 +23,7 @@
           "app_secret": "App secret"
         },
         "data_description": {
-          "api_url": "Must match where your App was created. Choose International for open.imoulife.com and most overseas accounts; choose China for apps created on the China open platform.",
+          "api_url": "Must match where your App was created. Choose International for an app created on open.imoulife.com; choose China for an app created on the China open platform.",
           "app_id": "L'App ID ottenuto dalla piattaforma cloud Imou",
           "app_secret": "L'App secret ottenuto dalla piattaforma cloud Imou"
         }

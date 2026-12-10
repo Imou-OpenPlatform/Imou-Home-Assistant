@@ -23,7 +23,7 @@
           "app_secret": "App secret"
         },
         "data_description": {
-          "api_url": "Must match where your App was created. Choose International for open.imoulife.com and most overseas accounts; choose China for apps created on the China open platform.",
+          "api_url": "Must match where your App was created. Choose International for an app created on open.imoulife.com; choose China for an app created on the China open platform.",
           "app_id": "Die App ID von der Imou-Cloud-Plattform",
           "app_secret": "Das App secret von der Imou-Cloud-Plattform"
         }
@@ -83,7 +83,7 @@
     },
     "decrypt_libs_missing": {
       "title": "Alarmbilder brauchen die offiziellen Bibliotheken",
-      "description": "Alarmbilder werden auf diesem Home Assistant entschlüsselt. Kopiere `libLCOpenApiClient.so` und `libLCOpenSDK.so` nach `{native_dir}` ({found} von 2 gefunden). Offizielles Paket: [China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) oder [Ausland](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). Lade Imou Life neu, wenn beide Dateien liegen."
+      "description": "Alarmbilder werden auf diesem Home Assistant entschlüsselt. Kopiere `libLCOpenApiClient.so` und `libLCOpenSDK.so` nach `{native_dir}` ({found} von 2 gefunden). Offizielles Paket: [China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) oder [International](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). Lade Imou Life neu, wenn beide Dateien liegen."
     },
     "decrypt_libs_unsupported": {
       "title": "Dieses Home Assistant kann Alarmbilder nicht entschlüsseln",

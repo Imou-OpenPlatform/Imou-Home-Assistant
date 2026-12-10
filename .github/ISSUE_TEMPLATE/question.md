@@ -13,7 +13,7 @@ labels: question
 
 ## Environment
 
-- **Region:** China / Overseas
+- **Region:** China / International
 - **Home Assistant version:**
 - **Integration version:**
 - **AppId:**
@@ -60,4 +60,4 @@ Paste relevant debug logs here (optional if not needed)
 **Tip:** For professional support you may also open a ticket:
 
 - **China:** https://open.imou.com/support
-- **Overseas:** https://www.imou.com/support/contact-us
+- **International:** https://www.imou.com/support/contact-us
