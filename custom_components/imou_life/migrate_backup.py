@@ -45,9 +45,7 @@ def async_backup_registries(hass: HomeAssistant) -> Path | None:
                 raise FileNotFoundError(str(src))
             shutil.copy2(src, backup_root / name)
     except OSError as err:
-        _LOGGER.error(
-            "Could not backup registries before Imou Life migration: %s", err
-        )
+        _LOGGER.error("Could not backup registries before Imou Life migration: %s", err)
         if backup_root.exists():
             shutil.rmtree(backup_root, ignore_errors=True)
         return None

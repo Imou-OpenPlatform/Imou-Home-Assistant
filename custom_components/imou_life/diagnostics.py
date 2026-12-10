@@ -132,11 +132,7 @@ def _device_key_from_entry(device_entry: DeviceEntry) -> str | None:
 def _event_push_block(entry: ConfigEntry, runtime: Any) -> dict[str, Any]:
     """Configured / subscribed / arrived_unhandled triage for support."""
     configured = configured_event_push_types(entry)
-    subscribed = (
-        list(runtime.push_subscribed_types)
-        if runtime is not None
-        else []
-    )
+    subscribed = list(runtime.push_subscribed_types) if runtime is not None else []
     return {
         "enabled": bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH)),
         "webhook_url_configured": bool(entry.options.get(PARAM_WEBHOOK_URL, "")),
@@ -188,9 +184,7 @@ async def async_get_config_entry_diagnostics(
         lambda: coordinator.last_update_success if coordinator is not None else None
     )
     devices_by_key = _safe(
-        lambda: (
-            coordinator.devices_by_key if coordinator is not None else {}
-        ),
+        lambda: coordinator.devices_by_key if coordinator is not None else {},
         {},
     )
 
@@ -232,9 +226,7 @@ async def async_get_device_diagnostics(
     runtime = get_runtime_data(entry)
     coordinator = runtime.coordinator if runtime is not None else None
     devices_by_key = _safe(
-        lambda: (
-            coordinator.devices_by_key if coordinator is not None else {}
-        ),
+        lambda: coordinator.devices_by_key if coordinator is not None else {},
         {},
     )
     device = (devices_by_key or {}).get(device_key) if device_key else None

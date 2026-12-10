@@ -84,9 +84,7 @@ class ImouRuntimeData:
         self.push_last_msg_type = display
         self.push_last_received_at = datetime.now(UTC)
 
-    def record_unhandled_push(
-        self, reason: str, msg_type: str | None = None
-    ) -> None:
+    def record_unhandled_push(self, reason: str, msg_type: str | None = None) -> None:
         """Record a push that arrived but was not applied locally."""
         count_key = reason or "_unknown"
         if (

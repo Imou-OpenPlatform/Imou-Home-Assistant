@@ -150,8 +150,7 @@ def test_several_accounts_pick_the_account_before_the_camera() -> None:
     switches = [
         card
         for card in workbench
-        if card["type"] == "conditional"
-        and "search_ai_alarms" in str(card)
+        if card["type"] == "conditional" and "search_ai_alarms" in str(card)
     ]
     results = [
         card
