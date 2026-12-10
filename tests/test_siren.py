@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -17,6 +18,7 @@ from custom_components.imou_life.const import (
     SERVICE_DEVICE_SNAP_DETECT,
     SIREN_OFF_DELAY,
 )
+from custom_components.imou_life.refusals import WriteRefusalMemory
 from custom_components.imou_life.siren import (
     ImouSiren,
     _iter_sirens,
@@ -65,6 +67,8 @@ def _coordinator(devices: list[MagicMock]) -> MagicMock:
     coordinator.devices_by_key = {}
     coordinator.last_update_success = True
     coordinator.device_manager.async_press_button = AsyncMock()
+    coordinator.write_refusals = WriteRefusalMemory()
+    coordinator.device_write_lock = MagicMock(return_value=asyncio.Lock())
     return coordinator
 
 
