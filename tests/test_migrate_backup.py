@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from custom_components.imou_life.migrate_backup import (
     REGISTRY_FILES,
@@ -13,14 +11,18 @@ from custom_components.imou_life.migrate_backup import (
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
-async def test_backup_registries_copies_three_files(hass, tmp_path, monkeypatch) -> None:
+async def test_backup_registries_copies_three_files(
+    hass, tmp_path, monkeypatch
+) -> None:
     """A successful backup contains the three registry files."""
     storage = tmp_path / ".storage"
     storage.mkdir()
     for name in REGISTRY_FILES:
         (storage / name).write_text(f"content-{name}", encoding="utf-8")
 
-    monkeypatch.setattr(hass.config, "path", lambda *parts: str(tmp_path.joinpath(*parts)))
+    monkeypatch.setattr(
+        hass.config, "path", lambda *parts: str(tmp_path.joinpath(*parts))
+    )
 
     backup = async_backup_registries(hass)
 
@@ -40,7 +42,9 @@ async def test_backup_registries_aborts_when_file_missing(
     (storage / "core.config_entries").write_text("{}", encoding="utf-8")
     # device_registry and entity_registry intentionally missing
 
-    monkeypatch.setattr(hass.config, "path", lambda *parts: str(tmp_path.joinpath(*parts)))
+    monkeypatch.setattr(
+        hass.config, "path", lambda *parts: str(tmp_path.joinpath(*parts))
+    )
 
     backup = async_backup_registries(hass)
 

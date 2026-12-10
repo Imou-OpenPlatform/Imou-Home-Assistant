@@ -8,8 +8,6 @@ import json
 from pathlib import Path
 
 import yaml
-from homeassistant.const import Platform
-
 from custom_components.imou_life.const import (
     PLATFORMS,
     SERVICE_CONTROL_MOVE_PTZ,
@@ -17,6 +15,7 @@ from custom_components.imou_life.const import (
     SERVICE_REFRESH_AI_INSIGHT_BRIEFING,
     SERVICE_SEARCH_AI_ALARMS,
 )
+from homeassistant.const import Platform
 
 COMPONENT_DIR = Path(__file__).parent.parent / "custom_components" / "imou_life"
 STRINGS = COMPONENT_DIR / "strings.json"

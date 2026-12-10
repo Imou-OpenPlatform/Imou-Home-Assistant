@@ -50,7 +50,7 @@ def _safe(fn: Callable[[], Any], default: Any = None) -> Any:
     """Return ``default`` when an accessor raises (partial runtime is common)."""
     try:
         return fn()
-    except Exception:  # noqa: BLE001 — diagnostics must never 500
+    except Exception:  # diagnostics must never 500
         return default
 
 
