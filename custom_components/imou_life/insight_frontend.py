@@ -21,7 +21,7 @@ _WWW = Path(__file__).parent / "www"
 _SCRIPTS = (
     ("trial-dialog.js", "imou_life:trial_dialog", 3),
     ("insight-form.js", "imou_life:insight_form", 1),
-    ("insight-panel-cards.js", "imou_life:insight_panel_cards", 11),
+    ("insight-panel-cards.js", "imou_life:insight_panel_cards", 12),
 )
 
 

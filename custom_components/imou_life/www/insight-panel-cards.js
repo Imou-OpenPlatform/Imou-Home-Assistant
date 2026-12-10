@@ -558,6 +558,50 @@
       this._index = 0;
       this._bound = false;
       this._lastZh = null;
+      this._timer = 0;
+      this._paused = false;
+      this.addEventListener("pointerenter", () => this._pause());
+      this.addEventListener("pointerleave", () => this._resume());
+      this.addEventListener("focusin", () => this._pause());
+      this.addEventListener("focusout", (event) => {
+        if (!this.contains(event.relatedTarget)) this._resume();
+      });
+      this._onVisibility = () => {
+        if (document.hidden) this._stop();
+        else if (!this._paused) this._start();
+      };
+      document.addEventListener("visibilitychange", this._onVisibility);
+    }
+    disconnectedCallback() {
+      this._stop();
+      document.removeEventListener("visibilitychange", this._onVisibility);
+    }
+    _pause() {
+      this._paused = true;
+      this._stop();
+    }
+    _resume() {
+      this._paused = false;
+      this._start();
+    }
+    _stop() {
+      if (!this._timer) return;
+      clearInterval(this._timer);
+      this._timer = 0;
+    }
+    _start() {
+      this._stop();
+      if (this._paused || document.hidden) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const count = this._copy()?.slides?.length || 0;
+      if (count < 2) return;
+      this._timer = window.setInterval(() => this._advance(), 5000);
+    }
+    _advance() {
+      const count = this._copy().slides.length;
+      if (count < 2) return;
+      this._index = (this._index + 1) % count;
+      this._paint(true);
     }
     setConfig(config) {
       this._config = config || {};
@@ -664,8 +708,7 @@
           .shot img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; display:block; border-radius:0.4em; }
           .trial { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:0.35em; padding:0.35em 1em 0.55em; text-align:center; }
           .trial-note { margin:0; color: var(--secondary-text-color, rgba(0,0,0,.6)); font-size:0.86em; }
-          .pager { display:flex; align-items:center; justify-content:center; gap:0.45em; font-size:0.85em; }
-          .arrow { width:1.7em; height:1.7em; border-radius:50%; border:0; background:transparent; cursor:pointer; font-size:1.15em; color: var(--secondary-text-color, rgba(0,0,0,.6)); }
+          .pager { display:flex; align-items:center; justify-content:center; gap:0.55em; font-size:0.85em; }
           .dots { display:flex; gap:0.35em; align-items:center; }
           .dots button { width:0.45em; height:0.45em; border:0; padding:0; border-radius:1em; background:#cfd8dc; cursor:pointer; }
           .dots button[aria-current="true"] { width:1.15em; background: var(--primary-color, #03a9f4); }
@@ -680,9 +723,7 @@
             <div class="window"><div class="track" tabindex="0">${slideHtml}</div></div>
             <div class="trial">
               <div class="pager">
-                <button class="arrow" type="button" data-dir="-1" aria-label="${escapeHtml(c.prev)}">‹</button>
-                <div class="dots">${dots}</div>
-                <button class="arrow" type="button" data-dir="1" aria-label="${escapeHtml(c.next)}">›</button>
+                <div class="dots" role="tablist">${dots}</div>
                 <span class="counter"></span>
               </div>
               <p class="trial-note">${escapeHtml(trialNote)}</p>
@@ -693,16 +734,11 @@
             </div>
           </div>
         </ha-card>`;
-      this._root.querySelectorAll(".arrow").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          this._index += Number(btn.dataset.dir);
-          this._paint(true);
-        });
-      });
       this._root.querySelectorAll(".dots button").forEach((btn) => {
         btn.addEventListener("click", () => {
           this._index = Number(btn.dataset.i);
           this._paint(true);
+          if (!this._paused) this._start();
         });
       });
       const wechatBtn = this._root.querySelector("[data-wechat]");
@@ -719,6 +755,7 @@
       });
       this._bound = true;
       requestAnimationFrame(() => this._paint(false));
+      this._start();
     }
   }
 
