@@ -75,9 +75,15 @@ async def test_diagnostics_includes_push_msg_counts(hass) -> None:
 
     assert event_push["enabled"] is True
     assert event_push["webhook_url_configured"] is True
-    # Legacy "alarm" is dropped; only hassfest-safe selector keys remain.
-    assert event_push["configured"] == ["device_status"]
-    assert event_push["event_push_types"] == ["device_status"]
+    # Legacy "alarm" maps to device capability events for runtime.
+    assert event_push["configured"] == [
+        "capability_event",
+        "device_status",
+    ]
+    assert event_push["event_push_types"] == [
+        "capability_event",
+        "device_status",
+    ]
     assert event_push["subscribed"] == []
     assert event_push["arrived_unhandled"] == {}
     assert event_push["base_push"] == "1"
@@ -88,7 +94,10 @@ async def test_diagnostics_includes_push_msg_counts(hass) -> None:
     assert event_push["last_msg_type"] == "abAlarmSound"
     assert event_push["last_received_at"] is not None
     assert result["effective"]["enable_event_push"] is True
-    assert result["effective"]["event_push_types"] == ["device_status"]
+    assert result["effective"]["event_push_types"] == [
+        "capability_event",
+        "device_status",
+    ]
     assert result["effective"]["enable_polling"] is True
 
 

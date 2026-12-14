@@ -31,9 +31,8 @@ from .const import (
     PARAM_NOTIFY_SERVICES,
     PARAM_SELECTED_DEVICES,
     PARAM_UPDATE_INTERVAL,
-    callback_flags_to_event_push_types,
     imou_life_device_keys_from_ids,
-    sanitize_event_push_types,
+    migrate_legacy_event_push_types,
 )
 from .devices import registry_row_for_key
 
@@ -72,9 +71,7 @@ def event_push_type_active(entry: ConfigEntry, push_type: str) -> bool:
     """Return True when event push is on and this subscribe type is selected."""
     if not entry.options.get(PARAM_ENABLE_EVENT_PUSH):
         return False
-    raw = entry.options.get(PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES)
-    types = callback_flags_to_event_push_types(list(raw) if raw else [])
-    return push_type in types
+    return push_type in configured_event_push_types(entry)
 
 
 def iot_property_push_active(entry: ConfigEntry) -> bool:
@@ -95,9 +92,30 @@ def alarm_pictures_enabled(options: Mapping[str, Any]) -> bool:
 
 
 def configured_event_push_types(entry: ConfigEntry) -> list[str]:
-    """Return the push types selected in options (sanitized selector keys)."""
+    """Return effective push types, including 1.x alarm → capability_event."""
     raw = entry.options.get(PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES)
-    return sanitize_event_push_types(list(raw) if raw else [])
+    strings = [str(value) for value in raw] if raw else []
+    return migrate_legacy_event_push_types(strings)
+
+
+def stored_event_push_types_needs_migration(entry: ConfigEntry) -> list[str] | None:
+    """Return migrated types when options should be rewritten, else None."""
+    raw = entry.options.get(PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES)
+    strings = [str(value) for value in raw] if raw else []
+    migrated = migrate_legacy_event_push_types(strings)
+    if migrated == strings:
+        return None
+    return migrated
+
+
+def migrate_stored_event_push_types(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Persist migrated push types so Configure matches runtime behaviour."""
+    migrated = stored_event_push_types_needs_migration(entry)
+    if migrated is None:
+        return
+    options = dict(entry.options)
+    options[PARAM_EVENT_PUSH_TYPES] = migrated
+    hass.config_entries.async_update_entry(entry, options=options)
 
 
 def effective_entry_config(entry: ConfigEntry) -> dict[str, Any]:

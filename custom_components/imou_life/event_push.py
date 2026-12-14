@@ -13,12 +13,16 @@ from pyimouapi.openapi import ImouOpenApiClient
 from .const import (
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_WEBHOOK_ID,
+    PARAM_WEBHOOK_URL,
 )
 from .helpers import (
     get_selected_device_ids,
     notify_services_from_entry_options,
 )
-from .repairs import async_delete_event_push_issues
+from .repairs import (
+    async_create_event_push_no_url_issue,
+    async_delete_event_push_issues,
+)
 from .runtime_data import ImouRuntimeData
 from .webhook import (
     async_register_imou_webhook,
@@ -44,6 +48,11 @@ def _redact_callback_url(url: str) -> str:
     return urlunparse(parsed._replace(path=new_path, query="", fragment=""))
 
 
+def _effective_callback_url(entry: ConfigEntry, generated_url: str) -> str:
+    """Return the callback URL stored in options or generated for this host."""
+    return str(entry.options.get(PARAM_WEBHOOK_URL) or "").strip() or generated_url
+
+
 async def async_setup_event_push(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -51,7 +60,7 @@ async def async_setup_event_push(
     runtime: ImouRuntimeData,
 ) -> tuple[str, str]:
     """Register webhook and optionally enable Imou message callback."""
-    async_delete_event_push_issues(hass, entry)
+    del imou_client
     runtime.notify_services = []
     runtime.push_enabled = bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH))
     runtime.selected_devices = get_selected_device_ids(entry)
@@ -67,8 +76,14 @@ async def async_setup_event_push(
     generated_url = async_register_imou_webhook(hass, webhook_id)
     entry.async_on_unload(partial(async_unregister_imou_webhook, hass, webhook_id))
 
-    async_delete_event_push_issues(hass, entry)
     runtime.notify_services = notify_services_from_entry_options(hass, entry.options)
+
+    push_enabled = bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH))
+    callback_url = _effective_callback_url(entry, generated_url)
+    if push_enabled and not callback_url:
+        async_create_event_push_no_url_issue(hass, entry)
+    else:
+        async_delete_event_push_issues(hass, entry)
 
     return webhook_id, generated_url
 

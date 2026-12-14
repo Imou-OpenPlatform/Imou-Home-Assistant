@@ -221,7 +221,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
         async_remove_account_placeholder_device,
     )
     from .event_push import async_setup_event_push
-    from .helpers import dormant_write_retry_wait_seconds
+    from .helpers import (
+        dormant_write_retry_wait_seconds,
+        migrate_stored_event_push_types,
+    )
     from .insight_dashboard import async_setup_insight_dashboard
     from .insight_frontend import async_register_insight_trial_frontend
     from .insight_workbench import async_register_insight_workbench_services
@@ -231,6 +234,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     from .webhook import async_flush_pending_alarms
 
     _LOGGER.debug("Setting up imou_life")
+    migrate_stored_event_push_types(hass, entry)
     imou_client = ImouOpenApiClient(
         entry.data[PARAM_APP_ID],
         entry.data[PARAM_APP_SECRET],
@@ -355,7 +359,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     try:
         await async_teardown_event_push(hass, entry, client)
     except Exception:
-        _LOGGER.exception("Failed to disable Imou message callback during unload")
+        _LOGGER.exception("Failed to tear down Imou event push during unload")
     finally:
         if spare_client is not None:
             await spare_client.async_close()

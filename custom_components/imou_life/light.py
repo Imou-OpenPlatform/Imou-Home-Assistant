@@ -245,21 +245,9 @@ class ImouBulbLight(ImouEntity, LightEntity):
 
     @property
     def _writable_property_ids(self) -> set[str]:
-        """Polled bulb ids plus scene color/transition when capability allows."""
+        """Polled bulb ids plus scene companions when scenes are supported."""
         allowed = set(self._supported_property_ids)
-        if self.device.capability_ids is not None:
-            allowed.update(
-                property_id
-                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
-                if property_id in self.device.capability_ids
-            )
-        elif self.device.capability_set is not None:
-            allowed.update(
-                property_id
-                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
-                if property_id in self.device.capability_set.properties
-            )
-        else:
+        if BULB_PROP_SCENE in allowed:
             allowed.update(BULB_SCENE_WRITE_PROPERTY_IDS)
         return allowed
 
