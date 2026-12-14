@@ -76,6 +76,7 @@ from .const import (
 from .helpers import (
     async_build_device_map,
     default_notify_service_targets,
+    fill_template,
     notify_service_selector_options,
     parse_notify_services,
     resolve_ui_language,
@@ -834,12 +835,19 @@ class ImouOptionsFlow(OptionsFlow):
         polling_on = bool(options.get(PARAM_ENABLE_POLLING, True))
         if polling_on:
             selected = self._stored_selected_devices()
-            count = (
-                str(len(selected))
-                if selected is not None
-                else self._status_label("all_devices", "all")
-            )
-            polling = f"{on} · {count}"
+            if selected is None:
+                polling = self._status_label(
+                    "polling_all", "on, all devices"
+                )
+            else:
+                template = self._status_label(
+                    "polling_count", "on, {count} devices"
+                )
+                polling = fill_template(
+                    template,
+                    "on, {count} devices",
+                    count=str(len(selected)),
+                )
         else:
             polling = off
         return {

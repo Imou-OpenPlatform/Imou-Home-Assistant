@@ -226,7 +226,9 @@
         "on": "activé",
         "off": "désactivé",
         "missing_libs": "activé, mais les bibliothèques sont manquantes",
-        "all_devices": "tous"
+        "all_devices": "tous",
+        "polling_all": "activé, tous les appareils",
+        "polling_count": "activé, {count} appareils"
       }
     },
     "prerequisite": {

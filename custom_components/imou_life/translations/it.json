@@ -226,7 +226,9 @@
         "on": "attivo",
         "off": "disattivo",
         "missing_libs": "attivo, ma mancano le librerie",
-        "all_devices": "tutti"
+        "all_devices": "tutti",
+        "polling_all": "attivo, tutti i dispositivi",
+        "polling_count": "attivo, {count} dispositivi"
       }
     },
     "prerequisite": {

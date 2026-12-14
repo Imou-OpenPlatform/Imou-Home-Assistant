@@ -226,7 +226,9 @@
         "on": "已开",
         "off": "已关",
         "missing_libs": "已开，但缺少解密库",
-        "all_devices": "全部"
+        "all_devices": "全部",
+        "polling_all": "已开，全部设备",
+        "polling_count": "已开，{count} 台设备"
       }
     },
     "prerequisite": {

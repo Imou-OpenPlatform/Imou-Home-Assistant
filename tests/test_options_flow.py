@@ -121,7 +121,7 @@ async def test_options_flow_init_shows_menu(hass) -> None:
     # The menu summarises what is on, so no page has to be opened to check.
     assert placeholders["push_state"] == "off"
     assert "decrypt_state" not in placeholders
-    assert placeholders["polling_state"] == "on · all"
+    assert placeholders["polling_state"] == "on, all devices"
     assert "device_state" not in placeholders
 
 

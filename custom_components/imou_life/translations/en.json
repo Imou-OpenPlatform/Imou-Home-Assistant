@@ -226,7 +226,9 @@
         "on": "on",
         "off": "off",
         "missing_libs": "on, but libraries are missing",
-        "all_devices": "all"
+        "all_devices": "all",
+        "polling_all": "on, all devices",
+        "polling_count": "on, {count} devices"
       }
     },
     "prerequisite": {
