@@ -228,7 +228,8 @@
         "missing_libs": "已开，但缺少解密库",
         "all_devices": "全部",
         "polling_all": "已开，全部设备",
-        "polling_count": "已开，{count} 台设备"
+        "polling_count": "已开，{count} 台设备",
+        "polling_none": "已开，未勾选设备"
       }
     },
     "prerequisite": {

@@ -228,7 +228,8 @@
         "missing_libs": "activé, mais les bibliothèques sont manquantes",
         "all_devices": "tous",
         "polling_all": "activé, tous les appareils",
-        "polling_count": "activé, {count} appareils"
+        "polling_count": "activé, {count} appareils",
+        "polling_none": "activé, aucun appareil sélectionné"
       }
     },
     "prerequisite": {

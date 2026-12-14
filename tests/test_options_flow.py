@@ -126,6 +126,42 @@ async def test_options_flow_init_shows_menu(hass) -> None:
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
+async def test_options_menu_shows_selected_device_count(hass) -> None:
+    """Polling-on with a whitelist shows how many devices are polled."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=USER_INPUT,
+        options={
+            PARAM_ENABLE_POLLING: True,
+            PARAM_SELECTED_DEVICES: ["SN1", "SN2"],
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    placeholders = result.get("description_placeholders") or {}
+    assert placeholders["polling_state"] == "on, 2 devices"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_options_menu_shows_no_devices_when_whitelist_empty(hass) -> None:
+    """Polling-on with an empty whitelist is spelled out in the summary."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=USER_INPUT,
+        options={
+            PARAM_ENABLE_POLLING: True,
+            PARAM_SELECTED_DEVICES: [],
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    placeholders = result.get("description_placeholders") or {}
+    assert placeholders["polling_state"] == "on, no devices selected"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
 async def test_options_menu_hides_device_count_when_polling_is_off(hass) -> None:
     """Polling-off must not still show a selected-device count."""
     entry = MockConfigEntry(

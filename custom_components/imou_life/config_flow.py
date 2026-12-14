@@ -71,7 +71,7 @@ from .const import (
     checked_ha_push_types,
     event_push_selector_options,
     merge_callback_flags,
-    sanitize_event_push_types,
+    migrate_legacy_event_push_types,
 )
 from .helpers import (
     async_build_device_map,
@@ -674,15 +674,19 @@ class ImouOptionsFlow(OptionsFlow):
                 user_input.get(PARAM_WEBHOOK_URL, stored_options.get(PARAM_WEBHOOK_URL))
                 or ""
             ).strip(),
-            PARAM_EVENT_PUSH_TYPES: sanitize_event_push_types(
-                list(
-                    user_input.get(
-                        PARAM_EVENT_PUSH_TYPES,
-                        stored_options.get(
-                            PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES
-                        ),
+            PARAM_EVENT_PUSH_TYPES: migrate_legacy_event_push_types(
+                [
+                    str(value)
+                    for value in (
+                        user_input.get(
+                            PARAM_EVENT_PUSH_TYPES,
+                            stored_options.get(
+                                PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES
+                            ),
+                        )
+                        or []
                     )
-                )
+                ]
             ),
             PARAM_LOCAL_RECORD_DURATION: user_input.get(
                 PARAM_LOCAL_RECORD_DURATION,
@@ -838,6 +842,10 @@ class ImouOptionsFlow(OptionsFlow):
             if selected is None:
                 polling = self._status_label(
                     "polling_all", "on, all devices"
+                )
+            elif not selected:
+                polling = self._status_label(
+                    "polling_none", "on, no devices selected"
                 )
             else:
                 template = self._status_label(

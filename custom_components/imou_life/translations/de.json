@@ -228,7 +228,8 @@
         "missing_libs": "ein, aber Bibliotheken fehlen",
         "all_devices": "alle",
         "polling_all": "ein, alle Geräte",
-        "polling_count": "ein, {count} Geräte"
+        "polling_count": "ein, {count} Geräte",
+        "polling_none": "ein, keine Geräte ausgewählt"
       }
     },
     "prerequisite": {
