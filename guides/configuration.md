@@ -67,7 +67,7 @@ Live streams always use `https`. There is no protocol choice: on an HTTPS Home A
 | --- | --- | --- |
 | Enable event push | Registers this Home Assistant's webhook with the Imou cloud. Everything alarm-driven — notifications, alarm pictures, record on alarm — runs off this. Alarms still reach the Imou Life app either way. | Off |
 | Callback URL | Where the Imou cloud POSTs alarms. Prefilled from **Step 0**; must be reachable from the internet. Only change the hostname and port unless a proxy also rewrites the path. | generated |
-| Subscribe to | Which cloud messages Home Assistant should receive: **Device capability events** (alarms, motion, calls, and instant state updates) and **Device online/offline**. None are selected by default. | none selected |
+| Subscribe to | Which cloud messages Home Assistant should receive: **Device capability events** (alarms, motion, calls, smart-lock and sensor events, and instant state updates) and **Device online/offline**. None are selected by default. After upgrading from 1.4.x, reopen this page, check **Device capability events**, and save so the cloud callback matches 2.x. | none selected |
 | Notification targets | Registered notify services to message on an alarm, one message per alarm. Leave empty to drive everything from automations instead. Add `notify.persistent_notification` to also get the alarm in the Home Assistant web notification drawer. | empty |
 | Clip duration (seconds) | How long **Record on alarm** keeps the cloud live stream after an alarm. Range 15–180. Uses live-stream quota. Each camera's switch is on its device page. A clip is saved only while alarm push is on. | 60 |
 
@@ -237,7 +237,7 @@ Alarm notifications include detected targets and a picture description when the 
 | --- | --- | --- |
 | 启用事件推送 | 把本实例的 Webhook 注册到 Imou 云。所有由告警驱动的功能——通知、图片解密、告警时录像——都跑在这条链路上。无论开关如何，告警都会同步到乐橙 App。 | 关 |
 | 回调地址 | Imou 云向哪个地址推送告警。由 **第 0 步** 预填，必须公网可达。除非代理也改写了路径，否则只改主机名和端口。 | 自动生成 |
-| 订阅类型 | 选择要接收的云端消息类型：**设备能力事件**（告警、动态侦测、呼叫与状态即时上报）与 **设备上下线**。默认不勾选。 | 默认不勾选 |
+| 订阅类型 | 选择要接收的云端消息类型：**设备能力事件**（告警、动态侦测、呼叫、门锁等能力事件与状态即时上报）与 **设备上下线**。默认不勾选。从 1.4.x 升级到 2.x 后请重新打开本页，勾选 **设备能力事件** 并保存，以更新云端回调。 | 默认不勾选 |
 | 通知目标 | 告警时要通知的 notify 服务，每条告警发一条消息。留空则完全交给自动化。想在 Home Assistant 网页通知栏也看到告警，把 `notify.persistent_notification` 加进来。 | 空 |
 | 片段时长（秒） | **告警时录像** 在告警后从云端直播录多少秒，15–180。消耗直播配额。各摄像头的开关在设备页。只在告警推送开启时才会录。 | 60 |
 
