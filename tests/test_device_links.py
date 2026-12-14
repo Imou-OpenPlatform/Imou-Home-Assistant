@@ -88,9 +88,9 @@ async def _setup(
     client = MagicMock()
     client.async_close = AsyncMock()
     with (
-        patch("custom_components.imou_life.ImouOpenApiClient", return_value=client),
-        patch("custom_components.imou_life.ImouDeviceManager"),
-        patch("custom_components.imou_life.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi.openapi.ImouOpenApiClient", return_value=client),
+        patch("pyimouapi.device.ImouDeviceManager"),
+        patch("pyimouapi.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id) is True
         await hass.async_block_till_done()

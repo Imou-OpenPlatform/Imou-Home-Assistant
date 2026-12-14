@@ -19,8 +19,15 @@ labels: bug
 - **Region:** China / International
 - **Home Assistant version:**
 - **Integration version:**
+- **Built-in Imou integration still configured?** Yes / No (Imou Life Official cannot share the same support library with built-in **Imou** on one instance)
 - **AppId:**
 - **Device SN:**
+
+If setup fails immediately, run this **inside the Home Assistant Core environment** (terminal add-on or `homeassistant` container — not a random host `python3`) and paste the output:
+
+```bash
+python3 -c "import pyimouapi, pyimouapi.ha_device as h, pyimouapi.bulb_light as b; print(pyimouapi.__version__, h.__file__, hasattr(h, 'device_is_iot'), hasattr(b, 'BULB_PROP_SWITCH'))"
+```
 
 ## Logs
 

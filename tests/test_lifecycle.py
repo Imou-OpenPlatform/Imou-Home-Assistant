@@ -97,10 +97,10 @@ async def test_failed_setup_closes_api_session(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "custom_components.imou_life.ImouOpenApiClient", return_value=client
+            "pyimouapi.openapi.ImouOpenApiClient", return_value=client
         ) as mock_client,
-        patch("custom_components.imou_life.ImouDeviceManager"),
-        patch("custom_components.imou_life.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi.device.ImouDeviceManager"),
+        patch("pyimouapi.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id) is False
         await hass.async_block_till_done()
@@ -132,9 +132,9 @@ async def test_setup_entry_auth_and_cloud_errors(
     manager.async_get_devices = AsyncMock(side_effect=exception)
 
     with (
-        patch("custom_components.imou_life.ImouOpenApiClient"),
-        patch("custom_components.imou_life.ImouDeviceManager"),
-        patch("custom_components.imou_life.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi.openapi.ImouOpenApiClient"),
+        patch("pyimouapi.device.ImouDeviceManager"),
+        patch("pyimouapi.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -164,9 +164,10 @@ async def test_unload_reuses_runtime_client(hass: HomeAssistant) -> None:
             "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
             AsyncMock(return_value=True),
         ),
-        patch("custom_components.imou_life.ImouOpenApiClient") as mock_client,
+        patch("pyimouapi.openapi.ImouOpenApiClient") as mock_client,
         patch(
-            "custom_components.imou_life.async_teardown_event_push", AsyncMock()
+            "custom_components.imou_life.event_push.async_teardown_event_push",
+            AsyncMock(),
         ) as mock_teardown,
     ):
         assert await async_unload_entry(hass, entry) is True

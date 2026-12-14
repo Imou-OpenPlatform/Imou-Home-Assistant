@@ -88,6 +88,10 @@
     "decrypt_libs_unsupported": {
       "title": "这台 Home Assistant 解不了告警图片",
       "description": "官方库只能在 linux x86-64 上运行。这台机器是 {arch}，告警图片会保持加密。"
+    },
+    "pyimouapi_dependency": {
+      "title": "Imou Life 无法加载配套库",
+      "description": "Imou Life Official 需要 pyimouapi {required_version}（随本集成自动安装）。当前实例显示为 {installed_version}。内置 **Imou** 集成使用另一版本的库，不能与 Imou Life Official 在同一台 Home Assistant 上同时使用。\n\n1. 在 **设置 → 设备与服务** 中删除已配置的 **Imou** 集成（不是 Imou Life）。\n2. 重新安装 **Imou Life Official**（HACS 或附加组件商店），然后重启 Home Assistant。\n3. 再次添加 **Imou Life Official**。若配置流程仍失败，请查看 **设置 → 系统 → 修复**。"
     }
   },
   "options": {

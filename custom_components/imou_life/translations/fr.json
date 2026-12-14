@@ -88,6 +88,10 @@
     "decrypt_libs_unsupported": {
       "title": "Ce Home Assistant ne peut pas déchiffrer les images d'alarme",
       "description": "Les bibliothèques officielles ne fonctionnent que sur linux x86-64. Cet hôte est {arch}, donc les images d'alarme restent chiffrées."
+    },
+    "pyimouapi_dependency": {
+      "title": "Imou Life ne peut pas charger sa bibliothèque",
+      "description": "Imou Life Official a besoin de pyimouapi {required_version} (installé avec cette intégration). Cette instance indique {installed_version}. L'intégration **Imou** intégrée utilise une autre version et ne doit pas coexister avec Imou Life Official sur la même instance Home Assistant.\n\n1. Sous **Paramètres → Appareils et services**, supprimez toute intégration **Imou** configurée (pas Imou Life).\n2. Réinstallez **Imou Life Official** (HACS ou la boutique d'extensions), puis redémarrez Home Assistant.\n3. Ajoutez à nouveau **Imou Life Official**. Consultez **Paramètres → Système → Réparations** si le flux de configuration échoue encore."
     }
   },
   "options": {

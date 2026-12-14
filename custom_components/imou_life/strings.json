@@ -88,6 +88,10 @@
     "decrypt_libs_unsupported": {
       "title": "This Home Assistant cannot decrypt alarm pictures",
       "description": "The official libraries only run on linux x86-64. This host is {arch}, so alarm pictures stay encrypted."
+    },
+    "pyimouapi_dependency": {
+      "title": "Imou Life cannot load its support library",
+      "description": "Imou Life Official needs pyimouapi {required_version} (installed with this integration). This instance reports {installed_version}. The built-in **Imou** integration uses a different library version and must not run together with Imou Life Official on the same Home Assistant.\n\n1. Under **Settings → Devices & services**, remove any configured **Imou** integration (not Imou Life).\n2. Reinstall **Imou Life Official** (HACS or the add-on store), then restart Home Assistant.\n3. Add **Imou Life Official** again. Check **Settings → System → Repairs** if the flow still fails."
     }
   },
   "options": {

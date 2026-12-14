@@ -23,6 +23,7 @@ from pyimouapi.ha_device import (
     device_is_iot,
 )
 
+from .config_entry import ImouConfigEntry  # noqa: F401
 from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DISCOVERY_INTERVAL,
@@ -45,7 +46,7 @@ from .helpers import (
 from .pic_thumbnail import async_remember_picture_passwords
 from .refusals import WriteRefusalMemory
 from .repairs import async_delete_quota_issue, async_notify_imou_api_error
-from .runtime_data import ImouRuntimeData, get_runtime_data
+from .runtime_data import get_runtime_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -506,6 +507,3 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
         if not entries:
             return False
         return all(e.disabled_by is not None for e in entries)
-
-
-type ImouConfigEntry = ConfigEntry[ImouRuntimeData]
