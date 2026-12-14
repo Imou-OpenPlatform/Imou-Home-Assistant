@@ -58,7 +58,7 @@ def test_is_quota_exceeded_detects_open_platform_limit() -> None:
 @pytest.mark.usefixtures("enable_custom_integrations")
 async def test_pyimouapi_dependency_issue_refresh(hass) -> None:
     """Incompatible pyimouapi raises a repair; a matching install clears it."""
-    bad_status = (False, {"required_version": "2.0.2", "installed_version": "1.4.6"})
+    bad_status = (False, {"required_version": "2.0.3", "installed_version": "1.4.6"})
     with patch(
         "custom_components.imou_life.repairs.pyimouapi_dependency_status",
         return_value=bad_status,
@@ -67,7 +67,7 @@ async def test_pyimouapi_dependency_issue_refresh(hass) -> None:
     await hass.async_block_till_done()
     assert (DOMAIN, ISSUE_PYIMOUAPI_DEPENDENCY) in ir.async_get(hass).issues
 
-    good_status = (True, {"required_version": "2.0.2", "installed_version": "2.0.2"})
+    good_status = (True, {"required_version": "2.0.3", "installed_version": "2.0.3"})
     with patch(
         "custom_components.imou_life.repairs.pyimouapi_dependency_status",
         return_value=good_status,

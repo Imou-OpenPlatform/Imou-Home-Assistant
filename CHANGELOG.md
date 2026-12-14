@@ -7,10 +7,11 @@
 #### Fixed
 
 - Setup and the add-integration flow no longer fail silently when an older support library is loaded (for example while the built-in **Imou** integration is still configured). **Settings → System → Repairs** explains how to remove built-in **Imou**, reinstall **Imou Life Official**, and restart (#117).
+- Privacy and other switches on a **sleeping** battery camera retry once after the sleep-control wait when the cloud returns `21201` (#119).
 
 #### Changed
 
-- Requires **pyimouapi 2.0.2**, installed automatically with this integration.
+- Requires **pyimouapi 2.0.3**, installed automatically with this integration.
 
 ### [2.0.2]
 
@@ -409,10 +410,11 @@
 #### 修复
 
 - 当本机加载了过旧的配套库时（例如仍配置了内置 **Imou** 集成），设置与添加集成不再静默失败。**设置 → 系统 → 修复** 会说明如何删除内置 **Imou**、重新安装 **Imou Life Official** 并重启（#117）。
+- **休眠** 电池摄像头在云端返回 `21201` 时，隐私等开关会在「休眠控制重试等待」后自动再试一次（#119）。
 
 #### 变更
 
-- 需要 **pyimouapi 2.0.2**，随本集成自动安装。
+- 需要 **pyimouapi 2.0.3**，随本集成自动安装。
 
 ### [2.0.2]
 
