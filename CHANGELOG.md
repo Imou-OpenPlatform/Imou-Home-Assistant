@@ -9,10 +9,12 @@
 - **Standalone support library (`pyimouapi2`)**: Imou Life Official now installs its own support library separate from Home Assistant's built-in **Imou** integration, eliminating startup and add-integration failures (`Invalid handler specified`) caused by library version conflicts (#117, #121, #125). **Settings → System → Repairs** still surfaces recovery steps if the library is missing or mismatched.
 - Privacy and other switches on a **sleeping** battery camera retry once after the sleep-control wait when the cloud returns `21201` (#119).
 - **Download diagnostics** now keeps the last cloud-confirmed `event_push.subscribed` types after saving **Alarm push and notifications** and reloading the integration, and smart-lock / door-sensor capability events (such as `control.lock.unlockEvent`, `detection.door.opened`, and `detection.door.closed`) now show localized notification labels (#124).
+- Eliminates light platform deprecation warnings on newer Home Assistant releases, and improves reliability of recording playback across reloads, alarm clip browsing, snapshot detection downloads, and integration unload cleanup.
 
 #### Changed
 
 - Requires **pyimouapi2 2.0.3**, installed automatically with this integration.
+- **Configure** now shows a clearer **Polling and cameras** summary with device counts, and legacy alarm push subscriptions migrate cleanly on upgrade.
 
 ### [2.0.2]
 
@@ -413,10 +415,12 @@
 - **独立配套库（`pyimouapi2`）**：Imou Life Official 改为安装独立配套库，不再与 Home Assistant 内置 **Imou** 集成争抢同一份库，彻底解决添加集成或启动时报 `Invalid handler specified` 的冲突问题（#117、#121、#125）。若本机缺少或未更新该库，**设置 → 系统 → 修复** 仍会给出处理步骤。
 - **休眠** 电池摄像头在云端返回 `21201` 时，隐私等开关会在「休眠控制重试等待」后自动再试一次（#119）。
 - 保存 **告警推送与通知** 并重载后，**下载诊断** 中的 `event_push.subscribed` 不再清空为 `[]`；同时为智能门锁与门磁等新版能力事件（如 `control.lock.unlockEvent`、`detection.door.opened`、`detection.door.closed`）补齐了告警通知多语言文案（#124）。
+- 消除新版 Home Assistant 下的灯光实体弃用警告，并加固了重载期间录像回放、告警录像浏览、抓拍检测下载与卸载资源清理的稳定性。
 
 #### 变更
 
 - 需要 **pyimouapi2 2.0.3**，随本集成自动安装。
+- **配置** 主菜单的 **轮询与摄像头** 摘要更清晰地展示设备数量，升级时自动平滑迁移旧版告警推送订阅。
 
 ### [2.0.2]
 
