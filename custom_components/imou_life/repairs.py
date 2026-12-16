@@ -5,14 +5,14 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
-from pyimouapi.const import (
+from pyimouapi2.const import (
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_INVALID_SIGN,
     ERROR_CODE_NO_PERMISSION,
     ERROR_CODE_OPEN_API_QUOTA_EXCEEDED,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
@@ -24,6 +24,7 @@ from .pic_thumbnail import (
     native_platform_label,
     native_platform_supported,
 )
+from .pyimouapi_deps import pyimouapi_dependency_status, pyimouapi_issue_placeholders
 
 ISSUE_EVENT_PUSH_NO_URL = "event_push_no_external_url"
 ISSUE_EVENT_PUSH_CALLBACK = "event_push_callback_failed"
@@ -31,6 +32,7 @@ ISSUE_OPEN_API_QUOTA = "open_api_quota_exceeded"
 ISSUE_RECORD_PLAYBACK = "record_playback"
 ISSUE_DECRYPT_LIBS_MISSING = "decrypt_libs_missing"
 ISSUE_DECRYPT_LIBS_UNSUPPORTED = "decrypt_libs_unsupported"
+ISSUE_PYIMOUAPI_DEPENDENCY = "pyimouapi_dependency"
 
 _RECORD_PLAYBACK_API_CODES = frozenset(
     {
@@ -165,6 +167,29 @@ def async_delete_decrypt_library_issues(hass: HomeAssistant) -> None:
     """Clear both decrypt-library repairs. They belong to this Home Assistant."""
     ir.async_delete_issue(hass, DOMAIN, ISSUE_DECRYPT_LIBS_MISSING)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_DECRYPT_LIBS_UNSUPPORTED)
+
+
+@callback
+def async_delete_pyimouapi_dependency_issue(hass: HomeAssistant) -> None:
+    """Clear the support-library repair when pyimouapi2 matches."""
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_PYIMOUAPI_DEPENDENCY)
+
+
+async def async_refresh_pyimouapi_dependency_issue(hass: HomeAssistant) -> None:
+    """Warn when pyimouapi2 is missing, too old, or conflicts with built-in Imou."""
+    ok, raw = await hass.async_add_executor_job(pyimouapi_dependency_status)
+    if ok:
+        async_delete_pyimouapi_dependency_issue(hass)
+        return
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        ISSUE_PYIMOUAPI_DEPENDENCY,
+        is_fixable=False,
+        severity=ir.IssueSeverity.ERROR,
+        translation_key=ISSUE_PYIMOUAPI_DEPENDENCY,
+        translation_placeholders=pyimouapi_issue_placeholders(raw),
+    )
 
 
 async def async_refresh_decrypt_library_issues(hass: HomeAssistant) -> None:

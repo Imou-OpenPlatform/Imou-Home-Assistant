@@ -6,7 +6,7 @@ from io import BytesIO
 
 from custom_components.imou_life.snap_boxes import annotate_snap_jpeg, detection_box
 from PIL import Image
-from pyimouapi.snap_detect import SnapDetectTarget
+from pyimouapi2.snap_detect import SnapDetectTarget
 
 
 def _jpeg(width: int = 100, height: int = 80) -> bytes:

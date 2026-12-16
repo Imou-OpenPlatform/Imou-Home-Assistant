@@ -36,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from homeassistant.util.color import color_temperature_to_hs
-from pyimouapi.bulb_light import (
+from pyimouapi2.bulb_light import (
     BULB_PROP_BRIGHTNESS,
     BULB_PROP_COLOR_TEMP,
     BULB_PROP_HUE,
@@ -53,9 +53,9 @@ from pyimouapi.bulb_light import (
     empty_bulb_state,
     scene_effect_names,
 )
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -526,7 +526,13 @@ def test_v2_bulb_does_not_report_an_unsupported_scene(
         ),
         (
             {BULB_PROP_SWITCH, BULB_PROP_MODE, BULB_PROP_SCENE},
-            {BULB_PROP_SWITCH: 1, BULB_PROP_MODE: MODE_SCENE, BULB_PROP_SCENE: 2},
+            {
+                BULB_PROP_SWITCH: 1,
+                BULB_PROP_MODE: MODE_SCENE,
+                BULB_PROP_SCENE: 2,
+                BULB_PROP_SCENE_DATA: '[{"h":211,"s":57,"v":1}]',
+                BULB_PROP_SCENE_TRANSITION: '{"mode":0,"speed":0}',
+            },
         ),
     ],
 )
@@ -586,17 +592,15 @@ async def test_bulb_scene_is_one_property_write(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
-async def test_bulb_scene_write_keeps_capability_gated_scene_payload(
+async def test_v2_bulb_scene_write_sends_companions_with_page_scene_only(
     hass: HomeAssistant,
 ) -> None:
-    """Scene color fields pass only when capability.list advertises them."""
+    """detail.page ids may list the scene id without sceneData on the row."""
     supported = {
         BULB_PROP_SWITCH,
         BULB_PROP_MODE,
         BULB_PROP_SCENE,
         BULB_PROP_BRIGHTNESS,
-        BULB_PROP_SCENE_DATA,
-        BULB_PROP_SCENE_TRANSITION,
     }
     device = _bulb_device(supported_refs=supported)
     light = _bulb(hass, device)

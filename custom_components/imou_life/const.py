@@ -1,7 +1,7 @@
 """Constants."""
 
 from homeassistant.const import Platform
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 # Internal constants
 DOMAIN = "imou_life"
@@ -320,6 +320,17 @@ def sanitize_event_push_types(types: list[str]) -> list[str]:
     """Drop legacy UI keys and unknown strings that map only to removed flags."""
     allowed = set(EVENT_PUSH_TYPE_OPTIONS_ALWAYS)
     return [value for value in types if value in allowed]
+
+
+def migrate_legacy_event_push_types(types: list[str]) -> list[str]:
+    """Map a 1.x alarm subscription to device capability events when needed."""
+    had_legacy_alarm = any(
+        value in (EVENT_PUSH_TYPE_ALARM, CALLBACK_FLAG_ALARM) for value in types
+    )
+    migrated = sanitize_event_push_types(types)
+    if had_legacy_alarm and EVENT_PUSH_TYPE_CAPABILITY_EVENT not in migrated:
+        migrated = [EVENT_PUSH_TYPE_CAPABILITY_EVENT, *migrated]
+    return migrated
 
 
 def callback_flags_to_event_push_types(flags: list[str]) -> list[str]:

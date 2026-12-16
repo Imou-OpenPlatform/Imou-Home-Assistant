@@ -11,9 +11,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyimouapi.const import PARAM_DURATION, PARAM_SIREN_START, PARAM_SIREN_STOP
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_DURATION, PARAM_SIREN_START, PARAM_SIREN_STOP
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     DOMAIN,

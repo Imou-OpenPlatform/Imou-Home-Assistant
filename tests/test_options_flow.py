@@ -37,7 +37,7 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorMode,
 )
-from pyimouapi.exceptions import RequestFailedException
+from pyimouapi2.exceptions import RequestFailedException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -121,8 +121,44 @@ async def test_options_flow_init_shows_menu(hass) -> None:
     # The menu summarises what is on, so no page has to be opened to check.
     assert placeholders["push_state"] == "off"
     assert "decrypt_state" not in placeholders
-    assert placeholders["polling_state"] == "on · all"
+    assert placeholders["polling_state"] == "on, all devices"
     assert "device_state" not in placeholders
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_options_menu_shows_selected_device_count(hass) -> None:
+    """Polling-on with a whitelist shows how many devices are polled."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=USER_INPUT,
+        options={
+            PARAM_ENABLE_POLLING: True,
+            PARAM_SELECTED_DEVICES: ["SN1", "SN2"],
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    placeholders = result.get("description_placeholders") or {}
+    assert placeholders["polling_state"] == "on, 2 devices"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_options_menu_shows_no_devices_when_whitelist_empty(hass) -> None:
+    """Polling-on with an empty whitelist is spelled out in the summary."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data=USER_INPUT,
+        options={
+            PARAM_ENABLE_POLLING: True,
+            PARAM_SELECTED_DEVICES: [],
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    placeholders = result.get("description_placeholders") or {}
+    assert placeholders["polling_state"] == "on, no devices selected"
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")

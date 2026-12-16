@@ -21,8 +21,8 @@ from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,

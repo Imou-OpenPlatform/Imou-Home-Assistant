@@ -10,9 +10,9 @@ from custom_components.imou_life.alarm_control_panel import (
 from custom_components.imou_life.const import DOMAIN, PARAM_MODE
 from homeassistant.components.alarm_control_panel import AlarmControlPanelState
 from homeassistant.exceptions import HomeAssistantError
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

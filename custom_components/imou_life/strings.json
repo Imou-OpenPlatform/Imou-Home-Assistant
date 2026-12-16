@@ -88,6 +88,10 @@
     "decrypt_libs_unsupported": {
       "title": "This Home Assistant cannot decrypt alarm pictures",
       "description": "The official libraries only run on linux x86-64. This host is {arch}, so alarm pictures stay encrypted."
+    },
+    "pyimouapi_dependency": {
+      "title": "Imou Life cannot load its support library",
+      "description": "Imou Life Official needs pyimouapi2 {required_version} (installed automatically with this integration). This instance reports {installed_version}.\n\n1. Reinstall **Imou Life Official** (HACS or the add-on store), then restart Home Assistant.\n2. Add or reload **Imou Life Official**. Check **Settings → System → Repairs** if setup still fails."
     }
   },
   "options": {
@@ -222,7 +226,10 @@
         "on": "on",
         "off": "off",
         "missing_libs": "on, but libraries are missing",
-        "all_devices": "all"
+        "all_devices": "all",
+        "polling_all": "on, all devices",
+        "polling_count": "on, {count} devices",
+        "polling_none": "on, no devices selected"
       }
     },
     "prerequisite": {
@@ -502,7 +509,29 @@
         "whitelightoff": "White light off",
         "whitelighton": "White light on",
         "wirelessdevlowpower": "Low battery",
-        "wirelesssignal": "Weak wireless signal"
+        "wirelesssignal": "Weak wireless signal",
+        "control-lock-blocked": "Lock bolt jammed",
+        "control-lock-cardfailed": "Card unlock failed",
+        "control-lock-fingerprintfailed": "Fingerprint unlock failed",
+        "control-lock-forcedlock": "Forced lock",
+        "control-lock-hightemperature": "Lock high temperature",
+        "control-lock-hijack": "Duress alarm",
+        "control-lock-invalidperiod": "Unlock outside valid period",
+        "control-lock-keyentered": "Key enrolled",
+        "control-lock-keyinserted": "Key inserted",
+        "control-lock-passwordfailed": "Password unlock failed",
+        "control-lock-unlockevent": "Door unlocked",
+        "control-lock-unlockrecord": "Door unlocked",
+        "detection-door-closed": "Door closed",
+        "detection-door-opened": "Door opened",
+        "detection-gate-closed": "Gate closed",
+        "detection-gate-leftopen": "Door left open",
+        "detection-gate-opened": "Gate opened",
+        "detection-loitering-detected": "Loitering detected",
+        "detection-motion-detected": "Motion detected",
+        "detection-person-detected": "Person detected",
+        "detection-pet-detected": "Pet detected",
+        "detection-vehicle-detected": "Vehicle detected"
       }
     },
     "native_hint": {

@@ -20,7 +20,7 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.network import NoURLAvailableError, get_url
-from pyimouapi.playback.hls import (
+from pyimouapi2.playback.hls import (
     parse_hls_media_segment_urls,
     pick_hls_variant_playlist_url,
 )
@@ -42,11 +42,6 @@ PLAYLIST_FOLLOW_MIN_SECONDS = 2.0
 # Cloud segment tokens expire within seconds; allow a fresh upstream request
 # once the cooldown has passed instead of giving up after the first refresh.
 REFRESH_COOLDOWN_SECONDS = 5.0
-# Failed refreshes back off exponentially and stop after a few attempts so an
-# expired clip cannot keep spending API quota on every segment request.
-_REFRESH_MAX_BACKOFF_SECONDS = 60.0
-_REFRESH_MAX_FAILURES = 6
-_SIGNED_PATH_REFRESH_MARGIN_SECONDS = 60.0
 # Failed refreshes back off exponentially and stop after a few attempts so an
 # expired clip cannot keep spending API quota on every segment request.
 _REFRESH_MAX_BACKOFF_SECONDS = 60.0
@@ -810,7 +805,11 @@ async def _async_buffer_window_segments(
                 body = upstream_response.body
         if body is not None and key is not None:
             bodies[key] = body
-        times.append(_first_presentation_time(body) if body is not None else None)
+        times.append(
+            await hass.async_add_executor_job(_first_presentation_time, body)
+            if body is not None
+            else None
+        )
     return times, bodies
 
 

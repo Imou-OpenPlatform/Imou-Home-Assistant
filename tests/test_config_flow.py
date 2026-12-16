@@ -22,7 +22,7 @@ from custom_components.imou_life.const import (
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pyimouapi.exceptions import RequestFailedException
+from pyimouapi2.exceptions import RequestFailedException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import LOGIN_INPUT, USER_INPUT, patch_async_setup_entry

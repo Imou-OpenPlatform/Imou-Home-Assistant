@@ -16,9 +16,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     CONF_HD,

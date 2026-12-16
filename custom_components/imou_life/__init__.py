@@ -12,12 +12,9 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntry
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-from pyimouapi.openapi import ImouOpenApiClient
 
+from .config_entry import ImouConfigEntry
 from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
@@ -35,41 +32,14 @@ from .const import (
     PARAM_UPDATE_INTERVAL,
     PARAM_WEBHOOK_ID,
     PARAM_WEBHOOK_URL,
-    PLATFORMS,
-    SERVICE_DEVICE_SNAP_DETECT,
-    SERVICE_REFRESH_AI_INSIGHT_BRIEFING,
-    SERVICE_SEARCH_AI_ALARMS,
     imou_life_device_key,
 )
-from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
-from .devices import (
-    async_register_imou_devices,
-    async_remove_account_placeholder_device,
-    is_account_device_row,
-)
-from .event_push import async_setup_event_push, async_teardown_event_push
 from .helpers import (
-    alarm_pictures_enabled,
-    dormant_write_retry_wait_seconds,
     get_excluded_device_ids,
     get_selected_device_ids,
     notify_services_from_entry_options,
 )
-from .insight_dashboard import (
-    async_setup_insight_dashboard,
-    async_unload_insight_dashboard,
-)
-from .insight_frontend import async_register_insight_trial_frontend
-from .insight_workbench import async_register_insight_workbench_services
-from .record_hls_proxy import async_remove_record_hls_proxy_sessions
-from .record_playback_hls import async_remove_record_playback_sources
-from .repairs import (
-    async_delete_decrypt_library_issues,
-    async_delete_quota_issue,
-    async_refresh_decrypt_library_issues,
-)
-from .runtime_data import ImouRuntimeData, get_runtime_data
-from .snap_detect import async_register_snap_detect_service
+from .runtime_data import get_runtime_data
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
@@ -78,6 +48,14 @@ _UNSET = object()
 _REPLACED_BUTTON_SUFFIXES = ("$siren_start", "$siren_stop")
 _REPLACED_DOORBELL_SUFFIX = "$doorbell"
 _REPLACED_MOTION_EVENT_SUFFIX = "$motion"
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register integration-wide repair issues."""
+    from .repairs import async_refresh_pyimouapi_dependency_issue
+
+    await async_refresh_pyimouapi_dependency_issue(hass)
+    return True
 
 
 def async_remove_replaced_legacy_entities(
@@ -219,7 +197,44 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool:
     """Set up Imou Life from a config entry."""
+    from .pyimouapi_deps import REQUIRED_PYIMOUAPI_VERSION, pyimouapi_dependency_status
+    from .repairs import async_refresh_pyimouapi_dependency_issue
+
+    ok, _raw = await hass.async_add_executor_job(pyimouapi_dependency_status)
+    if not ok:
+        await async_refresh_pyimouapi_dependency_issue(hass)
+        _LOGGER.error(
+            "Cannot set up Imou Life: pyimouapi2 %s is missing or incompatible",
+            REQUIRED_PYIMOUAPI_VERSION,
+        )
+        return False
+
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    from pyimouapi2.device import ImouDeviceManager
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.openapi import ImouOpenApiClient
+
+    from .const import PLATFORMS
+    from .coordinator import ImouDataUpdateCoordinator
+    from .devices import (
+        async_register_imou_devices,
+        async_remove_account_placeholder_device,
+    )
+    from .event_push import async_setup_event_push
+    from .helpers import (
+        dormant_write_retry_wait_seconds,
+        migrate_stored_event_push_types,
+    )
+    from .insight_dashboard import async_setup_insight_dashboard
+    from .insight_frontend import async_register_insight_trial_frontend
+    from .insight_workbench import async_register_insight_workbench_services
+    from .repairs import async_refresh_decrypt_library_issues
+    from .runtime_data import ImouRuntimeData
+    from .snap_detect import async_register_snap_detect_service
+    from .webhook import async_flush_pending_alarms
+
     _LOGGER.debug("Setting up imou_life")
+    migrate_stored_event_push_types(hass, entry)
     imou_client = ImouOpenApiClient(
         entry.data[PARAM_APP_ID],
         entry.data[PARAM_APP_SECRET],
@@ -269,8 +284,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     async_remove_account_placeholder_device(hass, entry)
     runtime.push_ready = True
-    from .webhook import async_flush_pending_alarms
-
     async_flush_pending_alarms(hass, runtime)
 
     @callback
@@ -284,11 +297,27 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     async_register_insight_workbench_services(hass)
     await async_setup_insight_dashboard(hass, entry)
     await async_refresh_decrypt_library_issues(hass)
+    await async_refresh_pyimouapi_dependency_issue(hass)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool:
     """Unload a config entry."""
+    from pyimouapi2.openapi import ImouOpenApiClient
+
+    from .const import (
+        PLATFORMS,
+        SERVICE_DEVICE_SNAP_DETECT,
+        SERVICE_REFRESH_AI_INSIGHT_BRIEFING,
+        SERVICE_SEARCH_AI_ALARMS,
+    )
+    from .event_push import async_teardown_event_push
+    from .insight_dashboard import async_unload_insight_dashboard
+    from .record_cover import async_remove_record_covers
+    from .record_hls_proxy import async_remove_record_hls_proxy_sessions
+    from .record_playback_hls import async_remove_record_playback_sources
+    from .repairs import async_delete_decrypt_library_issues, async_delete_quota_issue
+
     _LOGGER.debug("Unloading entry %s", entry.entry_id)
     async_delete_quota_issue(hass, entry)
     if len(hass.config_entries.async_entries(DOMAIN)) <= 1:
@@ -304,6 +333,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     await async_unload_insight_dashboard(hass, entry)
     await async_remove_record_playback_sources(hass, entry.entry_id)
     await async_remove_record_hls_proxy_sessions(hass, entry.entry_id)
+    async_remove_record_covers(hass, entry.entry_id)
 
     webhook_id = entry.data.get(PARAM_WEBHOOK_ID, "")
     if not webhook_id:
@@ -331,7 +361,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     try:
         await async_teardown_event_push(hass, entry, client)
     except Exception:
-        _LOGGER.exception("Failed to disable Imou message callback during unload")
+        _LOGGER.exception("Failed to tear down Imou event push during unload")
     finally:
         if spare_client is not None:
             await spare_client.async_close()
@@ -339,8 +369,20 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     return True
 
 
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Clean up process-level caches when a config entry is permanently removed."""
+    from .event_push import forget_push_subscribed_types
+
+    forget_push_subscribed_types(hass, entry)
+
+
 async def async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Apply option changes, reloading only when setup-time settings change."""
+    from .helpers import (
+        alarm_pictures_enabled,
+        dormant_write_retry_wait_seconds,
+    )
+
     runtime = get_runtime_data(entry)
     new_signature = options_reload_signature(entry.options)
     if runtime is not None and runtime.defer_reload:
@@ -403,6 +445,8 @@ def _sibling_channel_names(
     as one device carrying several channels, and each channel becomes its own
     device here.
     """
+    from .devices import is_account_device_row
+
     device_registry = dr.async_get(hass)
     return sorted(
         entry.name_by_user or entry.name or entry.id
@@ -419,6 +463,8 @@ async def async_remove_config_entry_device(
     hass: HomeAssistant, config_entry: ConfigEntry, device_entry: DeviceEntry
 ) -> bool:
     """Persist exclusion so the next poll does not re-add the device."""
+    from .devices import is_account_device_row
+
     device_name = device_entry.name_by_user or device_entry.name or device_entry.id
     device_id = _device_id_from_entry(device_entry)
     if not device_id:

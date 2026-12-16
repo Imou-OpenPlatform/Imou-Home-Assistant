@@ -25,15 +25,15 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import (
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     ImouException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.openapi import ImouOpenApiClient
-from pyimouapi.push import parse_callback_flag
+from pyimouapi2.openapi import ImouOpenApiClient
+from pyimouapi2.push import parse_callback_flag
 
 from .const import (
     API_URL_LOGIN_REGIONS,
@@ -71,11 +71,13 @@ from .const import (
     checked_ha_push_types,
     event_push_selector_options,
     merge_callback_flags,
-    sanitize_event_push_types,
+    migrate_legacy_event_push_types,
 )
+from .event_push import remember_push_subscribed_types
 from .helpers import (
     async_build_device_map,
     default_notify_service_targets,
+    fill_template,
     notify_service_selector_options,
     parse_notify_services,
     resolve_ui_language,
@@ -117,7 +119,7 @@ def _entry_title(app_id: str) -> str:
 
 
 def _config_flow_error_key(exception: ImouException) -> str:
-    """Map pyimouapi exceptions to config flow error translation keys."""
+    """Map pyimouapi2 exceptions to config flow error translation keys."""
     if isinstance(exception, InvalidAppIdOrSecretException):
         return "invalid_auth"
     if isinstance(exception, ConnectFailedException):
@@ -673,15 +675,19 @@ class ImouOptionsFlow(OptionsFlow):
                 user_input.get(PARAM_WEBHOOK_URL, stored_options.get(PARAM_WEBHOOK_URL))
                 or ""
             ).strip(),
-            PARAM_EVENT_PUSH_TYPES: sanitize_event_push_types(
-                list(
-                    user_input.get(
-                        PARAM_EVENT_PUSH_TYPES,
-                        stored_options.get(
-                            PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES
-                        ),
+            PARAM_EVENT_PUSH_TYPES: migrate_legacy_event_push_types(
+                [
+                    str(value)
+                    for value in (
+                        user_input.get(
+                            PARAM_EVENT_PUSH_TYPES,
+                            stored_options.get(
+                                PARAM_EVENT_PUSH_TYPES, DEFAULT_EVENT_PUSH_TYPES
+                            ),
+                        )
+                        or []
                     )
-                )
+                ]
             ),
             PARAM_LOCAL_RECORD_DURATION: user_input.get(
                 PARAM_LOCAL_RECORD_DURATION,
@@ -834,12 +840,17 @@ class ImouOptionsFlow(OptionsFlow):
         polling_on = bool(options.get(PARAM_ENABLE_POLLING, True))
         if polling_on:
             selected = self._stored_selected_devices()
-            count = (
-                str(len(selected))
-                if selected is not None
-                else self._status_label("all_devices", "all")
-            )
-            polling = f"{on} · {count}"
+            if selected is None:
+                polling = self._status_label("polling_all", "on, all devices")
+            elif not selected:
+                polling = self._status_label("polling_none", "on, no devices selected")
+            else:
+                template = self._status_label("polling_count", "on, {count} devices")
+                polling = fill_template(
+                    template,
+                    "on, {count} devices",
+                    count=str(len(selected)),
+                )
         else:
             polling = off
         return {
@@ -899,6 +910,13 @@ class ImouOptionsFlow(OptionsFlow):
             self._callback_flags = set(parse_callback_flag(callback_flag))
             self._callback_url_on_cloud = str(data.get("callbackUrl") or "")
             self._callback_read_ok = True
+            ha_flags = self._callback_flags & HA_CALLBACK_FLAGS
+            remember_push_subscribed_types(
+                self.hass,
+                self.config_entry,
+                callback_flags_to_event_push_types(sorted(ha_flags)),
+                get_runtime_data(self.config_entry),
+            )
             _LOGGER.debug(
                 "getMessageCallback snapshot flags=%s",
                 sorted(self._callback_flags),
@@ -1014,13 +1032,17 @@ class ImouOptionsFlow(OptionsFlow):
         finally:
             if owned:
                 await client.async_close()
-        if runtime is not None:
-            ha_flags = merged & HA_CALLBACK_FLAGS
-            runtime.set_push_subscribed_types(
+        ha_flags = merged & HA_CALLBACK_FLAGS
+        remember_push_subscribed_types(
+            self.hass,
+            self.config_entry,
+            (
                 callback_flags_to_event_push_types(sorted(ha_flags))
                 if enable_push or ha_flags
                 else []
-            )
+            ),
+            runtime,
+        )
         return None
 
     def _stored_selected_devices(self) -> list[str] | None:
@@ -1172,6 +1194,7 @@ class ImouOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Close without changing the device selection."""
+        self._finish_deferred_reload()
         return self.async_create_entry(data=self._merge_options())
 
     async def async_step_no_devices_menu(
@@ -1197,6 +1220,7 @@ class ImouOptionsFlow(OptionsFlow):
         keep the selection.
         """
         self._save_selected_devices([])
+        self._finish_deferred_reload()
         return self.async_create_entry(data=self._merge_options())
 
     async def async_step_bind_device(

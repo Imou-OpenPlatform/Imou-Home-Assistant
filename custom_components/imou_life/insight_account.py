@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import translation
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import CONF_API_URL_HZ, DOMAIN, PARAM_API_URL, imou_life_device_key
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

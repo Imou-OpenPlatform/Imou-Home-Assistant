@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 from custom_components.imou_life.coordinator import ImouDataUpdateCoordinator
 from custom_components.imou_life.entity import async_add_imou_entities
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 class FakeEntity:

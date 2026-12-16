@@ -83,7 +83,7 @@ When you change English copy, update `strings.json`, `translations/en.json`, and
 - Preserve backward compatibility:
   - `domain` must remain `imou_life`
   - Do not change existing entity `unique_id` or device key rules without an explicit migration plan
-- Keep `pyimouapi` version in `manifest.json` aligned with `pyproject.toml` dev dependencies when bumping dependencies.
+- Keep `pyimouapi2` version in `manifest.json` aligned with `pyproject.toml` dev dependencies when bumping dependencies.
 
 ## Dependency upgrades
 
@@ -96,7 +96,7 @@ When you change English copy, update `strings.json`, `translations/en.json`, and
 3. Run `script/lint-check` and `script/test`.
 4. Commit on `dev` (maintainers) or open a PR into `dev` (forks).
 
-### `pyimouapi` (runtime + dev)
+### `pyimouapi2` (runtime + dev)
 
 This package is installed for end users via `manifest.json` and for local/CI testing via `pyproject.toml`. Update **all three** in one PR:
 
@@ -175,6 +175,6 @@ Configure in GitHub → **Settings** → **Actions** → **General** → **Fork 
 2. **提交前**：`script/lint` + `script/test` 必须通过。
 3. **开发分支**：`dev`（不要在本仓库开 feat/fix 分支）。**PR**：日常合入 `dev`；发版才从 `dev` 合到 `main`。使用仓库 PR 模板填写说明。
 4. **测试约定**：不要直接调用 coordinator 内部方法；需要加载集成时使用 `enable_custom_integrations` fixture。
-5. **依赖升级**：仅 GitHub Actions 由 Dependabot 自动提 PR；Python 依赖手动升级。升 `pyimouapi` 须同时改 `pyproject.toml`、`manifest.json` 并执行 `uv lock`。
+5. **依赖升级**：仅 GitHub Actions 由 Dependabot 自动提 PR；Python 依赖手动升级。升 `pyimouapi2` 须同时改 `pyproject.toml`、`manifest.json` 并执行 `uv lock`。
 6. **CI 触发**：fork PR 自动跑 CI，无需 maintainer 点 Approve and run；Draft PR 需 Ready for review 后触发。
 7. **更多细节**：见上文英文章节。

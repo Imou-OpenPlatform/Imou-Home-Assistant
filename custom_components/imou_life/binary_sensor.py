@@ -8,9 +8,9 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyimouapi.capability.binding import binding_supported, cached_v2_target_map
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.capability.binding import binding_supported, cached_v2_target_map
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import MOTION_OFF_DELAY, PARAM_MOTION
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

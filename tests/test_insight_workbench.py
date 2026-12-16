@@ -14,7 +14,7 @@ from custom_components.imou_life.insight_workbench import (
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
-from pyimouapi.insight.search import InsightAlarmHit
+from pyimouapi2.insight.search import InsightAlarmHit
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

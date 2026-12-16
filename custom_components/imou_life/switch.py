@@ -13,8 +13,8 @@ from homeassistant.const import STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     PARAM_AB_ALARM_SOUND,

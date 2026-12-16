@@ -88,6 +88,10 @@
     "decrypt_libs_unsupported": {
       "title": "Questo Home Assistant non può decifrare le immagini di allarme",
       "description": "Le librerie ufficiali funzionano solo su linux x86-64. Questo host è {arch}, quindi le immagini di allarme restano cifrate."
+    },
+    "pyimouapi_dependency": {
+      "title": "Imou Life non può caricare la libreria di supporto",
+      "description": "Imou Life Official richiede pyimouapi2 {required_version} (installata automaticamente con questa integrazione). Questa istanza segnala {installed_version}.\n\n1. Reinstalla **Imou Life Official** (HACS o lo store dei componenti aggiuntivi), quindi riavvia Home Assistant.\n2. Aggiungi o ricarica **Imou Life Official**. Controlla **Impostazioni → Sistema → Riparazioni** se la configurazione fallisce ancora."
     }
   },
   "options": {
@@ -222,7 +226,10 @@
         "on": "attivo",
         "off": "disattivo",
         "missing_libs": "attivo, ma mancano le librerie",
-        "all_devices": "tutti"
+        "all_devices": "tutti",
+        "polling_all": "attivo, tutti i dispositivi",
+        "polling_count": "attivo, {count} dispositivi",
+        "polling_none": "attivo, nessun dispositivo selezionato"
       }
     },
     "prerequisite": {
@@ -502,7 +509,29 @@
         "whitelightoff": "Luce bianca spenta",
         "whitelighton": "Luce bianca accesa",
         "wirelessdevlowpower": "Batteria scarica",
-        "wirelesssignal": "Segnale wireless debole"
+        "wirelesssignal": "Segnale wireless debole",
+        "control-lock-blocked": "Catenaccio bloccato",
+        "control-lock-cardfailed": "Sblocco con tessera non riuscito",
+        "control-lock-fingerprintfailed": "Sblocco con impronta non riuscito",
+        "control-lock-forcedlock": "Blocco forzato",
+        "control-lock-hightemperature": "Temperatura elevata della serratura",
+        "control-lock-hijack": "Allarme coercizione",
+        "control-lock-invalidperiod": "Sblocco fuori fascia valida",
+        "control-lock-keyentered": "Chiave registrata",
+        "control-lock-keyinserted": "Chiave inserita",
+        "control-lock-passwordfailed": "Sblocco con codice non riuscito",
+        "control-lock-unlockevent": "Porta sbloccata",
+        "control-lock-unlockrecord": "Porta sbloccata",
+        "detection-door-closed": "Porta chiusa",
+        "detection-door-opened": "Porta aperta",
+        "detection-gate-closed": "Cancello chiuso",
+        "detection-gate-leftopen": "Porta lasciata aperta",
+        "detection-gate-opened": "Cancello aperto",
+        "detection-loitering-detected": "Stazionamento rilevato",
+        "detection-motion-detected": "Movimento rilevato",
+        "detection-person-detected": "Persona rilevata",
+        "detection-pet-detected": "Animale rilevato",
+        "detection-vehicle-detected": "Veicolo rilevato"
       }
     },
     "native_hint": {

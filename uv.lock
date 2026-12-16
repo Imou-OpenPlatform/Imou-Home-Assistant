@@ -1262,7 +1262,7 @@ dev = [
     { name = "homeassistant" },
     { name = "mypy" },
     { name = "pre-commit" },
-    { name = "pyimouapi" },
+    { name = "pyimouapi2" },
     { name = "pytest-asyncio" },
     { name = "pytest-homeassistant-custom-component" },
     { name = "pytest-timeout" },
@@ -1278,7 +1278,7 @@ dev = [
     { name = "homeassistant", specifier = "==2025.4.4" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pre-commit", specifier = ">=4.0.0" },
-    { name = "pyimouapi", editable = "../Py-Imou-Open-Api" },
+    { name = "pyimouapi2", editable = "../Py-Imou-Open-Api" },
     { name = "pytest-asyncio", specifier = ">=0.24.0" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.236" },
     { name = "pytest-timeout", specifier = ">=2.3.0" },
@@ -2001,8 +2001,8 @@ wheels = [
 ]
 
 [[package]]
-name = "pyimouapi"
-version = "2.0.2"
+name = "pyimouapi2"
+version = "2.0.3"
 source = { editable = "../Py-Imou-Open-Api" }
 dependencies = [
     { name = "aiohttp" },

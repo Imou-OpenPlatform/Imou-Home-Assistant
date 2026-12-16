@@ -15,7 +15,7 @@ from custom_components.imou_life.record_cover import (
     _RecordCover,
 )
 from homeassistant.core import HomeAssistant
-from pyimouapi.cloud_record import CloudRecordSegment
+from pyimouapi2.cloud_record import CloudRecordSegment
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

@@ -19,9 +19,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_registry import RegistryEntryDisabler
-from pyimouapi.bulb_light import empty_bulb_state
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.bulb_light import empty_bulb_state
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -336,7 +336,7 @@ async def test_coordinator_default_interval_is_five_minutes(
 async def test_rediscovery_uses_single_capability_list_when_unchanged(
     hass: HomeAssistant, device_manager: MagicMock
 ) -> None:
-    """Rediscovery lists the account once; pyimouapi runs capability.list inside."""
+    """Rediscovery lists the account once; pyimouapi2 runs capability.list inside."""
     devices = [_mock_device("d1")]
     coordinator = await _run_update(hass, device_manager, devices)
     device_manager.async_get_devices.assert_awaited()
@@ -389,7 +389,7 @@ async def test_ability_text_change_does_not_list_devices_again(
 async def test_rediscovery_registers_new_device_from_single_list(
     hass: HomeAssistant, device_manager: MagicMock
 ) -> None:
-    """pyimouapi 2.x configures entities on the first list; no second list pass."""
+    """pyimouapi2 2.x configures entities on the first list; no second list pass."""
     first = [_mock_device("d1")]
     coordinator = await _run_update(hass, device_manager, first)
 

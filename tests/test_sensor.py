@@ -11,7 +11,7 @@ from custom_components.imou_life.sensor import (
     ImouSensor,
     _iter_sensors,
 )
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_BATTERY,
     PARAM_STATE,
     PARAM_STATE_VARIANT,
@@ -20,7 +20,7 @@ from pyimouapi.const import (
     STATE_VARIANT_ENUM,
     STATE_VARIANT_NUMERIC,
 )
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 

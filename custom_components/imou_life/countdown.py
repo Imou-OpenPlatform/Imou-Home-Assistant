@@ -14,8 +14,8 @@ from homeassistant.helpers.event import (
     async_track_time_interval,
 )
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import PARAM_COUNT_DOWN_SWITCH, imou_life_device_key
 

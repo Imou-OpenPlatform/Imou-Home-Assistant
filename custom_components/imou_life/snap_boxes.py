@@ -9,7 +9,7 @@ from pathlib import Path
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from PIL import Image, ImageDraw
-from pyimouapi.snap_detect import SnapDetectTarget
+from pyimouapi2.snap_detect import SnapDetectTarget
 
 from .pic_thumbnail import public_media_url
 

@@ -21,13 +21,13 @@ from homeassistant.components.media_player import BrowseError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.cloud_record import CloudRecordSegment
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
-from pyimouapi.local_record import LocalRecordSegment
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.cloud_record import CloudRecordSegment
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
+from pyimouapi2.local_record import LocalRecordSegment
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -139,7 +139,7 @@ async def test_local_folder_hidden_without_record_list_capability(
 
 async def test_local_bitmap_failure_lists_no_days(hass: HomeAssistant) -> None:
     """A failed local bitmap leaves the month empty."""
-    from pyimouapi.exceptions import ImouException
+    from pyimouapi2.exceptions import ImouException
 
     device = _record_device(
         "SN1",
@@ -566,3 +566,21 @@ async def test_library_playback_expiry_reaches_media_source() -> None:
     )
 
     assert _record_hls_expiry(data) == 1_800_000_000
+
+
+def test_decode_file_token_rejects_malformed_base64() -> None:
+    """Malformed file tokens fail cleanly as Unresolvable instead of 500."""
+    from custom_components.imou_life.media_source import _decode_file_token
+    from homeassistant.components.media_source import Unresolvable
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("!!!not-valid-base64!!!")
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("....")
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("")
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("_w")

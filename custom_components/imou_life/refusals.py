@@ -12,7 +12,7 @@ from typing import Any
 
 _LOGGER = logging.getLogger(__name__)
 
-# Device-side permanent refusals (same family pyimouapi already skips on reads).
+# Device-side permanent refusals (same family pyimouapi2 already skips on reads).
 PERMANENT_WRITE_API_CODES = frozenset({"DV1026", "DV1049"})
 
 

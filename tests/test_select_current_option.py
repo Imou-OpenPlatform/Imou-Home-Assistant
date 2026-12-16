@@ -10,12 +10,12 @@ from custom_components.imou_life.const import (
     imou_life_device_key,
 )
 from custom_components.imou_life.select import SELECT_TYPES, ImouSelect
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_COLLECTION_POINT_PROMPT,
     PARAM_CURRENT_OPTION,
     PARAM_OPTIONS,
 )
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def _select_entity(selects: dict, entity_type: str) -> ImouSelect:

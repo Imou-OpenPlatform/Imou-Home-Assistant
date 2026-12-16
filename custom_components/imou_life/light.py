@@ -6,11 +6,8 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any, override
 
+from homeassistant.components import light as ha_light
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_EFFECT,
-    ATTR_HS_COLOR,
     ColorMode,
     LightEntity,
     LightEntityFeature,
@@ -20,7 +17,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util.color import color_temperature_to_hs
-from pyimouapi.bulb_light import (
+from pyimouapi2.bulb_light import (
     BULB_PROP_BRIGHTNESS,
     BULB_PROP_COLOR_TEMP,
     BULB_PROP_HUE,
@@ -41,15 +38,27 @@ from pyimouapi.bulb_light import (
     scene_effect_name,
     scene_effect_names,
 )
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import DOMAIN, PARAM_BULB, PARAM_WHITE_LIGHT, WHITE_LIGHT_OFF_DELAY
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .entity import ImouEntity, async_add_imou_entities
 
 PARALLEL_UPDATES = 1
+
+_LIGHT_SERVICE_ARG = getattr(ha_light, "LightServiceArgument", None)
+if _LIGHT_SERVICE_ARG is not None:
+    _ATTR_BRIGHTNESS: str = str(_LIGHT_SERVICE_ARG.BRIGHTNESS)
+    _ATTR_COLOR_TEMP_KELVIN: str = str(_LIGHT_SERVICE_ARG.COLOR_TEMP_KELVIN)
+    _ATTR_EFFECT: str = str(_LIGHT_SERVICE_ARG.EFFECT)
+    _ATTR_HS_COLOR: str = str(_LIGHT_SERVICE_ARG.HS_COLOR)
+else:
+    _ATTR_BRIGHTNESS = ha_light.ATTR_BRIGHTNESS
+    _ATTR_COLOR_TEMP_KELVIN = ha_light.ATTR_COLOR_TEMP_KELVIN
+    _ATTR_EFFECT = ha_light.ATTR_EFFECT
+    _ATTR_HS_COLOR = ha_light.ATTR_HS_COLOR
 
 _COUNTDOWN_START = "white_light_start"
 _COUNTDOWN_STOP = "white_light_stop"
@@ -245,21 +254,9 @@ class ImouBulbLight(ImouEntity, LightEntity):
 
     @property
     def _writable_property_ids(self) -> set[str]:
-        """Polled bulb ids plus scene color/transition when capability allows."""
+        """Polled bulb ids plus scene companions when scenes are supported."""
         allowed = set(self._supported_property_ids)
-        if self.device.capability_ids is not None:
-            allowed.update(
-                property_id
-                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
-                if property_id in self.device.capability_ids
-            )
-        elif self.device.capability_set is not None:
-            allowed.update(
-                property_id
-                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
-                if property_id in self.device.capability_set.properties
-            )
-        else:
+        if BULB_PROP_SCENE in allowed:
             allowed.update(BULB_SCENE_WRITE_PROPERTY_IDS)
         return allowed
 
@@ -418,22 +415,22 @@ class ImouBulbLight(ImouEntity, LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the bulb on and apply color, temperature, brightness, or a scene."""
         raw_hs = (
-            kwargs.get(ATTR_HS_COLOR)
+            kwargs.get(_ATTR_HS_COLOR)
             if ColorMode.HS in self._supported_color_modes
             else None
         )
         hs = (float(raw_hs[0]), float(raw_hs[1])) if raw_hs is not None else None
         color_temp_kelvin = (
-            kwargs.get(ATTR_COLOR_TEMP_KELVIN)
+            kwargs.get(_ATTR_COLOR_TEMP_KELVIN)
             if ColorMode.COLOR_TEMP in self._supported_color_modes
             else None
         )
         effect = (
-            kwargs.get(ATTR_EFFECT)
+            kwargs.get(_ATTR_EFFECT)
             if BULB_PROP_SCENE in self._supported_property_ids
             else None
         )
-        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        brightness = kwargs.get(_ATTR_BRIGHTNESS)
         if hs is None and BULB_PROP_BRIGHTNESS not in self._supported_property_ids:
             brightness = None
         preview = (

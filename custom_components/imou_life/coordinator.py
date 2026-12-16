@@ -14,15 +14,16 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.device import compose_iot_device_id
-from pyimouapi.exceptions import ImouException, InvalidAppIdOrSecretException
-from pyimouapi.ha_device import (
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.device import compose_iot_device_id
+from pyimouapi2.exceptions import ImouException, InvalidAppIdOrSecretException
+from pyimouapi2.ha_device import (
     ImouHaDevice,
     ImouHaDeviceManager,
     device_is_iot,
 )
 
+from .config_entry import ImouConfigEntry  # noqa: F401
 from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DISCOVERY_INTERVAL,
@@ -45,7 +46,7 @@ from .helpers import (
 from .pic_thumbnail import async_remember_picture_passwords
 from .refusals import WriteRefusalMemory
 from .repairs import async_delete_quota_issue, async_notify_imou_api_error
-from .runtime_data import ImouRuntimeData, get_runtime_data
+from .runtime_data import get_runtime_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -127,7 +128,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
 
     @property
     def device_manager(self) -> ImouHaDeviceManager:
-        """Underlying pyimouapi device manager."""
+        """Underlying pyimouapi2 device manager."""
         return self._device_manager
 
     def device_write_lock(self, device_key: str) -> asyncio.Lock:
@@ -222,7 +223,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
     def _debug_log_capability_lists(self, devices: Iterable[ImouHaDevice]) -> None:
         """Log each channel's capability.list result on the integration logger.
 
-        The library logs the same call on ``pyimouapi``. Home Assistant only
+        The library logs the same call on ``pyimouapi2``. Home Assistant only
         shows that when that logger is set to debug, so the device page is
         hard to compare with the list that actually came back.
         """
@@ -339,6 +340,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
             ]
             for device_key in removed_keys:
                 del self.devices_by_key[device_key]
+                self._device_write_locks.pop(device_key, None)
             self._forget_v2_state_snapshots(removed_devices)
 
         if new_keys := current_keys - known_keys:
@@ -506,6 +508,3 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
         if not entries:
             return False
         return all(e.disabled_by is not None for e in entries)
-
-
-type ImouConfigEntry = ConfigEntry[ImouRuntimeData]

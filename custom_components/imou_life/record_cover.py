@@ -13,7 +13,7 @@ from functools import partial
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
-from pyimouapi.pic_decode import PicDecodeError, is_tcm_ability
+from pyimouapi2.pic_decode import PicDecodeError, is_tcm_ability
 
 from .pic_thumbnail import (
     _async_try_download_picture,
@@ -28,6 +28,7 @@ _LOGGER = logging.getLogger(__name__)
 DATA_RECORD_COVERS = "imou_life_record_covers"
 DATA_RECORD_COVER_LISTINGS = "imou_life_record_cover_listings"
 DATA_RECORD_COVER_LISTING_TASKS = "imou_life_record_cover_listing_tasks"
+DATA_RECORD_COVER_EPOCHS = "imou_life_record_cover_epochs"
 COVER_URL = "/api/imou_life/record_cover/{token}"
 _MAX_COVERS = 128
 # The cover CDN rejects a share of freshly signed URLs with 401 and serves the
@@ -67,6 +68,33 @@ def async_register_record_covers(hass: HomeAssistant) -> None:
     hass.data[DATA_RECORD_COVERS] = {}
     if hass.http is not None:
         hass.http.register_view(ImouRecordCoverView())
+
+
+def async_remove_record_covers(hass: HomeAssistant, entry_id: str) -> None:
+    """Drop cached cover bytes, day listings, and in-flight tasks for one entry."""
+    epochs: dict[str, int] = hass.data.setdefault(DATA_RECORD_COVER_EPOCHS, {})
+    epochs[entry_id] = epochs.get(entry_id, 0) + 1
+    covers: dict[str, _RecordCover] | None = hass.data.get(DATA_RECORD_COVERS)
+    if isinstance(covers, dict):
+        for token in [
+            key for key, cover in covers.items() if cover.entry_id == entry_id
+        ]:
+            covers.pop(token, None)
+    listings: dict[tuple[str, str, str, str], _CoverListing] | None = hass.data.get(
+        DATA_RECORD_COVER_LISTINGS
+    )
+    if isinstance(listings, dict):
+        for key in [k for k in listings if k[0] == entry_id]:
+            listings.pop(key, None)
+    tasks: (
+        dict[tuple[str, str, str, str], asyncio.Task[dict[tuple[str, str], str] | None]]
+        | None
+    ) = hass.data.get(DATA_RECORD_COVER_LISTING_TASKS)
+    if isinstance(tasks, dict):
+        for key in [k for k in tasks if k[0] == entry_id]:
+            task = tasks.pop(key, None)
+            if task is not None and not task.done():
+                task.cancel()
 
 
 def record_cover_thumbnail_url(
@@ -195,6 +223,8 @@ async def _async_cover_listing(
     cached = listings.get(key)
     if cached is not None and cached.expires_at > now:
         return cached.covers
+    epochs: dict[str, int] = hass.data.setdefault(DATA_RECORD_COVER_EPOCHS, {})
+    epoch = epochs.get(cover.entry_id, 0)
     tasks: dict[
         tuple[str, str, str, str], asyncio.Task[dict[tuple[str, str], str] | None]
     ] = hass.data.setdefault(DATA_RECORD_COVER_LISTING_TASKS, {})
@@ -202,9 +232,18 @@ async def _async_cover_listing(
     if task is None or task.done():
         task = hass.async_create_task(_async_list_day_covers(hass, cover, day))
         tasks[key] = task
-        task.add_done_callback(lambda _task: tasks.pop(key, None))
-    covers = await asyncio.shield(task)
-    if covers is None:
+        task.add_done_callback(
+            lambda done_task: (
+                tasks.pop(key, None) if tasks.get(key) is done_task else None
+            )
+        )
+    try:
+        covers = await asyncio.shield(task)
+    except asyncio.CancelledError:
+        if epochs.get(cover.entry_id, 0) != epoch:
+            return None
+        raise
+    if covers is None or epochs.get(cover.entry_id, 0) != epoch:
         return None
     listings[key] = _CoverListing(time.monotonic() + _COVER_LIST_TTL_SECONDS, covers)
     for expired in [

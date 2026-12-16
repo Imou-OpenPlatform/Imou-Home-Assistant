@@ -7,14 +7,14 @@ Download diagnostics stays usable while the cloud is down or setup is retrying.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
-from pyimouapi.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS, PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS, PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     BASE_PUSH_ALWAYS,
@@ -43,7 +43,10 @@ from .runtime_data import get_runtime_data
 
 # Resolved at import time: reading package metadata touches the filesystem and
 # must not run inside the event loop.
-_PYIMOUAPI_VERSION = version("pyimouapi")
+try:
+    _PYIMOUAPI_VERSION = version("pyimouapi2")
+except PackageNotFoundError:
+    _PYIMOUAPI_VERSION = "unknown"
 
 
 def _safe(fn: Callable[[], Any], default: Any = None) -> Any:

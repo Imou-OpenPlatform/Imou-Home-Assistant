@@ -239,3 +239,37 @@ async def test_webhook_alarm_uses_local_record_helper(hass: HomeAssistant) -> No
     assert response.status == 200
     assert len(calls) == 1
     assert calls[0].service == "record"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_local_record_sanitizes_traversal_device_and_channel_ids(
+    hass: HomeAssistant,
+) -> None:
+    """Path separators or '..' in event ids cannot escape the alarm clip folder."""
+    from pathlib import Path
+
+    setup_imou_runtime(
+        hass,
+        selected_devices=["../evil"],
+        options={PARAM_LOCAL_RECORD_DURATION: 30},
+    )
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    _register_camera_and_switch(hass, device_key="../evil_0/../../x", switch_on=True)
+    calls = async_mock_service(hass, "camera", "record")
+
+    with _saved_under_media(hass):
+        await async_maybe_record_from_alarm(
+            hass,
+            entry,
+            {
+                "msg_type": "detection.person.detected",
+                "device_id": "../evil",
+                "channel_id": "0/../../x",
+            },
+        )
+
+    assert len(calls) == 1
+    recorded = Path(calls[0].data["filename"])
+    assert recorded.parent == Path("/media/imou")
+    assert ".." not in recorded.name
+    assert "/" not in recorded.name

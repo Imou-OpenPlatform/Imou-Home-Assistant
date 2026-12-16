@@ -70,8 +70,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import ERROR_CODE_NO_PERMISSION
-from pyimouapi.exceptions import RequestFailedException
+from pyimouapi2.const import ERROR_CODE_NO_PERMISSION
+from pyimouapi2.exceptions import RequestFailedException
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -4012,3 +4012,54 @@ async def test_idle_stop_cancels_remux_with_no_segments(hass: HomeAssistant) -> 
 
     assert cancelled
     assert cache_id not in store["jobs"]
+
+
+@pytest.mark.asyncio
+async def test_record_playback_reload_does_not_start_duplicate_jobs(
+    hass: HomeAssistant, tmp_path: Path
+) -> None:
+    """An in-flight ensure_job across unload+reload aborts instead of racing."""
+    from custom_components.imou_life import record_playback_hls as playback
+
+    started_old = asyncio.Event()
+    resume_old = asyncio.Event()
+    calls = 0
+
+    async def fake_clear(_hass: HomeAssistant, _final_dir: Path) -> None:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            started_old.set()
+            await resume_old.wait()
+
+    with (
+        patch.object(playback, "_cache_dir", return_value=tmp_path),
+        patch.object(playback, "_async_clear_incomplete_final", fake_clear),
+        patch.object(playback, "_async_run_playback", AsyncMock()) as mock_run,
+        patch.object(playback, "_touch_job"),
+    ):
+        playback.register_playback_source(hass, "clip-race", "entry-a", AsyncMock())
+        store = playback._store(hass)
+        old_source = store["sources"]["clip-race"]
+        first = asyncio.create_task(
+            playback._async_ensure_job(hass, "clip-race", old_source)
+        )
+        await started_old.wait()
+
+        await playback.async_remove_record_playback_sources(hass, "entry-a")
+        playback.register_playback_source(hass, "clip-race", "entry-a", AsyncMock())
+        new_source = store["sources"]["clip-race"]
+        second = asyncio.create_task(
+            playback._async_ensure_job(hass, "clip-race", new_source)
+        )
+        resume_old.set()
+
+        with pytest.raises(LookupError):
+            await first
+        new_job = await second
+        assert new_job.task is not None
+        await new_job.task
+
+        assert mock_run.await_count == 1
+        await playback.async_remove_record_playback_sources(hass, "entry-a")
+        assert "clip-race" not in store["locks"]

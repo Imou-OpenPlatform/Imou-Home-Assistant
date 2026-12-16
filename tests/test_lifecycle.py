@@ -24,7 +24,7 @@ from custom_components.imou_life.webhook import (
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
-from pyimouapi.exceptions import ConnectFailedException, InvalidAppIdOrSecretException
+from pyimouapi2.exceptions import ConnectFailedException, InvalidAppIdOrSecretException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -97,10 +97,10 @@ async def test_failed_setup_closes_api_session(hass: HomeAssistant) -> None:
 
     with (
         patch(
-            "custom_components.imou_life.ImouOpenApiClient", return_value=client
+            "pyimouapi2.openapi.ImouOpenApiClient", return_value=client
         ) as mock_client,
-        patch("custom_components.imou_life.ImouDeviceManager"),
-        patch("custom_components.imou_life.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi2.device.ImouDeviceManager"),
+        patch("pyimouapi2.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id) is False
         await hass.async_block_till_done()
@@ -132,9 +132,9 @@ async def test_setup_entry_auth_and_cloud_errors(
     manager.async_get_devices = AsyncMock(side_effect=exception)
 
     with (
-        patch("custom_components.imou_life.ImouOpenApiClient"),
-        patch("custom_components.imou_life.ImouDeviceManager"),
-        patch("custom_components.imou_life.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi2.openapi.ImouOpenApiClient"),
+        patch("pyimouapi2.device.ImouDeviceManager"),
+        patch("pyimouapi2.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert not await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -164,9 +164,10 @@ async def test_unload_reuses_runtime_client(hass: HomeAssistant) -> None:
             "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
             AsyncMock(return_value=True),
         ),
-        patch("custom_components.imou_life.ImouOpenApiClient") as mock_client,
+        patch("pyimouapi2.openapi.ImouOpenApiClient") as mock_client,
         patch(
-            "custom_components.imou_life.async_teardown_event_push", AsyncMock()
+            "custom_components.imou_life.event_push.async_teardown_event_push",
+            AsyncMock(),
         ) as mock_teardown,
     ):
         assert await async_unload_entry(hass, entry) is True
@@ -208,3 +209,105 @@ async def test_webhook_ignores_unloaded_entry(hass: HomeAssistant) -> None:
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert response.status == 200
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_unload_clears_record_covers_and_remove_clears_push_cache(
+    hass: HomeAssistant,
+) -> None:
+    """Unload evicts cached covers; entry removal clears cached subscribed types."""
+    from custom_components.imou_life import async_remove_entry
+    from custom_components.imou_life.event_push import (
+        cached_push_subscribed_types,
+        remember_push_subscribed_types,
+    )
+    from custom_components.imou_life.record_cover import (
+        DATA_RECORD_COVER_LISTINGS,
+        DATA_RECORD_COVERS,
+        _CoverListing,
+        record_cover_thumbnail_url,
+    )
+
+    entry = _entry(hass)
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="other-entry",
+        data=dict(entry.data),
+    )
+    other.add_to_hass(hass)
+
+    record_cover_thumbnail_url(
+        hass,
+        entry_id=entry.entry_id,
+        device_id="SN1",
+        channel_id="0",
+        url="https://example.test/a.jpg",
+    )
+    record_cover_thumbnail_url(
+        hass,
+        entry_id=other.entry_id,
+        device_id="SN2",
+        channel_id="0",
+        url="https://example.test/b.jpg",
+    )
+    hass.data.setdefault(DATA_RECORD_COVER_LISTINGS, {})[
+        (entry.entry_id, "SN1", "0", "2026-11-01")
+    ] = _CoverListing(expires_at=9999999.0, covers={})
+    remember_push_subscribed_types(hass, entry, ["detection.person.detected"])
+
+    with patch(
+        "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
+        AsyncMock(return_value=True),
+    ):
+        assert await async_unload_entry(hass, entry) is True
+
+    remaining_owners = {
+        cover.entry_id for cover in hass.data[DATA_RECORD_COVERS].values()
+    }
+    assert remaining_owners == {other.entry_id}
+    assert not any(
+        key[0] == entry.entry_id for key in hass.data[DATA_RECORD_COVER_LISTINGS]
+    )
+    # Reload keeps subscribed types cached until permanent removal.
+    assert cached_push_subscribed_types(hass, entry) == ["detection.person.detected"]
+
+    await async_remove_entry(hass, entry)
+    assert cached_push_subscribed_types(hass, entry) is None
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_unload_cancels_inflight_cover_listing_without_repopulating_cache(
+    hass: HomeAssistant,
+) -> None:
+    """An in-flight cover listing finishing after unload cannot repopulate cache."""
+    import asyncio
+
+    from custom_components.imou_life import record_cover
+
+    started = asyncio.Event()
+    release = asyncio.Event()
+    cover = record_cover._RecordCover(
+        entry_id="entry-cover",
+        device_id="SN1",
+        channel_id="0",
+        url="https://example.test/cover.jpg",
+        begin_time="2026-11-01 10:00:00",
+    )
+
+    async def slow_list(*_args: object) -> dict[tuple[str, str], str]:
+        started.set()
+        await release.wait()
+        return {("2026-11-01 10:00:00", "2026-11-01 10:01:00"): "https://cdn/c.jpg"}
+
+    with patch.object(record_cover, "_async_list_day_covers", slow_list):
+        pending = asyncio.create_task(record_cover._async_cover_listing(hass, cover))
+        await started.wait()
+        record_cover.async_remove_record_covers(hass, "entry-cover")
+        release.set()
+        result = await pending
+
+    assert result is None
+    assert not any(
+        key[0] == "entry-cover"
+        for key in hass.data.get(record_cover.DATA_RECORD_COVER_LISTINGS, {})
+    )

@@ -37,9 +37,29 @@ class SavedAlarmClip:
     recorded_at: datetime
 
 
+def sanitize_clip_component(raw: str | None, fallback: str) -> str:
+    """Keep a filename component strictly within safe basename characters."""
+    text = (raw or "").strip()
+    if not text:
+        return fallback
+    cleaned = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in text)
+    return cleaned or fallback
+
+
 def clip_name_prefix(device_id: str, channel_id: str) -> str:
     """Filename prefix used when camera.record saves a clip."""
-    return f"{device_id}_{channel_id}_"
+    safe_device = sanitize_clip_component(device_id, "device")
+    safe_channel = sanitize_clip_component(channel_id, "x")
+    return f"{safe_device}_{safe_channel}_"
+
+
+def _clip_name_prefixes(device_id: str, channel_id: str) -> tuple[str, ...]:
+    """Return the canonical sanitized prefix plus legacy raw prefix if safe."""
+    sanitized = clip_name_prefix(device_id, channel_id)
+    raw = f"{device_id}_{channel_id}_"
+    if raw != sanitized and "/" not in raw and "\\" not in raw and ".." not in raw:
+        return (sanitized, raw)
+    return (sanitized,)
 
 
 def _parse_clip(path: Path) -> SavedAlarmClip | None:
@@ -64,10 +84,10 @@ def list_saved_clips(
     """Return clips for this device channel in the save folder (newest first)."""
     if not folder.is_dir():
         return []
-    prefix = clip_name_prefix(device_id, channel_id)
+    prefixes = _clip_name_prefixes(device_id, channel_id)
     clips: list[SavedAlarmClip] = []
     for path in folder.iterdir():
-        if not path.is_file() or not path.name.startswith(prefix):
+        if not path.is_file() or not path.name.startswith(prefixes):
             continue
         clip = _parse_clip(path)
         if clip is not None:
@@ -112,7 +132,7 @@ def resolve_clip_path(
     """Resolve a basename to a path; raises ValueError when invalid."""
     if "/" in file_name or "\\" in file_name or file_name in (".", ".."):
         raise ValueError("invalid file name")
-    if not file_name.startswith(clip_name_prefix(device_id, channel_id)):
+    if not file_name.startswith(_clip_name_prefixes(device_id, channel_id)):
         raise ValueError("clip does not belong to this camera")
     if CLIP_FILE_PATTERN.match(file_name) is None:
         raise ValueError("unexpected clip name")

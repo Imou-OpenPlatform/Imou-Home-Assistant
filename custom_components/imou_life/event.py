@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.components.event import EventEntity
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import EVENT_IMOU_ALARM, PARAM_CALL
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

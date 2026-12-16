@@ -7,8 +7,8 @@ from typing import Any
 from homeassistant.components.siren import SirenEntity, SirenEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyimouapi.const import PARAM_SIREN_START, PARAM_SIREN_STOP
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_SIREN_START, PARAM_SIREN_STOP
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import PARAM_SIREN, SIREN_OFF_DELAY
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

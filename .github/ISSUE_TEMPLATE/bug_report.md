@@ -22,6 +22,12 @@ labels: bug
 - **AppId:**
 - **Device SN:**
 
+If setup fails immediately, run this **inside the Home Assistant Core environment** (`homeassistant` container — not a host or SSH add-on `python3`) and paste the output:
+
+```bash
+python3 -c "import pyimouapi2, pyimouapi2.ha_device as h, pyimouapi2.bulb_light as b; print(pyimouapi2.__version__, h.__file__, hasattr(h, 'device_is_iot'), hasattr(b, 'BULB_PROP_SWITCH'))"
+```
+
 ## Logs
 
 Please enable **debug** logging, reproduce the issue once, then paste the relevant log lines as **text** (not only screenshots).
@@ -33,7 +39,7 @@ Please enable **debug** logging, reproduce the issue once, then paste the releva
 2. Three-dot menu (⋮) → set log level / enable debug<br>
 3. Set these to **debug**:
    - `custom_components.imou_life`
-   - `pyimouapi`
+   - `pyimouapi2`
 
 **Option B — persistent (`configuration.yaml`)**<br>
 Then restart Home Assistant:
@@ -43,12 +49,12 @@ logger:
   default: info
   logs:
     custom_components.imou_life: debug
-    pyimouapi: debug
+    pyimouapi2: debug
 ```
 
 ### What to paste
 
-Reproduce the issue once, then search logs for `pyimouapi` / `imou_life` (and for setup failures: `listDeviceDetails`). Prefer lines like `url: ... request body: ... response: ...` that show the API `code` / `msg` (for example `OP1013: Call interface times exceed limit`).
+Reproduce the issue once, then search logs for `pyimouapi2` / `imou_life` (and for setup failures: `listDeviceDetails`). Prefer lines like `url: ... request body: ... response: ...` that show the API `code` / `msg` (for example `OP1013: Call interface times exceed limit`).
 
 **Also note:** When adding the integration fails, the UI abort/error message should already include the Imou `code`/`msg` (e.g. quota exceeded). Paste that UI text here too if available.
 

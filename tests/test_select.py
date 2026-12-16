@@ -12,8 +12,8 @@ from custom_components.imou_life.const import (
     PARAM_WIDE_DYNAMIC,
 )
 from custom_components.imou_life.select import SELECT_TYPES, _iter_selects
-from pyimouapi.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def _mock_coordinator(devices: list[ImouHaDevice]) -> MagicMock:

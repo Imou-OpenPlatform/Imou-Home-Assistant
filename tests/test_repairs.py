@@ -11,25 +11,28 @@ from custom_components.imou_life.repairs import (
     ISSUE_DECRYPT_LIBS_UNSUPPORTED,
     ISSUE_EVENT_PUSH_NO_URL,
     ISSUE_OPEN_API_QUOTA,
+    ISSUE_PYIMOUAPI_DEPENDENCY,
     ISSUE_RECORD_PLAYBACK,
     RecordPlaybackEmptySourceError,
     async_create_event_push_no_url_issue,
     async_create_record_playback_issue,
     async_delete_event_push_issues,
+    async_delete_pyimouapi_dependency_issue,
     async_delete_quota_issue,
     async_delete_record_playback_issue,
     async_notify_imou_api_error,
     async_refresh_decrypt_library_issues,
+    async_refresh_pyimouapi_dependency_issue,
     is_quota_exceeded,
 )
 from homeassistant.helpers import issue_registry as ir
-from pyimouapi.const import (
+from pyimouapi2.const import (
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_NO_PERMISSION,
     ERROR_CODE_OPEN_API_QUOTA_EXCEEDED,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
@@ -50,6 +53,31 @@ def test_is_quota_exceeded_detects_open_platform_limit() -> None:
         RequestFailedException("denied", api_code=ERROR_CODE_NO_PERMISSION)
     )
     assert not is_quota_exceeded(TimeoutError("timeout"))
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_pyimouapi_dependency_issue_refresh(hass) -> None:
+    """Incompatible pyimouapi2 raises a repair; a matching install clears it."""
+    bad_status = (False, {"required_version": "2.0.3", "installed_version": "1.4.6"})
+    with patch(
+        "custom_components.imou_life.repairs.pyimouapi_dependency_status",
+        return_value=bad_status,
+    ):
+        await async_refresh_pyimouapi_dependency_issue(hass)
+    await hass.async_block_till_done()
+    assert (DOMAIN, ISSUE_PYIMOUAPI_DEPENDENCY) in ir.async_get(hass).issues
+
+    good_status = (True, {"required_version": "2.0.3", "installed_version": "2.0.3"})
+    with patch(
+        "custom_components.imou_life.repairs.pyimouapi_dependency_status",
+        return_value=good_status,
+    ):
+        await async_refresh_pyimouapi_dependency_issue(hass)
+    await hass.async_block_till_done()
+    assert (DOMAIN, ISSUE_PYIMOUAPI_DEPENDENCY) not in ir.async_get(hass).issues
+
+    async_delete_pyimouapi_dependency_issue(hass)
+    await hass.async_block_till_done()
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -132,7 +160,7 @@ async def test_quota_repair_not_cleared_when_every_device_is_skipped(
     from unittest.mock import AsyncMock, MagicMock
 
     from custom_components.imou_life.coordinator import ImouDataUpdateCoordinator
-    from pyimouapi.ha_device import ImouHaDevice
+    from pyimouapi2.ha_device import ImouHaDevice
 
     entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
     entry.add_to_hass(hass)
