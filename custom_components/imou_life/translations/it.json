@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life non può caricare la libreria di supporto",
-      "description": "Imou Life Official richiede pyimouapi2 {required_version} (installata automaticamente con questa integrazione). Questa istanza segnala {installed_version}.\n\n1. Reinstalla **Imou Life Official** (HACS o lo store dei componenti aggiuntivi), quindi riavvia Home Assistant.\n2. Aggiungi o ricarica **Imou Life Official**. Controlla **Impostazioni → Sistema → Riparazioni** se la configurazione fallisce ancora."
+      "description": "Imou Life Official richiede pyimouapi2 {required_version} (installata automaticamente con questa integrazione). Questa istanza segnala {installed_version}.\n\n1. Reinstalla **Imou Life Official** dal **Marketplace** (ex HACS), quindi riavvia Home Assistant.\n2. Aggiungi o ricarica **Imou Life Official**. Controlla **Impostazioni → Sistema → Riparazioni** se la configurazione fallisce ancora."
     }
   },
   "options": {

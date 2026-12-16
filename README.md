@@ -4,9 +4,9 @@
 
 **Guides / 文档:** [Configure reference / 配置项参考](guides/configuration.md)
 
-[![HACS Default][hacs-badge]][hacs-url]
+[![Home Assistant Marketplace][marketplace-badge]][release-url]
 [![GitHub Release][release-badge]][release-url]
-[![HACS Downloads][downloads-badge]][release-url]
+[![Downloads][downloads-badge]][release-url]
 [![Active Installs][installs-badge]][analytics-url]
 
 <a id="english"></a>
@@ -25,7 +25,7 @@ README covers install and a feature list. Options live in the [Configure referen
 
 ## Installation
 
-Register on the **international** Open Platform, then install via HACS.
+Register on the **international** Open Platform, then install from **Marketplace** (formerly HACS).
 
 ### 1–2. Register & create AppId / AppSecret
 
@@ -41,9 +41,9 @@ Register on [open.imoulife.com](https://open.imoulife.com/), then open **My App*
 
 <img src="assets/images/appMsg.png" width="70%" alt="Imou Open Platform — create AppId and AppSecret">
 
-### 3. Install via HACS
+### 3. Install from Marketplace
 
-<b>Navigate to HACS, search for `Imou Life`, and install the integration.</b> On the login page, enter your App ID and App secret, and pick the **server region** that matches your Open Platform app (**Imou Life (default)** for most accounts on [open.imoulife.com](https://open.imoulife.com/), or **Singapore / Europe / North America / China** when your console uses a regional endpoint).
+<b>Open Marketplace (formerly HACS), search for `Imou Life`, and install the integration.</b> On the login page, enter your App ID and App secret, and pick the **server region** that matches your Open Platform app (**Imou Life (default)** for most accounts on [open.imoulife.com](https://open.imoulife.com/), or **Singapore / Europe / North America / China** when your console uses a regional endpoint).
 
 <img src="assets/images/login_new.png" width="70%" alt="Imou Life login — App ID, App Secret, and server region">
 
@@ -81,7 +81,7 @@ The link yields a zip. After you extract it, the two libraries are under `Open-P
   - **Configure** menu: **Polling and cameras**, **Alarm push and notifications**, and **Bind a new device**; each section saves independently and hands you back to the menu, which shows what is currently on. Alarm pictures are decrypted on this Home Assistant. Clip length for **Record on alarm** is on **Alarm push and notifications**
   - Login aligned with Home Assistant Core: **server region** dropdown (Imou Life default, Singapore, Europe, North America, China)
   - UI available in English, Simplified Chinese, German, French, and Italian (follows Home Assistant language)
-  - Built on [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.3 for Open Platform API access
+  - Built on [pyimouapi2](https://pypi.org/project/pyimouapi2/) 2.0.3 for Open Platform API access
 * **Event push & automations**
   - Alarms arrive over the webhook as soon as the cloud POSTs; status polling only refreshes switch/sensor values and does not delay alarms. Details: [Configure reference — How data is updated](guides/configuration.md#english)
   - Optional webhook callback for real-time messages from Imou cloud (requires public HA URL or manual callback URL)
@@ -126,7 +126,7 @@ The link yields a zip. After you extract it, the two libraries are under `Open-P
 
 ## Troubleshooting
 
-- **Add integration fails with “Invalid handler specified”** — Home Assistant could not load Imou Life because its support library (`pyimouapi2`) is missing or out of date. From **2.0.3**, Imou Life Official uses its own standalone support library (`pyimouapi2`), separate from the built-in **Imou** integration. Reinstall **Imou Life Official** (HACS or the add-on store), restart Home Assistant, then add or reload **Imou Life Official** again. **Settings → System → Repairs** shows detailed steps when this happens. (Avoid sharing the same App ID between built-in **Imou** and **Imou Life Official** at the same time.)
+- **Add integration fails with “Invalid handler specified”** — Home Assistant could not load Imou Life because its support library (`pyimouapi2`) is missing or out of date. From **2.0.3**, Imou Life Official uses its own standalone support library (`pyimouapi2`), separate from the built-in **Imou** integration. Reinstall **Imou Life Official** from **Marketplace** (formerly HACS), restart Home Assistant, then add or reload **Imou Life Official** again. **Settings → System → Repairs** shows detailed steps when this happens. (Avoid sharing the same App ID between built-in **Imou** and **Imou Life Official** at the same time.)
 - **What does this option do / how do I set it?** — See [Configure reference](guides/configuration.md#english) for every option page by page, and for the **Settings → System → Network** steps that alarm push and alarm pictures both depend on.
 - **Cannot enable alarm pictures / decrypt libraries missing** — Download the official Demo zip yourself ([China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [International](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)), extract it, and copy both `.so` files from `Open-PicDecode/src/main/resources/linux-x86-64` into `/config/imou_life/native/`. See [Obtain the official decrypt libraries](#obtain-the-official-decrypt-libraries).
 - **Invalid App ID / App secret** — Home Assistant opens a **re-authentication** flow; enter a new App secret under **Settings → Devices & services → Imou Life** (notification or three-dot menu → **Re-authenticate**).
@@ -161,7 +161,7 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 | Metric | Source | Notes |
 | --- | --- | --- |
 | **Active installs** | [Home Assistant Analytics](https://analytics.home-assistant.io/custom_integrations.json) | Live HA instances reporting `imou_life` (opt-in analytics only) |
-| **HACS downloads** | GitHub Releases | Total downloads of `imou_life.zip` (HACS install + update) |
+| **Downloads** | GitHub Releases | Total downloads of `imou_life.zip` (Marketplace install + update) |
 
 ---
 
@@ -181,7 +181,7 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 
 ## 安装
 
-在 **Imou 中国开放平台** 注册并创建应用，再通过 HACS 安装。
+在 **Imou 中国开放平台** 注册并创建应用，再通过 **Marketplace**（原 HACS）安装。
 
 ### 1–2. 注册并创建 AppId / AppSecret
 
@@ -197,9 +197,9 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 
 <img src="assets/images/appMsg.png" width="70%" alt="Imou 开放平台 — 创建 AppId 与 AppSecret">
 
-### 3. 通过 HACS 安装
+### 3. 通过 Marketplace 安装
 
-<b>在 HACS 中搜索 `Imou Life` 并安装集成。</b> 在登录页填写 App ID、App secret，**服务器区域** 须与创建应用时一致（在 [open.imou.com](https://open.imou.com/) 创建的应用选 **中国**；在 open.imoulife.com 创建的应用多数选 **Imou Life（默认）**，控制台标明区域接入点时再选新加坡、欧洲或北美）。
+<b>在 Marketplace（原 HACS）中搜索 `Imou Life` 并安装集成。</b> 在登录页填写 App ID、App secret，**服务器区域** 须与创建应用时一致（在 [open.imou.com](https://open.imou.com/) 创建的应用选 **中国**；在 open.imoulife.com 创建的应用多数选 **Imou Life（默认）**，控制台标明区域接入点时再选新加坡、欧洲或北美）。
 
 <img src="assets/images/login_new.png" width="70%" alt="Imou Life 登录 — App ID、App Secret 与服务器区域">
 
@@ -238,7 +238,7 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
   - **配置** 菜单：**轮询与摄像头**、**告警推送与通知**、**绑定新设备**；每一项可独立保存并回到菜单，菜单会显示当前哪些已开启。告警图片在本机解密。**告警时录像** 的时长在 **告警推送与通知** 里设置
   - 登录界面与 Home Assistant Core 对齐：**服务器区域**（Imou Life 默认、新加坡、欧洲、北美、中国）
   - 界面支持英语、简体中文、德语、法语、意大利语（跟随 Home Assistant 语言设置）
-  - 基于 [pyimouapi](https://pypi.org/project/pyimouapi/) 2.0.3 访问开放平台 API
+  - 基于 [pyimouapi2](https://pypi.org/project/pyimouapi2/) 2.0.3 访问开放平台 API
 * **事件推送与自动化**
   - 可选 Webhook 回调接收 Imou 云端实时消息（需公网可访问的 HA 地址或手动填写回调 URL）
   - **配置 → 告警推送与通知** — 回调地址（建议地址；不可达时改主机名和端口）、消息类型、手机通知。
@@ -283,7 +283,7 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 
 ## 故障排查
 
-- **添加集成时报 “Invalid handler specified”** — Home Assistant 未能加载 Imou Life，通常是因为缺少或未更新其配套库（`pyimouapi2`）。从 **2.0.3** 起，Imou Life Official 使用独立配套库（`pyimouapi2`），不再与内置 **Imou** 集成发生库冲突。请重新安装 **Imou Life Official**（HACS 或附加组件商店），重启 Home Assistant 后再添加或重载。出现此问题时 **设置 → 系统 → 修复** 会给出完整说明。（请勿让内置 **Imou** 与 **Imou Life Official** 同时使用同一个 App ID。）
+- **添加集成时报 “Invalid handler specified”** — Home Assistant 未能加载 Imou Life，通常是因为缺少或未更新其配套库（`pyimouapi2`）。从 **2.0.3** 起，Imou Life Official 使用独立配套库（`pyimouapi2`），不再与内置 **Imou** 集成发生库冲突。请通过 **Marketplace**（原 HACS）重新安装 **Imou Life Official**，重启 Home Assistant 后再添加或重载。出现此问题时 **设置 → 系统 → 修复** 会给出完整说明。（请勿让内置 **Imou** 与 **Imou Life Official** 同时使用同一个 App ID。）
 - **某个选项是干什么的 / 该怎么填？** — 见 [配置项参考](guides/configuration.md#zh-hans)，逐页说明每个选项，并给出告警推送和告警图片共同依赖的 **设置 → 系统 → 网络** 配置步骤。
 - **告警图片开不了 / 提示缺少解密库** — 现阶段需自行下载官方 Demo 压缩包（[中国](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [国际](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)），解压后把 `Open-PicDecode/src/main/resources/linux-x86-64` 下的两个 `.so` 复制到 `/config/imou_life/native/`。见 [获取官方解密库](#获取官方解密库)。
 - **App ID / App secret 无效** — Home Assistant 会打开**重新认证**流程；在 **设置 → 设备与服务 → Imou Life** 中输入新的 App secret（通知或三点菜单 → **重新认证**）。
@@ -318,13 +318,12 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 | 指标 | 来源 | 说明 |
 | --- | --- | --- |
 | **活跃安装量** | [Home Assistant Analytics](https://analytics.home-assistant.io/custom_integrations.json) | 上报 `imou_life` 的 HA 实例（仅参与统计的实例） |
-| **HACS 下载量** | GitHub Releases | `imou_life.zip` 累计下载（HACS 安装与更新） |
+| **下载量** | GitHub Releases | `imou_life.zip` 累计下载（Marketplace 安装与更新） |
 
 <!-- Badge references -->
-[hacs-badge]: https://img.shields.io/badge/HACS-Default-orange.svg?logo=HomeAssistantCommunityStore&logoColor=white&style=flat-square
+[marketplace-badge]: https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg?logo=home-assistant&logoColor=white&style=flat-square
 [release-badge]: https://img.shields.io/github/v/release/Imou-OpenPlatform/Imou-Home-Assistant?style=flat-square&label=Release
-[downloads-badge]: https://img.shields.io/github/downloads/Imou-OpenPlatform/Imou-Home-Assistant/total.svg?style=flat-square&label=HACS%20downloads
+[downloads-badge]: https://img.shields.io/github/downloads/Imou-OpenPlatform/Imou-Home-Assistant/total.svg?style=flat-square&label=Downloads
 [installs-badge]: https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=Active%20installs&suffix=%20installs&cacheSeconds=21600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.imou_life.total
-[hacs-url]: https://github.com/hacs/integration
 [release-url]: https://github.com/Imou-OpenPlatform/Imou-Home-Assistant/releases
 [analytics-url]: https://analytics.home-assistant.io/custom_integrations.json
