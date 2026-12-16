@@ -6,11 +6,8 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any, override
 
+from homeassistant.components import light as ha_light
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_COLOR_TEMP_KELVIN,
-    ATTR_EFFECT,
-    ATTR_HS_COLOR,
     ColorMode,
     LightEntity,
     LightEntityFeature,
@@ -50,6 +47,18 @@ from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .entity import ImouEntity, async_add_imou_entities
 
 PARALLEL_UPDATES = 1
+
+_LIGHT_SERVICE_ARG = getattr(ha_light, "LightServiceArgument", None)
+if _LIGHT_SERVICE_ARG is not None:
+    _ATTR_BRIGHTNESS: str = str(_LIGHT_SERVICE_ARG.BRIGHTNESS)
+    _ATTR_COLOR_TEMP_KELVIN: str = str(_LIGHT_SERVICE_ARG.COLOR_TEMP_KELVIN)
+    _ATTR_EFFECT: str = str(_LIGHT_SERVICE_ARG.EFFECT)
+    _ATTR_HS_COLOR: str = str(_LIGHT_SERVICE_ARG.HS_COLOR)
+else:
+    _ATTR_BRIGHTNESS = ha_light.ATTR_BRIGHTNESS
+    _ATTR_COLOR_TEMP_KELVIN = ha_light.ATTR_COLOR_TEMP_KELVIN
+    _ATTR_EFFECT = ha_light.ATTR_EFFECT
+    _ATTR_HS_COLOR = ha_light.ATTR_HS_COLOR
 
 _COUNTDOWN_START = "white_light_start"
 _COUNTDOWN_STOP = "white_light_stop"
@@ -406,22 +415,22 @@ class ImouBulbLight(ImouEntity, LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the bulb on and apply color, temperature, brightness, or a scene."""
         raw_hs = (
-            kwargs.get(ATTR_HS_COLOR)
+            kwargs.get(_ATTR_HS_COLOR)
             if ColorMode.HS in self._supported_color_modes
             else None
         )
         hs = (float(raw_hs[0]), float(raw_hs[1])) if raw_hs is not None else None
         color_temp_kelvin = (
-            kwargs.get(ATTR_COLOR_TEMP_KELVIN)
+            kwargs.get(_ATTR_COLOR_TEMP_KELVIN)
             if ColorMode.COLOR_TEMP in self._supported_color_modes
             else None
         )
         effect = (
-            kwargs.get(ATTR_EFFECT)
+            kwargs.get(_ATTR_EFFECT)
             if BULB_PROP_SCENE in self._supported_property_ids
             else None
         )
-        brightness = kwargs.get(ATTR_BRIGHTNESS)
+        brightness = kwargs.get(_ATTR_BRIGHTNESS)
         if hs is None and BULB_PROP_BRIGHTNESS not in self._supported_property_ids:
             brightness = None
         preview = (
