@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life kann die Support-Bibliothek nicht laden",
-      "description": "Imou Life Official benötigt pyimouapi2 {required_version} (wird automatisch mit dieser Integration installiert). Diese Instanz meldet {installed_version}.\n\n1. Installieren Sie **Imou Life Official** erneut (HACS oder Add-on-Store) und starten Sie Home Assistant neu.\n2. Fügen Sie **Imou Life Official** erneut hinzu oder laden Sie es neu. Prüfen Sie **Einstellungen → System → Reparaturen**, falls die Einrichtung weiterhin fehlschlägt."
+      "description": "Imou Life Official benötigt pyimouapi2 {required_version} (wird automatisch mit dieser Integration installiert). Diese Instanz meldet {installed_version}.\n\n1. Installieren Sie **Imou Life Official** über den **Marketplace** (ehemals HACS) erneut und starten Sie Home Assistant neu.\n2. Fügen Sie **Imou Life Official** erneut hinzu oder laden Sie es neu. Prüfen Sie **Einstellungen → System → Reparaturen**, falls die Einrichtung weiterhin fehlschlägt."
     }
   },
   "options": {

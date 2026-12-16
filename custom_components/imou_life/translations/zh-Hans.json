@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life 无法加载配套库",
-      "description": "Imou Life Official 需要 pyimouapi2 {required_version}（随本集成自动安装）。当前实例显示为 {installed_version}。\n\n1. 重新安装 **Imou Life Official**（HACS 或附加组件商店），然后重启 Home Assistant。\n2. 再次添加或重载 **Imou Life Official**。若仍失败，请查看 **设置 → 系统 → 修复**。"
+      "description": "Imou Life Official 需要 pyimouapi2 {required_version}（随本集成自动安装）。当前实例显示为 {installed_version}。\n\n1. 通过 **Marketplace**（原 HACS）重新安装 **Imou Life Official**，然后重启 Home Assistant。\n2. 再次添加或重载 **Imou Life Official**。若仍失败，请查看 **设置 → 系统 → 修复**。"
     }
   },
   "options": {
