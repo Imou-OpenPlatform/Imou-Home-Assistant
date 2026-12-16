@@ -161,14 +161,25 @@ def _encode_file_token(path: str) -> str:
 
 
 def _decode_file_token(token: str) -> str:
+    if not token or len(token) % 4 == 1:
+        raise Unresolvable(
+            translation_domain=DOMAIN,
+            translation_key="record_media_unresolved",
+        )
     pad = "=" * (-len(token) % 4)
     try:
-        return base64.urlsafe_b64decode(token + pad).decode()
+        decoded = base64.b64decode(token + pad, altchars=b"-_", validate=True).decode()
     except (ValueError, UnicodeDecodeError) as err:
         raise Unresolvable(
             translation_domain=DOMAIN,
             translation_key="record_media_unresolved",
         ) from err
+    if not decoded:
+        raise Unresolvable(
+            translation_domain=DOMAIN,
+            translation_key="record_media_unresolved",
+        )
+    return decoded
 
 
 def _record_capability_ids(device: ImouHaDevice) -> set[str]:

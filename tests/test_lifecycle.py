@@ -273,3 +273,41 @@ async def test_unload_clears_record_covers_and_remove_clears_push_cache(
 
     await async_remove_entry(hass, entry)
     assert cached_push_subscribed_types(hass, entry) is None
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_unload_cancels_inflight_cover_listing_without_repopulating_cache(
+    hass: HomeAssistant,
+) -> None:
+    """An in-flight cover listing finishing after unload cannot repopulate cache."""
+    import asyncio
+
+    from custom_components.imou_life import record_cover
+
+    started = asyncio.Event()
+    release = asyncio.Event()
+    cover = record_cover._RecordCover(
+        entry_id="entry-cover",
+        device_id="SN1",
+        channel_id="0",
+        url="https://example.test/cover.jpg",
+        begin_time="2026-11-01 10:00:00",
+    )
+
+    async def slow_list(*_args: object) -> dict[tuple[str, str], str]:
+        started.set()
+        await release.wait()
+        return {("2026-11-01 10:00:00", "2026-11-01 10:01:00"): "https://cdn/c.jpg"}
+
+    with patch.object(record_cover, "_async_list_day_covers", slow_list):
+        pending = asyncio.create_task(record_cover._async_cover_listing(hass, cover))
+        await started.wait()
+        record_cover.async_remove_record_covers(hass, "entry-cover")
+        release.set()
+        result = await pending
+
+    assert result is None
+    assert not any(
+        key[0] == "entry-cover"
+        for key in hass.data.get(record_cover.DATA_RECORD_COVER_LISTINGS, {})
+    )

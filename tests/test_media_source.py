@@ -577,4 +577,10 @@ def test_decode_file_token_rejects_malformed_base64() -> None:
         _decode_file_token("!!!not-valid-base64!!!")
 
     with pytest.raises(Unresolvable):
+        _decode_file_token("....")
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("")
+
+    with pytest.raises(Unresolvable):
         _decode_file_token("_w")

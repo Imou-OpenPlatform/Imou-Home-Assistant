@@ -495,35 +495,51 @@ async def _async_ensure_job(
         _touch_job(hass, existing)
         return existing
     lock = store["locks"].setdefault(cache_id, asyncio.Lock())
-    async with lock:
-        if cache_id in store["closed"]:
-            raise LookupError(cache_id)
-        existing = store["jobs"].get(cache_id)
-        if existing is not None and not existing.finished:
-            _touch_job(hass, existing)
-            return existing
-        cache_dir = _cache_dir(hass)
-        cache_dir.mkdir(parents=True, exist_ok=True)
-        final_dir = _final_dir(hass, cache_id)
-        # An incomplete final playlist would otherwise be served while a new
-        # remux writes to part/, and the player could stick on stale segments.
-        await _async_clear_incomplete_final(hass, final_dir)
-        job = HlsPlaybackJob(
-            cache_id=cache_id,
-            entry_id=source.entry_id,
-            part_dir=cache_dir / f"{cache_id}.{uuid.uuid4().hex}{_PART_SUFFIX}",
-            final_dir=final_dir,
-            live_deadline=(
-                time.time() + source.live_timeout_seconds
-                if source.live_timeout_seconds is not None
-                else None
-            ),
-        )
-        store["jobs"][cache_id] = job
-        _touch_job(hass, job)
-        job.task = hass.async_create_task(
-            _async_run_playback(hass, job, source.provider)
-        )
+    try:
+        async with lock:
+            if (
+                cache_id in store["closed"]
+                or store["sources"].get(cache_id) is not source
+            ):
+                raise LookupError(cache_id)
+            existing = store["jobs"].get(cache_id)
+            if existing is not None and not existing.finished:
+                _touch_job(hass, existing)
+                return existing
+            cache_dir = _cache_dir(hass)
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            final_dir = _final_dir(hass, cache_id)
+            # An incomplete final playlist would otherwise be served while a new
+            # remux writes to part/, and the player could stick on stale segments.
+            await _async_clear_incomplete_final(hass, final_dir)
+            if (
+                cache_id in store["closed"]
+                or store["sources"].get(cache_id) is not source
+            ):
+                raise LookupError(cache_id)
+            job = HlsPlaybackJob(
+                cache_id=cache_id,
+                entry_id=source.entry_id,
+                part_dir=cache_dir / f"{cache_id}.{uuid.uuid4().hex}{_PART_SUFFIX}",
+                final_dir=final_dir,
+                live_deadline=(
+                    time.time() + source.live_timeout_seconds
+                    if source.live_timeout_seconds is not None
+                    else None
+                ),
+            )
+            store["jobs"][cache_id] = job
+            _touch_job(hass, job)
+            job.task = hass.async_create_task(
+                _async_run_playback(hass, job, source.provider)
+            )
+    finally:
+        if (
+            cache_id not in store["sources"]
+            and not lock.locked()
+            and store["locks"].get(cache_id) is lock
+        ):
+            store["locks"].pop(cache_id, None)
     return job
 
 
@@ -719,7 +735,9 @@ async def async_remove_record_playback_sources(
         store["closed"].add(cache_id)
         store["owners"].pop(cache_id, None)
         store["sources"].pop(cache_id, None)
-        store["locks"].pop(cache_id, None)
+        lock = store["locks"].get(cache_id)
+        if lock is not None and not lock.locked():
+            store["locks"].pop(cache_id, None)
     for cache_id, job in list(store["jobs"].items()):
         if job.entry_id != entry_id:
             continue
