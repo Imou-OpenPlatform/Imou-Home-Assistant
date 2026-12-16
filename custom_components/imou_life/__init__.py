@@ -313,6 +313,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     )
     from .event_push import async_teardown_event_push
     from .insight_dashboard import async_unload_insight_dashboard
+    from .record_cover import async_remove_record_covers
     from .record_hls_proxy import async_remove_record_hls_proxy_sessions
     from .record_playback_hls import async_remove_record_playback_sources
     from .repairs import async_delete_decrypt_library_issues, async_delete_quota_issue
@@ -332,6 +333,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     await async_unload_insight_dashboard(hass, entry)
     await async_remove_record_playback_sources(hass, entry.entry_id)
     await async_remove_record_hls_proxy_sessions(hass, entry.entry_id)
+    async_remove_record_covers(hass, entry.entry_id)
 
     webhook_id = entry.data.get(PARAM_WEBHOOK_ID, "")
     if not webhook_id:
@@ -365,6 +367,13 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
             await spare_client.async_close()
 
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Clean up process-level caches when a config entry is permanently removed."""
+    from .event_push import forget_push_subscribed_types
+
+    forget_push_subscribed_types(hass, entry)
 
 
 async def async_update_options(hass: HomeAssistant, entry: ConfigEntry) -> None:

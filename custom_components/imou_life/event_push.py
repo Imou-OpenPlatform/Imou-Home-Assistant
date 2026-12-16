@@ -59,6 +59,13 @@ def cached_push_subscribed_types(
     return list(cache[entry.entry_id])
 
 
+def forget_push_subscribed_types(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Drop cached push subscription types when a config entry is removed."""
+    cache = hass.data.get(_SUBSCRIBED_TYPES_CACHE_KEY)
+    if isinstance(cache, dict):
+        cache.pop(entry.entry_id, None)
+
+
 def _redact_callback_url(url: str) -> str:
     """Hide the webhook id that authenticates the callback URL."""
     parsed = urlparse(url)

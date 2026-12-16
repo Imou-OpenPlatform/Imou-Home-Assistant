@@ -1194,6 +1194,7 @@ class ImouOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Close without changing the device selection."""
+        self._finish_deferred_reload()
         return self.async_create_entry(data=self._merge_options())
 
     async def async_step_no_devices_menu(
@@ -1219,6 +1220,7 @@ class ImouOptionsFlow(OptionsFlow):
         keep the selection.
         """
         self._save_selected_devices([])
+        self._finish_deferred_reload()
         return self.async_create_entry(data=self._merge_options())
 
     async def async_step_bind_device(

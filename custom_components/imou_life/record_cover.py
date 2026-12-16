@@ -69,6 +69,22 @@ def async_register_record_covers(hass: HomeAssistant) -> None:
         hass.http.register_view(ImouRecordCoverView())
 
 
+def async_remove_record_covers(hass: HomeAssistant, entry_id: str) -> None:
+    """Drop cached cover bytes and day listings owned by one config entry."""
+    covers: dict[str, _RecordCover] | None = hass.data.get(DATA_RECORD_COVERS)
+    if isinstance(covers, dict):
+        for token in [
+            key for key, cover in covers.items() if cover.entry_id == entry_id
+        ]:
+            covers.pop(token, None)
+    listings: dict[tuple[str, str, str, str], _CoverListing] | None = hass.data.get(
+        DATA_RECORD_COVER_LISTINGS
+    )
+    if isinstance(listings, dict):
+        for key in [k for k in listings if k[0] == entry_id]:
+            listings.pop(key, None)
+
+
 def record_cover_thumbnail_url(
     hass: HomeAssistant,
     *,

@@ -719,6 +719,7 @@ async def async_remove_record_playback_sources(
         store["closed"].add(cache_id)
         store["owners"].pop(cache_id, None)
         store["sources"].pop(cache_id, None)
+        store["locks"].pop(cache_id, None)
     for cache_id, job in list(store["jobs"].items()):
         if job.entry_id != entry_id:
             continue

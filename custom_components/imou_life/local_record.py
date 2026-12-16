@@ -86,11 +86,19 @@ async def async_maybe_record_from_alarm(
         _LOGGER.warning("No camera entity for %s, skip local recording", device_key)
         return
 
-    device_id = event_data.get("device_id") or "device"
+    raw_device_id = str(event_data.get("device_id") or "device")
+    safe_device_id = (
+        "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in raw_device_id)
+        or "device"
+    )
     channel_id = event_data.get("channel_id")
-    channel = "x" if channel_id is None else str(channel_id)
+    raw_channel = "x" if channel_id is None else str(channel_id)
+    safe_channel = (
+        "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in raw_channel)
+        or "x"
+    )
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = str(Path(folder) / f"{device_id}_{channel}_{stamp}.mp4")
+    filename = str(Path(folder) / f"{safe_device_id}_{safe_channel}_{stamp}.mp4")
     if not hass.config.is_allowed_path(filename):
         _LOGGER.warning(
             "Local recording path is not allowlisted: %s",

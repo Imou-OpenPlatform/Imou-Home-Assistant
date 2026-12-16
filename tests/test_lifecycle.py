@@ -209,3 +209,67 @@ async def test_webhook_ignores_unloaded_entry(hass: HomeAssistant) -> None:
     await hass.async_block_till_done(wait_background_tasks=True)
 
     assert response.status == 200
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_unload_clears_record_covers_and_remove_clears_push_cache(
+    hass: HomeAssistant,
+) -> None:
+    """Unload evicts cached covers; entry removal clears cached subscribed types."""
+    from custom_components.imou_life import async_remove_entry
+    from custom_components.imou_life.event_push import (
+        cached_push_subscribed_types,
+        remember_push_subscribed_types,
+    )
+    from custom_components.imou_life.record_cover import (
+        DATA_RECORD_COVER_LISTINGS,
+        DATA_RECORD_COVERS,
+        _CoverListing,
+        record_cover_thumbnail_url,
+    )
+
+    entry = _entry(hass)
+    other = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="other-entry",
+        data=dict(entry.data),
+    )
+    other.add_to_hass(hass)
+
+    record_cover_thumbnail_url(
+        hass,
+        entry_id=entry.entry_id,
+        device_id="SN1",
+        channel_id="0",
+        url="https://example.test/a.jpg",
+    )
+    record_cover_thumbnail_url(
+        hass,
+        entry_id=other.entry_id,
+        device_id="SN2",
+        channel_id="0",
+        url="https://example.test/b.jpg",
+    )
+    hass.data.setdefault(DATA_RECORD_COVER_LISTINGS, {})[
+        (entry.entry_id, "SN1", "0", "2026-11-01")
+    ] = _CoverListing(expires_at=9999999.0, covers={})
+    remember_push_subscribed_types(hass, entry, ["detection.person.detected"])
+
+    with patch(
+        "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
+        AsyncMock(return_value=True),
+    ):
+        assert await async_unload_entry(hass, entry) is True
+
+    remaining_owners = {
+        cover.entry_id for cover in hass.data[DATA_RECORD_COVERS].values()
+    }
+    assert remaining_owners == {other.entry_id}
+    assert not any(
+        key[0] == entry.entry_id for key in hass.data[DATA_RECORD_COVER_LISTINGS]
+    )
+    # Reload keeps subscribed types cached until permanent removal.
+    assert cached_push_subscribed_types(hass, entry) == ["detection.person.detected"]
+
+    await async_remove_entry(hass, entry)
+    assert cached_push_subscribed_types(hass, entry) is None

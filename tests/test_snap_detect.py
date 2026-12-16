@@ -288,3 +288,31 @@ async def test_device_snap_detect_ignores_results_below_85(
     assert "Person" not in message
     assert "人" not in message
     assert "No target detected." in message or "未检测到目标" in message
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_download_snap_uses_pinned_http_fetch_with_size_limit(
+    hass: HomeAssistant,
+) -> None:
+    """Snapshot downloads use the SSRF-pinned fetcher with an 8 MB cap."""
+    from custom_components.imou_life.record_http_fetch import UrlFetchResponse
+    from custom_components.imou_life.snap_detect import _async_download_snap
+
+    with patch(
+        "custom_components.imou_life.snap_detect.async_fetch_url_response",
+        AsyncMock(
+            return_value=UrlFetchResponse(200, {}, b"jpeg-bytes", "https://cdn/s.jpg")
+        ),
+    ) as mock_fetch:
+        data = await _async_download_snap(hass, "https://cdn/s.jpg")
+
+    assert data == b"jpeg-bytes"
+    mock_fetch.assert_awaited_once_with(
+        hass, "https://cdn/s.jpg", max_bytes=8_000_000, timeout_seconds=20.0
+    )
+
+    with patch(
+        "custom_components.imou_life.snap_detect.async_fetch_url_response",
+        AsyncMock(side_effect=ValueError("blocked private ip")),
+    ):
+        assert await _async_download_snap(hass, "http://127.0.0.1/x.jpg") is None

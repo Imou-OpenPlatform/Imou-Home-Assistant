@@ -566,3 +566,15 @@ async def test_library_playback_expiry_reaches_media_source() -> None:
     )
 
     assert _record_hls_expiry(data) == 1_800_000_000
+
+
+def test_decode_file_token_rejects_malformed_base64() -> None:
+    """Malformed file tokens fail cleanly as Unresolvable instead of 500."""
+    from custom_components.imou_life.media_source import _decode_file_token
+    from homeassistant.components.media_source import Unresolvable
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("!!!not-valid-base64!!!")
+
+    with pytest.raises(Unresolvable):
+        _decode_file_token("_w")

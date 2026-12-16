@@ -347,6 +347,7 @@ async def _async_create_web_notification(
     hass: HomeAssistant,
     event_data: dict[str, Any],
     thumbnail_url: str,
+    rendered: tuple[str, str] | None = None,
 ) -> None:
     """Show the decrypted still in the Home Assistant web notification drawer.
 
@@ -356,7 +357,11 @@ async def _async_create_web_notification(
     bound. The relative ``/local/`` path is right here: the browser is already
     on Home Assistant's own origin, and it does not need an external URL.
     """
-    title, message = await _async_build_notification_message(hass, event_data)
+    title, message = (
+        rendered
+        if rendered is not None
+        else await _async_build_notification_message(hass, event_data)
+    )
     device_key = (
         resolve_ha_device_key(
             hass,
@@ -413,6 +418,7 @@ async def _async_send_notifications(
     notify_services: list[str],
     thumbnail_url: str | None = None,
     skip_web_drawer: bool = False,
+    rendered: tuple[str, str] | None = None,
 ) -> None:
     """Send alarm notifications to every configured target.
 
@@ -424,7 +430,11 @@ async def _async_send_notifications(
     ``skip_web_drawer`` drops targets that would post a second, image-less copy
     into the drawer the caller has already filled with the decrypted still.
     """
-    title, message = await _async_build_notification_message(hass, event_data)
+    title, message = (
+        rendered
+        if rendered is not None
+        else await _async_build_notification_message(hass, event_data)
+    )
     ha_device = resolve_ha_device_entry(
         hass,
         event_data.get("device_id"),
@@ -676,9 +686,17 @@ async def _async_dispatch_imou_push(
             _async_publish_alarm(hass, runtime, event_data)
             if _notify_on_alarm_enabled(hass, event_data):
                 web_notified = False
-                if thumbnail_local and _has_web_drawer_target(runtime.notify_services):
+                want_web = bool(
+                    thumbnail_local and _has_web_drawer_target(runtime.notify_services)
+                )
+                rendered = (
+                    await _async_build_notification_message(hass, event_data)
+                    if (want_web or runtime.notify_services)
+                    else None
+                )
+                if want_web and thumbnail_local:
                     await _async_create_web_notification(
-                        hass, event_data, thumbnail_local
+                        hass, event_data, thumbnail_local, rendered=rendered
                     )
                     web_notified = True
                 if runtime.notify_services:
@@ -693,6 +711,7 @@ async def _async_dispatch_imou_push(
                         runtime.notify_services,
                         public_thumb,
                         skip_web_drawer=web_notified,
+                        rendered=rendered,
                     )
             await async_maybe_record_from_alarm(hass, entry, event_data)
     except Exception:

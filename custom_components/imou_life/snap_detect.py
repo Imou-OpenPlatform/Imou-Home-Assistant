@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import logging
 
-from aiohttp import ClientError, ClientTimeout
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from pyimouapi2.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
 from pyimouapi2.exceptions import ImouException
 from pyimouapi2.snap_detect import DeviceSnapDetectResult, parse_device_snap_detect_data
@@ -27,6 +25,7 @@ from .helpers import (
     resolve_ha_device_name,
     selector_option_label,
 )
+from .record_http_fetch import async_fetch_url_response
 from .runtime_data import get_runtime_data
 from .snap_boxes import annotate_snap_jpeg, annotated_snap_url, write_annotated_snap
 
@@ -125,19 +124,19 @@ def _box_names(labels: dict[str, str]) -> dict[str, str]:
 
 async def _async_download_snap(hass: HomeAssistant, url: str) -> bytes | None:
     """Download the snapshot that deviceSnapDetect returned."""
-    session = async_get_clientsession(hass)
     try:
-        async with session.get(url, timeout=ClientTimeout(total=20)) as response:
-            if response.status != 200:
-                _LOGGER.debug("Snap picture HTTP %s", response.status)
-                return None
-            data = await response.read()
-    except (TimeoutError, ClientError):
+        response = await async_fetch_url_response(
+            hass, url, max_bytes=8_000_000, timeout_seconds=20.0
+        )
+    except (OSError, TimeoutError, ValueError):
         _LOGGER.debug("Snap picture download failed", exc_info=True)
         return None
-    if not data or len(data) > 8_000_000:
+    if response.status != 200:
+        _LOGGER.debug("Snap picture HTTP %s", response.status)
         return None
-    return data
+    if not response.body:
+        return None
+    return response.body
 
 
 async def _async_annotated_picture_url(

@@ -47,11 +47,6 @@ REFRESH_COOLDOWN_SECONDS = 5.0
 _REFRESH_MAX_BACKOFF_SECONDS = 60.0
 _REFRESH_MAX_FAILURES = 6
 _SIGNED_PATH_REFRESH_MARGIN_SECONDS = 60.0
-# Failed refreshes back off exponentially and stop after a few attempts so an
-# expired clip cannot keep spending API quota on every segment request.
-_REFRESH_MAX_BACKOFF_SECONDS = 60.0
-_REFRESH_MAX_FAILURES = 6
-_SIGNED_PATH_REFRESH_MARGIN_SECONDS = 60.0
 _LOCAL_PLAYBACK_PREPARE_MAX_SECONDS = 120.0
 _LOCAL_PLAYBACK_PREPARE_POLL_SECONDS = 0.75
 # Live clips are buffered locally so a player that opens late can still fetch
@@ -810,7 +805,11 @@ async def _async_buffer_window_segments(
                 body = upstream_response.body
         if body is not None and key is not None:
             bodies[key] = body
-        times.append(_first_presentation_time(body) if body is not None else None)
+        times.append(
+            await hass.async_add_executor_job(_first_presentation_time, body)
+            if body is not None
+            else None
+        )
     return times, bodies
 
 

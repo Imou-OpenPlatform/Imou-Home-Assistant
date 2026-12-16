@@ -340,6 +340,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
             ]
             for device_key in removed_keys:
                 del self.devices_by_key[device_key]
+                self._device_write_locks.pop(device_key, None)
             self._forget_v2_state_snapshots(removed_devices)
 
         if new_keys := current_keys - known_keys:
