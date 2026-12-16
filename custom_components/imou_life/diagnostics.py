@@ -13,8 +13,8 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
-from pyimouapi.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS, PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS, PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     BASE_PUSH_ALWAYS,
@@ -43,7 +43,7 @@ from .runtime_data import get_runtime_data
 
 # Resolved at import time: reading package metadata touches the filesystem and
 # must not run inside the event loop.
-_PYIMOUAPI_VERSION = version("pyimouapi")
+_PYIMOUAPI_VERSION = version("pyimouapi2")
 
 
 def _safe(fn: Callable[[], Any], default: Any = None) -> Any:

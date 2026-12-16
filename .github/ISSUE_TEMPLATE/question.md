@@ -30,7 +30,7 @@ If setup fails, entities go unavailable, or API quota errors appear, please enab
 2. Three-dot menu (⋮) → set log level / enable debug<br>
 3. Set these to **debug**:
    - `custom_components.imou_life`
-   - `pyimouapi`
+   - `pyimouapi2`
 
 **Option B — persistent (`configuration.yaml`)**<br>
 Then restart Home Assistant:
@@ -40,12 +40,12 @@ logger:
   default: info
   logs:
     custom_components.imou_life: debug
-    pyimouapi: debug
+    pyimouapi2: debug
 ```
 
 ### What to paste
 
-Reproduce the issue once, then search logs for `pyimouapi` / `imou_life` (and for setup failures: `listDeviceDetails`). Prefer lines like:
+Reproduce the issue once, then search logs for `pyimouapi2` / `imou_life` (and for setup failures: `listDeviceDetails`). Prefer lines like:
 
 `url: ... request body: ... response: ...`
 

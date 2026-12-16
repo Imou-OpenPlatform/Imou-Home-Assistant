@@ -18,8 +18,8 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers import translation
-from pyimouapi.ha_device import ImouHaDevice
-from pyimouapi.push import (
+from pyimouapi2.ha_device import ImouHaDevice
+from pyimouapi2.push import (
     is_v2_capability_event_id,
     is_v2_property_report,
     normalize_push_payload,

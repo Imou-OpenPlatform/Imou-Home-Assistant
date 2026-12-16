@@ -20,15 +20,15 @@ from aiohttp import ClientError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
-from pyimouapi.pic_decode import (
+from pyimouapi2.pic_decode import (
     CLIENT_LIB,
     SDK_LIB,
     LCOpenPicDecoder,
     PicDecodeError,
     is_tcm_ability,
 )
-from pyimouapi.play_token import login_password_from_play_token
-from pyimouapi.push import alarm_picture_url
+from pyimouapi2.play_token import login_password_from_play_token
+from pyimouapi2.push import alarm_picture_url
 
 from .const import (
     imou_life_device_key_from_ids,

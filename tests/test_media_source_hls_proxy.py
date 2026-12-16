@@ -70,8 +70,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import ERROR_CODE_NO_PERMISSION
-from pyimouapi.exceptions import RequestFailedException
+from pyimouapi2.const import ERROR_CODE_NO_PERMISSION
+from pyimouapi2.exceptions import RequestFailedException
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,

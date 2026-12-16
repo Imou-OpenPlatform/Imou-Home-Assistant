@@ -13,13 +13,13 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import (
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import (
     ImouException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 
 from .const import (
     DOMAIN,

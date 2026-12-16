@@ -14,8 +14,8 @@ from custom_components.imou_life.refusals import (
     is_permanent_write_refusal,
 )
 from homeassistant.exceptions import HomeAssistantError
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

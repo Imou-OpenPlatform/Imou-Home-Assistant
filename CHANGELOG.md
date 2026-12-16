@@ -6,12 +6,13 @@
 
 #### Fixed
 
-- Setup and the add-integration flow no longer fail silently when an older support library is loaded (for example while the built-in **Imou** integration is still configured). **Settings → System → Repairs** explains how to remove built-in **Imou**, reinstall **Imou Life Official**, and restart (#117).
+- **Standalone support library (`pyimouapi2`)**: Imou Life Official now installs its own support library separate from Home Assistant's built-in **Imou** integration, eliminating startup and add-integration failures (`Invalid handler specified`) caused by library version conflicts (#117, #121, #125). **Settings → System → Repairs** still surfaces recovery steps if the library is missing or mismatched.
 - Privacy and other switches on a **sleeping** battery camera retry once after the sleep-control wait when the cloud returns `21201` (#119).
+- **Download diagnostics** now keeps the last cloud-confirmed `event_push.subscribed` types after saving **Alarm push and notifications** and reloading the integration, and smart-lock / door-sensor capability events (such as `control.lock.unlockEvent`, `detection.door.opened`, and `detection.door.closed`) now show localized notification labels (#124).
 
 #### Changed
 
-- Requires **pyimouapi 2.0.3**, installed automatically with this integration.
+- Requires **pyimouapi2 2.0.3**, installed automatically with this integration.
 
 ### [2.0.2]
 
@@ -409,12 +410,13 @@
 
 #### 修复
 
-- 当本机加载了过旧的配套库时（例如仍配置了内置 **Imou** 集成），设置与添加集成不再静默失败。**设置 → 系统 → 修复** 会说明如何删除内置 **Imou**、重新安装 **Imou Life Official** 并重启（#117）。
+- **独立配套库（`pyimouapi2`）**：Imou Life Official 改为安装独立配套库，不再与 Home Assistant 内置 **Imou** 集成争抢同一份库，彻底解决添加集成或启动时报 `Invalid handler specified` 的冲突问题（#117、#121、#125）。若本机缺少或未更新该库，**设置 → 系统 → 修复** 仍会给出处理步骤。
 - **休眠** 电池摄像头在云端返回 `21201` 时，隐私等开关会在「休眠控制重试等待」后自动再试一次（#119）。
+- 保存 **告警推送与通知** 并重载后，**下载诊断** 中的 `event_push.subscribed` 不再清空为 `[]`；同时为智能门锁与门磁等新版能力事件（如 `control.lock.unlockEvent`、`detection.door.opened`、`detection.door.closed`）补齐了告警通知多语言文案（#124）。
 
 #### 变更
 
-- 需要 **pyimouapi 2.0.3**，随本集成自动安装。
+- 需要 **pyimouapi2 2.0.3**，随本集成自动安装。
 
 ### [2.0.2]
 

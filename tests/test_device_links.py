@@ -25,8 +25,8 @@ from custom_components.imou_life.devices import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -88,9 +88,9 @@ async def _setup(
     client = MagicMock()
     client.async_close = AsyncMock()
     with (
-        patch("pyimouapi.openapi.ImouOpenApiClient", return_value=client),
-        patch("pyimouapi.device.ImouDeviceManager"),
-        patch("pyimouapi.ha_device.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi2.openapi.ImouOpenApiClient", return_value=client),
+        patch("pyimouapi2.device.ImouDeviceManager"),
+        patch("pyimouapi2.ha_device.ImouHaDeviceManager", return_value=manager),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id) is True
         await hass.async_block_till_done()

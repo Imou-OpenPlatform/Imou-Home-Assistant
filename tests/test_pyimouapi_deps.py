@@ -1,4 +1,4 @@
-"""Tests for pyimouapi dependency checks."""
+"""Tests for pyimouapi2 dependency checks."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from custom_components.imou_life.pyimouapi_deps import (
 
 
 def test_pyimouapi_dependency_ok_in_dev() -> None:
-    """Editable pyimouapi in the test venv should satisfy the integration pin."""
+    """Editable pyimouapi2 in the test venv should satisfy the integration pin."""
     ok, placeholders = pyimouapi_dependency_status()
     if not ok:
         assert placeholders["required_version"] == REQUIRED_PYIMOUAPI_VERSION

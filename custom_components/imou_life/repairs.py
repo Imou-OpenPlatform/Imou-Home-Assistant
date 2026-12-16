@@ -5,14 +5,14 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
-from pyimouapi.const import (
+from pyimouapi2.const import (
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_INVALID_SIGN,
     ERROR_CODE_NO_PERMISSION,
     ERROR_CODE_OPEN_API_QUOTA_EXCEEDED,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
@@ -171,12 +171,12 @@ def async_delete_decrypt_library_issues(hass: HomeAssistant) -> None:
 
 @callback
 def async_delete_pyimouapi_dependency_issue(hass: HomeAssistant) -> None:
-    """Clear the support-library repair when pyimouapi matches."""
+    """Clear the support-library repair when pyimouapi2 matches."""
     ir.async_delete_issue(hass, DOMAIN, ISSUE_PYIMOUAPI_DEPENDENCY)
 
 
 async def async_refresh_pyimouapi_dependency_issue(hass: HomeAssistant) -> None:
-    """Warn when pyimouapi is missing, too old, or conflicts with built-in Imou."""
+    """Warn when pyimouapi2 is missing, too old, or conflicts with built-in Imou."""
     ok, raw = await hass.async_add_executor_job(pyimouapi_dependency_status)
     if ok:
         async_delete_pyimouapi_dependency_issue(hass)

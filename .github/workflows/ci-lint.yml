@@ -178,8 +178,8 @@ jobs:
         run: |
           MANIFEST_VERSION=$(jq -r '.version' custom_components/imou_life/manifest.json)
           HACS_HA=$(jq -r '.homeassistant' hacs.json)
-          PYIMOU_MANIFEST=$(jq -r '.requirements[]' custom_components/imou_life/manifest.json | grep pyimouapi)
-          PYIMOU_DEV=$(uv run python -c "import tomllib; deps=tomllib.load(open('pyproject.toml','rb'))['dependency-groups']['dev']; print([d for d in deps if d.startswith('pyimouapi')][0])")
+          PYIMOU_MANIFEST=$(jq -r '.requirements[]' custom_components/imou_life/manifest.json | grep pyimouapi2)
+          PYIMOU_DEV=$(uv run python -c "import tomllib; deps=tomllib.load(open('pyproject.toml','rb'))['dependency-groups']['dev']; print([d for d in deps if d.startswith('pyimouapi2')][0])")
 
           test -n "$MANIFEST_VERSION" && test "$MANIFEST_VERSION" != "null"
           test -n "$HACS_HA" && test "$HACS_HA" != "null"
@@ -187,4 +187,4 @@ jobs:
 
           echo "manifest version: $MANIFEST_VERSION"
           echo "hacs homeassistant: $HACS_HA"
-          echo "pyimouapi: $PYIMOU_MANIFEST"
+          echo "pyimouapi2: $PYIMOU_MANIFEST"

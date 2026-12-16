@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from custom_components.imou_life.const import DOMAIN, imou_life_device_key
 from custom_components.imou_life.coordinator import ImouDataUpdateCoordinator
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

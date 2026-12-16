@@ -12,8 +12,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
 from homeassistant.helpers.selector import SelectOptionDict
-from pyimouapi.device import ImouDeviceSummary
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.device import ImouDeviceSummary
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     DEFAULT_DORMANT_WRITE_RETRY_WAIT,
@@ -444,7 +444,7 @@ def notify_service_selector_options(
 
 async def async_build_device_map(hass: HomeAssistant, api_client) -> dict[str, str]:
     """Fetch device summaries and return {device_id: label}."""
-    from pyimouapi.device import ImouDeviceManager
+    from pyimouapi2.device import ImouDeviceManager
 
     manager = ImouDeviceManager(api_client)
     summaries = await manager.async_get_device_summaries()

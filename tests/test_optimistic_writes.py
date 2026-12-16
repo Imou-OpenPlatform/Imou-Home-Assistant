@@ -13,8 +13,8 @@ from custom_components.imou_life.const import (
 )
 from custom_components.imou_life.number import ImouCountdownNumber
 from custom_components.imou_life.runtime_data import ImouRuntimeData
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

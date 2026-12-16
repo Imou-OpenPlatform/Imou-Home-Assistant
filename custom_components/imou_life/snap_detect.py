@@ -12,9 +12,9 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from pyimouapi.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
-from pyimouapi.exceptions import ImouException
-from pyimouapi.snap_detect import DeviceSnapDetectResult, parse_device_snap_detect_data
+from pyimouapi2.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.snap_detect import DeviceSnapDetectResult, parse_device_snap_detect_data
 
 from .const import DOMAIN, EVENT_AI_INSIGHT_TRIAL, SERVICE_DEVICE_SNAP_DETECT
 from .coordinator import ImouConfigEntry

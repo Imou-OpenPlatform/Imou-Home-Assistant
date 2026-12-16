@@ -155,9 +155,9 @@ async def test_setup_and_options_update_do_not_rewrite_cloud_on_reload(
     manager.async_update_devices_status = AsyncMock(return_value=None)
 
     with (
-        patch("pyimouapi.openapi.ImouOpenApiClient", return_value=client),
-        patch("pyimouapi.device.ImouDeviceManager"),
-        patch("pyimouapi.ha_device.ImouHaDeviceManager", return_value=manager),
+        patch("pyimouapi2.openapi.ImouOpenApiClient", return_value=client),
+        patch("pyimouapi2.device.ImouDeviceManager"),
+        patch("pyimouapi2.ha_device.ImouHaDeviceManager", return_value=manager),
         patch(
             "custom_components.imou_life.event_push.async_register_imou_webhook",
             return_value="https://example.test/api/webhook/wh-roundtrip",

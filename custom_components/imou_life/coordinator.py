@@ -14,10 +14,10 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.device import compose_iot_device_id
-from pyimouapi.exceptions import ImouException, InvalidAppIdOrSecretException
-from pyimouapi.ha_device import (
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.device import compose_iot_device_id
+from pyimouapi2.exceptions import ImouException, InvalidAppIdOrSecretException
+from pyimouapi2.ha_device import (
     ImouHaDevice,
     ImouHaDeviceManager,
     device_is_iot,
@@ -128,7 +128,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
 
     @property
     def device_manager(self) -> ImouHaDeviceManager:
-        """Underlying pyimouapi device manager."""
+        """Underlying pyimouapi2 device manager."""
         return self._device_manager
 
     def device_write_lock(self, device_key: str) -> asyncio.Lock:
@@ -223,7 +223,7 @@ class ImouDataUpdateCoordinator(DataUpdateCoordinator[None]):
     def _debug_log_capability_lists(self, devices: Iterable[ImouHaDevice]) -> None:
         """Log each channel's capability.list result on the integration logger.
 
-        The library logs the same call on ``pyimouapi``. Home Assistant only
+        The library logs the same call on ``pyimouapi2``. Home Assistant only
         shows that when that logger is set to debug, so the device page is
         hard to compare with the list that actually came back.
         """

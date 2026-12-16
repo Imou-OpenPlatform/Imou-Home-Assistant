@@ -756,7 +756,7 @@ def test_sync_decrypt_logs_wrong_key_hint(
     hass: HomeAssistant, caplog: pytest.LogCaptureFixture
 ) -> None:
     """A wrong device password is reported as such, with the ciphertext size."""
-    from pyimouapi.pic_decode import PicDecodeError
+    from pyimouapi2.pic_decode import PicDecodeError
 
     runtime, decoder = _runtime_with_decoder()
     decoder.decrypt_bytes.side_effect = PicDecodeError(2, "sdk 2")

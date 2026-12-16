@@ -24,16 +24,16 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.network import get_url
 from homeassistant.util import dt as dt_util
-from pyimouapi.cloud_record import parse_cloud_record_bitmap_days
-from pyimouapi.const import ERROR_CODE_DEVICE_OFFLINE, PARAM_STATE, PARAM_STATUS
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
-from pyimouapi.local_record import (
+from pyimouapi2.cloud_record import parse_cloud_record_bitmap_days
+from pyimouapi2.const import ERROR_CODE_DEVICE_OFFLINE, PARAM_STATE, PARAM_STATUS
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.local_record import (
     day_time_window,
     local_record_display_title,
     parse_local_bitmap_days,
 )
-from pyimouapi.playback.hls import (
+from pyimouapi2.playback.hls import (
     RECORD_TYPE_CLOUD,
     RECORD_TYPE_LOCAL,
     is_hls_playback_url,

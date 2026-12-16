@@ -37,7 +37,7 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorMode,
 )
-from pyimouapi.exceptions import RequestFailedException
+from pyimouapi2.exceptions import RequestFailedException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

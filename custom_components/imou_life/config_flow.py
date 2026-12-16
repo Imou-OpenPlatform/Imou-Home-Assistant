@@ -25,15 +25,15 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import (
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     ImouException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.openapi import ImouOpenApiClient
-from pyimouapi.push import parse_callback_flag
+from pyimouapi2.openapi import ImouOpenApiClient
+from pyimouapi2.push import parse_callback_flag
 
 from .const import (
     API_URL_LOGIN_REGIONS,
@@ -73,6 +73,7 @@ from .const import (
     merge_callback_flags,
     migrate_legacy_event_push_types,
 )
+from .event_push import remember_push_subscribed_types
 from .helpers import (
     async_build_device_map,
     default_notify_service_targets,
@@ -118,7 +119,7 @@ def _entry_title(app_id: str) -> str:
 
 
 def _config_flow_error_key(exception: ImouException) -> str:
-    """Map pyimouapi exceptions to config flow error translation keys."""
+    """Map pyimouapi2 exceptions to config flow error translation keys."""
     if isinstance(exception, InvalidAppIdOrSecretException):
         return "invalid_auth"
     if isinstance(exception, ConnectFailedException):
@@ -840,17 +841,11 @@ class ImouOptionsFlow(OptionsFlow):
         if polling_on:
             selected = self._stored_selected_devices()
             if selected is None:
-                polling = self._status_label(
-                    "polling_all", "on, all devices"
-                )
+                polling = self._status_label("polling_all", "on, all devices")
             elif not selected:
-                polling = self._status_label(
-                    "polling_none", "on, no devices selected"
-                )
+                polling = self._status_label("polling_none", "on, no devices selected")
             else:
-                template = self._status_label(
-                    "polling_count", "on, {count} devices"
-                )
+                template = self._status_label("polling_count", "on, {count} devices")
                 polling = fill_template(
                     template,
                     "on, {count} devices",
@@ -915,6 +910,13 @@ class ImouOptionsFlow(OptionsFlow):
             self._callback_flags = set(parse_callback_flag(callback_flag))
             self._callback_url_on_cloud = str(data.get("callbackUrl") or "")
             self._callback_read_ok = True
+            ha_flags = self._callback_flags & HA_CALLBACK_FLAGS
+            remember_push_subscribed_types(
+                self.hass,
+                self.config_entry,
+                callback_flags_to_event_push_types(sorted(ha_flags)),
+                get_runtime_data(self.config_entry),
+            )
             _LOGGER.debug(
                 "getMessageCallback snapshot flags=%s",
                 sorted(self._callback_flags),
@@ -1030,13 +1032,17 @@ class ImouOptionsFlow(OptionsFlow):
         finally:
             if owned:
                 await client.async_close()
-        if runtime is not None:
-            ha_flags = merged & HA_CALLBACK_FLAGS
-            runtime.set_push_subscribed_types(
+        ha_flags = merged & HA_CALLBACK_FLAGS
+        remember_push_subscribed_types(
+            self.hass,
+            self.config_entry,
+            (
                 callback_flags_to_event_push_types(sorted(ha_flags))
                 if enable_push or ha_flags
                 else []
-            )
+            ),
+            runtime,
+        )
         return None
 
     def _stored_selected_devices(self) -> list[str] | None:

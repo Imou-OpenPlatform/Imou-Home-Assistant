@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life 无法加载配套库",
-      "description": "Imou Life Official 需要 pyimouapi {required_version}（随本集成自动安装）。当前实例显示为 {installed_version}。内置 **Imou** 集成使用另一版本的库，不能与 Imou Life Official 在同一台 Home Assistant 上同时使用。\n\n1. 在 **设置 → 设备与服务** 中删除已配置的 **Imou** 集成（不是 Imou Life）。\n2. 重新安装 **Imou Life Official**（HACS 或附加组件商店），然后重启 Home Assistant。\n3. 再次添加 **Imou Life Official**。若配置流程仍失败，请查看 **设置 → 系统 → 修复**。"
+      "description": "Imou Life Official 需要 pyimouapi2 {required_version}（随本集成自动安装）。当前实例显示为 {installed_version}。\n\n1. 重新安装 **Imou Life Official**（HACS 或附加组件商店），然后重启 Home Assistant。\n2. 再次添加或重载 **Imou Life Official**。若仍失败，请查看 **设置 → 系统 → 修复**。"
     }
   },
   "options": {
@@ -509,7 +509,29 @@
         "whitelightoff": "白光灯已关闭",
         "whitelighton": "白光灯已打开",
         "wirelessdevlowpower": "电量过低",
-        "wirelesssignal": "无线信号异常"
+        "wirelesssignal": "无线信号异常",
+        "control-lock-blocked": "锁舌受阻",
+        "control-lock-cardfailed": "刷卡开锁失败",
+        "control-lock-fingerprintfailed": "指纹开锁失败",
+        "control-lock-forcedlock": "防撬强制上锁",
+        "control-lock-hightemperature": "门锁高温告警",
+        "control-lock-hijack": "胁迫报警",
+        "control-lock-invalidperiod": "非有效时段开锁",
+        "control-lock-keyentered": "钥匙已录入",
+        "control-lock-keyinserted": "钥匙已插入",
+        "control-lock-passwordfailed": "密码开锁失败",
+        "control-lock-unlockevent": "门锁已打开",
+        "control-lock-unlockrecord": "门锁开锁记录",
+        "detection-door-closed": "门已关闭",
+        "detection-door-opened": "门已打开",
+        "detection-gate-closed": "门已关闭",
+        "detection-gate-leftopen": "门未关超时",
+        "detection-gate-opened": "门已打开",
+        "detection-loitering-detected": "检测到徘徊",
+        "detection-motion-detected": "检测到移动",
+        "detection-person-detected": "检测到人形",
+        "detection-pet-detected": "检测到宠物",
+        "detection-vehicle-detected": "检测到车辆"
       }
     },
     "native_hint": {

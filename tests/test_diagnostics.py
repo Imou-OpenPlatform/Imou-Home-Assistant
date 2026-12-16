@@ -20,8 +20,8 @@ from custom_components.imou_life.diagnostics import (
 )
 from custom_components.imou_life.runtime_data import ImouRuntimeData
 from homeassistant.helpers import device_registry as dr
-from pyimouapi.const import PARAM_REF, PARAM_STATE, PARAM_SUPPORTED, PARAM_VALUE_TYPE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.const import PARAM_REF, PARAM_STATE, PARAM_SUPPORTED, PARAM_VALUE_TYPE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -233,3 +233,35 @@ async def test_diagnostics_push_triage_and_safe_without_coordinator(hass) -> Non
     assert result["effective"]["update_interval_seconds"] is None
     assert result["effective"]["local_record_duration_seconds"] == 45
     assert result["coordinator_device_count"] == 0
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_diagnostics_keeps_subscribed_types_across_reload(hass) -> None:
+    """Cloud-confirmed subscribed types survive entry reload into a fresh runtime."""
+    from custom_components.imou_life.event_push import (
+        async_setup_event_push,
+        remember_push_subscribed_types,
+    )
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**USER_INPUT, PARAM_WEBHOOK_ID: "abcd1234efgh5678"},
+        options={
+            "enable_event_push": True,
+            PARAM_EVENT_PUSH_TYPES: ["capability_event", "device_status"],
+            "webhook_url": "https://example.com/hook",
+        },
+    )
+    entry.add_to_hass(hass)
+    old_runtime = ImouRuntimeData(coordinator=MagicMock())
+    entry.runtime_data = old_runtime
+    remember_push_subscribed_types(
+        hass, entry, ["capability_event", "device_status"], old_runtime
+    )
+
+    reloaded_runtime = ImouRuntimeData(coordinator=MagicMock())
+    entry.runtime_data = reloaded_runtime
+    await async_setup_event_push(hass, entry, MagicMock(), reloaded_runtime)
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["event_push"]["subscribed"] == ["capability_event", "device_status"]

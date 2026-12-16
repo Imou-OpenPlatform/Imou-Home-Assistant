@@ -18,8 +18,8 @@ from homeassistant.core import Event, HomeAssistant, ServiceCall
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from PIL import Image
-from pyimouapi.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
-from pyimouapi.exceptions import ImouException
+from pyimouapi2.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
+from pyimouapi2.exceptions import ImouException
 from pytest_homeassistant_custom_component.common import async_mock_service
 
 from .conftest import setup_imou_runtime

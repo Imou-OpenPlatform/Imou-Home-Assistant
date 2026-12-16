@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life kann die Support-Bibliothek nicht laden",
-      "description": "Imou Life Official benötigt pyimouapi {required_version} (wird mit dieser Integration installiert). Diese Instanz meldet {installed_version}. Die eingebaute **Imou**-Integration nutzt eine andere Bibliotheksversion und darf nicht zusammen mit Imou Life Official auf derselben Home-Assistant-Instanz laufen.\n\n1. Entfernen Sie unter **Einstellungen → Geräte & Dienste** alle konfigurierten **Imou**-Integrationen (nicht Imou Life).\n2. Installieren Sie **Imou Life Official** erneut (HACS oder Add-on-Store) und starten Sie Home Assistant neu.\n3. Fügen Sie **Imou Life Official** erneut hinzu. Prüfen Sie **Einstellungen → System → Reparaturen**, wenn der Konfigurationsablauf weiter fehlschlägt."
+      "description": "Imou Life Official benötigt pyimouapi2 {required_version} (wird automatisch mit dieser Integration installiert). Diese Instanz meldet {installed_version}.\n\n1. Installieren Sie **Imou Life Official** erneut (HACS oder Add-on-Store) und starten Sie Home Assistant neu.\n2. Fügen Sie **Imou Life Official** erneut hinzu oder laden Sie es neu. Prüfen Sie **Einstellungen → System → Reparaturen**, falls die Einrichtung weiterhin fehlschlägt."
     }
   },
   "options": {
@@ -509,7 +509,29 @@
         "whitelightoff": "Weißlicht aus",
         "whitelighton": "Weißlicht an",
         "wirelessdevlowpower": "Batterie schwach",
-        "wirelesssignal": "Schwaches Funksignal"
+        "wirelesssignal": "Schwaches Funksignal",
+        "control-lock-blocked": "Schlossriegel blockiert",
+        "control-lock-cardfailed": "Entsperren per Karte fehlgeschlagen",
+        "control-lock-fingerprintfailed": "Entsperren per Fingerabdruck fehlgeschlagen",
+        "control-lock-forcedlock": "Zwangsverriegelung",
+        "control-lock-hightemperature": "Hohe Schlosstemperatur",
+        "control-lock-hijack": "Bedrohungsalarm",
+        "control-lock-invalidperiod": "Entsperren außerhalb der gültigen Zeit",
+        "control-lock-keyentered": "Schlüssel hinzugefügt",
+        "control-lock-keyinserted": "Schlüssel eingesteckt",
+        "control-lock-passwordfailed": "Entsperren per Passwort fehlgeschlagen",
+        "control-lock-unlockevent": "Tür entriegelt",
+        "control-lock-unlockrecord": "Tür entriegelt",
+        "detection-door-closed": "Tür geschlossen",
+        "detection-door-opened": "Tür geöffnet",
+        "detection-gate-closed": "Tor geschlossen",
+        "detection-gate-leftopen": "Tür zu lange offen",
+        "detection-gate-opened": "Tor geöffnet",
+        "detection-loitering-detected": "Verweilen erkannt",
+        "detection-motion-detected": "Bewegung erkannt",
+        "detection-person-detected": "Person erkannt",
+        "detection-pet-detected": "Haustier erkannt",
+        "detection-vehicle-detected": "Fahrzeug erkannt"
       }
     },
     "native_hint": {

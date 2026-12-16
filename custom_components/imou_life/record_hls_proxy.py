@@ -20,7 +20,7 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.network import NoURLAvailableError, get_url
-from pyimouapi.playback.hls import (
+from pyimouapi2.playback.hls import (
     parse_hls_media_segment_urls,
     pick_hls_variant_playlist_url,
 )

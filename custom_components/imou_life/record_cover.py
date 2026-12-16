@@ -13,7 +13,7 @@ from functools import partial
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
-from pyimouapi.pic_decode import PicDecodeError, is_tcm_ability
+from pyimouapi2.pic_decode import PicDecodeError, is_tcm_ability
 
 from .pic_thumbnail import (
     _async_try_download_picture,

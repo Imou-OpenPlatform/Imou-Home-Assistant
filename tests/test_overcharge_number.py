@@ -19,9 +19,9 @@ from custom_components.imou_life.number import (
 from homeassistant.components.number import NumberDeviceClass, NumberMode
 from homeassistant.const import UnitOfPower
 from homeassistant.core import HomeAssistant
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

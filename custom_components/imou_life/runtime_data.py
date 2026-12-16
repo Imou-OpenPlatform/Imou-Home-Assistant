@@ -13,8 +13,8 @@ from .const import PUSH_DISPATCH_LIMIT
 from .countdown import CountdownTracker
 
 if TYPE_CHECKING:
-    from pyimouapi.openapi import ImouOpenApiClient
-    from pyimouapi.pic_decode import LCOpenPicDecoder
+    from pyimouapi2.openapi import ImouOpenApiClient
+    from pyimouapi2.pic_decode import LCOpenPicDecoder
 
     from .coordinator import ImouDataUpdateCoordinator
 

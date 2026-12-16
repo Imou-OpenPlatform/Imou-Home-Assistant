@@ -28,8 +28,8 @@ from custom_components.imou_life.webhook import async_handle_imou_webhook
 from homeassistant.components.siren import SirenEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pyimouapi.const import PARAM_SIREN_START, PARAM_SIREN_STOP
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_SIREN_START, PARAM_SIREN_STOP
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,

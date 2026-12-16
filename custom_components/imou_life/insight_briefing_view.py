@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from pyimouapi.insight.statistics import (
+from pyimouapi2.insight.statistics import (
     DailyAlarmRollup,
     IdentifiedEvent,
     InsightBriefing,

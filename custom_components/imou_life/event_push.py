@@ -8,9 +8,10 @@ from urllib.parse import urlparse, urlunparse
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2.openapi import ImouOpenApiClient
 
 from .const import (
+    DOMAIN,
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_WEBHOOK_ID,
     PARAM_WEBHOOK_URL,
@@ -30,6 +31,32 @@ from .webhook import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+_SUBSCRIBED_TYPES_CACHE_KEY = f"{DOMAIN}_push_subscribed_types"
+
+
+def remember_push_subscribed_types(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    types: list[str],
+    runtime: ImouRuntimeData | None = None,
+) -> None:
+    """Remember cloud-confirmed push subscription types across entry reloads."""
+    copied = list(types)
+    cache: dict[str, list[str]] = hass.data.setdefault(_SUBSCRIBED_TYPES_CACHE_KEY, {})
+    cache[entry.entry_id] = copied
+    if runtime is not None:
+        runtime.set_push_subscribed_types(copied)
+
+
+def cached_push_subscribed_types(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> list[str] | None:
+    """Return the last cloud-confirmed subscription types for this entry, if known."""
+    cache = hass.data.get(_SUBSCRIBED_TYPES_CACHE_KEY)
+    if not isinstance(cache, dict) or entry.entry_id not in cache:
+        return None
+    return list(cache[entry.entry_id])
 
 
 def _redact_callback_url(url: str) -> str:
@@ -64,6 +91,9 @@ async def async_setup_event_push(
     runtime.notify_services = []
     runtime.push_enabled = bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH))
     runtime.selected_devices = get_selected_device_ids(entry)
+    cached_subscribed = cached_push_subscribed_types(hass, entry)
+    if cached_subscribed is not None:
+        runtime.set_push_subscribed_types(cached_subscribed)
 
     webhook_id = entry.data.get(PARAM_WEBHOOK_ID, "")
     if not webhook_id:

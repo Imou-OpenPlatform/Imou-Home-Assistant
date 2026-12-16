@@ -14,12 +14,12 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
-from pyimouapi.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
-from pyimouapi.exceptions import (
+from pyimouapi2.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
+from pyimouapi2.exceptions import (
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

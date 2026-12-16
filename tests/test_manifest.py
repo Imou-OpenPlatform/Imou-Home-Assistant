@@ -53,7 +53,7 @@ def test_webhook_is_declared() -> None:
 
 def test_loggers_names_the_api_library() -> None:
     """The logger integration groups the library's output with this domain."""
-    assert MANIFEST["loggers"] == ["pyimouapi"]
+    assert MANIFEST["loggers"] == ["pyimouapi2"]
 
 
 @pytest.mark.parametrize(
@@ -70,5 +70,5 @@ def test_requirement_matches_the_pinned_library() -> None:
 
     (requirement,) = MANIFEST["requirements"]
     name, _, pinned = requirement.partition("==")
-    assert name == "pyimouapi"
-    assert pinned == version("pyimouapi")
+    assert name == "pyimouapi2"
+    assert pinned == version("pyimouapi2")

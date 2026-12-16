@@ -20,8 +20,8 @@ from custom_components.imou_life.switch import (
     _iter_notify_on_alarm_switches,
     _iter_switches,
 )
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import ImouHaDevice
 
 FEATURE_SWITCH_KEYS = {
     PARAM_FRAME_REVERSE,

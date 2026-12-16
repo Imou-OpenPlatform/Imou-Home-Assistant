@@ -204,15 +204,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     if not ok:
         await async_refresh_pyimouapi_dependency_issue(hass)
         _LOGGER.error(
-            "Cannot set up Imou Life: pyimouapi %s is missing or incompatible",
+            "Cannot set up Imou Life: pyimouapi2 %s is missing or incompatible",
             REQUIRED_PYIMOUAPI_VERSION,
         )
         return False
 
     from homeassistant.helpers.aiohttp_client import async_get_clientsession
-    from pyimouapi.device import ImouDeviceManager
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-    from pyimouapi.openapi import ImouOpenApiClient
+    from pyimouapi2.device import ImouDeviceManager
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.openapi import ImouOpenApiClient
 
     from .const import PLATFORMS
     from .coordinator import ImouDataUpdateCoordinator
@@ -303,7 +303,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
 
 async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool:
     """Unload a config entry."""
-    from pyimouapi.openapi import ImouOpenApiClient
+    from pyimouapi2.openapi import ImouOpenApiClient
 
     from .const import (
         PLATFORMS,

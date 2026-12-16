@@ -363,6 +363,18 @@ def test_subscription_category_options_matrix(
             "detection.motion.detected",
             True,
         ),
+        (
+            {"msgType": "control.lock.unlockEvent"},
+            "capability_event",
+            "control.lock.unlockEvent",
+            True,
+        ),
+        (
+            {"msgType": "detection.door.opened"},
+            "capability_event",
+            "detection.door.opened",
+            True,
+        ),
         ({"msgType": "online"}, "device_status", "online", False),
     ],
 )
@@ -389,7 +401,7 @@ async def test_webhook_category_options_dispatch_matrix(
         PARAM_EVENT_PUSH_TYPES,
         imou_life_device_key,
     )
-    from pyimouapi.capability.catalog import CapabilitySet
+    from pyimouapi2.capability.catalog import CapabilitySet
 
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
@@ -621,9 +633,9 @@ async def test_webhook_property_report_updates_target_id_entity(
     hass: HomeAssistant,
 ) -> None:
     """device.property.report updates the matching target id entity."""
-    from pyimouapi.capability.catalog import CapabilitySet
-    from pyimouapi.const import PARAM_STATE, PARAM_V2_TARGET_ID
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.capability.catalog import CapabilitySet
+    from pyimouapi2.const import PARAM_STATE, PARAM_V2_TARGET_ID
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -677,8 +689,8 @@ async def test_webhook_property_report_updates_target_id_entity(
 @pytest.mark.usefixtures("enable_custom_integrations")
 async def test_webhook_online_updates_device_status(hass: HomeAssistant) -> None:
     """online push updates the status sensor and fires generic event only."""
-    from pyimouapi.const import PARAM_STATE, PARAM_STATUS
-    from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.const import PARAM_STATE, PARAM_STATUS
+    from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
@@ -721,8 +733,8 @@ async def test_webhook_drops_v1_iot_property_and_legacy_alarms(
     hass: HomeAssistant,
 ) -> None:
     """v1 pushes are dropped: no bus events, no entity writes, no alarms."""
-    from pyimouapi.const import PARAM_REF, PARAM_STATE
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.const import PARAM_REF, PARAM_STATE
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
     events: list[Event] = []
     alarms: list[Event] = []
@@ -769,8 +781,8 @@ async def test_webhook_capability_event_id_is_not_rewritten(
     hass: HomeAssistant,
 ) -> None:
     """A capability eventId stays as its dotted id on the event bus."""
-    from pyimouapi.capability.catalog import CapabilitySet
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.capability.catalog import CapabilitySet
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
     events: list[Event] = []
     alarms: list[Event] = []
@@ -821,8 +833,8 @@ async def test_webhook_capability_ids_allow_event_missing_from_detail(
     hass: HomeAssistant,
 ) -> None:
     """Page capability ids accept an event the capability list did not return."""
-    from pyimouapi.capability.catalog import CapabilitySet
-    from pyimouapi.ha_device import ImouHaDevice
+    from pyimouapi2.capability.catalog import CapabilitySet
+    from pyimouapi2.ha_device import ImouHaDevice
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -864,8 +876,8 @@ async def test_webhook_capability_list_delivers_event_missing_from_page_ids(
     hass: HomeAssistant,
 ) -> None:
     """An event from device.capability.list is delivered even when page ids omit it."""
-    from pyimouapi.capability.catalog import CapabilitySet
-    from pyimouapi.ha_device import ImouHaDevice
+    from pyimouapi2.capability.catalog import CapabilitySet
+    from pyimouapi2.ha_device import ImouHaDevice
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -1013,6 +1025,12 @@ async def test_webhook_e_ab_alarm_sound_uses_localized_copy(
         ("e_clearSirenAlarm", "Siren cleared"),
         ("e_sirenAlarmFail", "Siren alarm failed"),
         ("e_clearSirenAlarmFail", "Siren clear failed"),
+        ("control.lock.unlockEvent", "Door unlocked"),
+        ("control.lock.unlockRecord", "Door unlocked"),
+        ("control.lock.forcedLock", "Forced lock"),
+        ("detection.door.opened", "Door opened"),
+        ("detection.door.closed", "Door closed"),
+        ("detection.loitering.detected", "Loitering detected"),
     ],
 )
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -2265,7 +2283,7 @@ async def test_webhook_v2_capability_push_gated_by_device_events(
         PARAM_EVENT_PUSH_TYPES,
         imou_life_device_key,
     )
-    from pyimouapi.capability.catalog import CapabilitySet
+    from pyimouapi2.capability.catalog import CapabilitySet
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2318,7 +2336,7 @@ async def test_webhook_v2_motion_maps_to_legacy_msg_type(
         PARAM_EVENT_PUSH_TYPES,
         imou_life_device_key,
     )
-    from pyimouapi.capability.catalog import CapabilitySet
+    from pyimouapi2.capability.catalog import CapabilitySet
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2372,10 +2390,10 @@ async def test_webhook_v2_property_report_updates_switch(
         PARAM_EVENT_PUSH_TYPES,
         imou_life_device_key,
     )
-    from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-    from pyimouapi.const import PARAM_STATE, PARAM_V2_TARGET_ID
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-    from pyimouapi.push import V2_PROPERTY_REPORT_MSG_TYPE
+    from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+    from pyimouapi2.const import PARAM_STATE, PARAM_V2_TARGET_ID
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2449,10 +2467,10 @@ async def test_webhook_v2_property_report_fires_event_without_mutation(
         PARAM_EVENT_PUSH_TYPES,
         imou_life_device_key,
     )
-    from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-    from pyimouapi.const import PARAM_REF, PARAM_STATE, PARAM_V2_TARGET_ID
-    from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-    from pyimouapi.push import V2_PROPERTY_REPORT_MSG_TYPE
+    from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+    from pyimouapi2.const import PARAM_REF, PARAM_STATE, PARAM_V2_TARGET_ID
+    from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+    from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2513,7 +2531,7 @@ async def test_webhook_v2_property_report_requires_subscription(
 ) -> None:
     """Property reports are rejected before dispatch without the subscription."""
     from custom_components.imou_life.const import PARAM_EVENT_PUSH_TYPES
-    from pyimouapi.push import V2_PROPERTY_REPORT_MSG_TYPE
+    from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2551,7 +2569,7 @@ async def test_webhook_v2_property_report_rejects_invalid_properties_envelope(
 ) -> None:
     """A property report requires a top-level properties object."""
     from custom_components.imou_life.const import PARAM_EVENT_PUSH_TYPES
-    from pyimouapi.push import V2_PROPERTY_REPORT_MSG_TYPE
+    from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
@@ -2580,7 +2598,7 @@ async def test_webhook_v2_property_report_accepts_empty_properties_object(
 ) -> None:
     """An empty properties object is a valid report with no entity mutation."""
     from custom_components.imou_life.const import PARAM_EVENT_PUSH_TYPES
-    from pyimouapi.push import V2_PROPERTY_REPORT_MSG_TYPE
+    from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
     hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)

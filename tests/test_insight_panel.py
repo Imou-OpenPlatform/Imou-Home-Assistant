@@ -7,8 +7,8 @@ from custom_components.imou_life.insight_dashboard import (
     build_insight_dashboard,
 )
 from custom_components.imou_life.insight_workbench import search_panel
-from pyimouapi.insight.search import InsightAlarmHit
-from pyimouapi.insight.statistics import parse_alarm_message_statistics
+from pyimouapi2.insight.search import InsightAlarmHit
+from pyimouapi2.insight.statistics import parse_alarm_message_statistics
 
 
 def test_briefing_panel_omits_hour_grid_when_day_is_quiet() -> None:
@@ -67,7 +67,7 @@ def test_briefing_panel_lists_colored_series() -> None:
 
 def test_briefing_panel_fills_series_from_hour_buckets() -> None:
     """When category fields are blank, hour buckets still carry the day split."""
-    from pyimouapi.insight.statistics import (
+    from pyimouapi2.insight.statistics import (
         DailyAlarmRollup,
         InsightBriefing,
         LabelTiming,

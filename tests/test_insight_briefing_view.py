@@ -1,7 +1,7 @@
 """Briefing chart markdown."""
 
 from custom_components.imou_life.insight_briefing_view import briefing_card
-from pyimouapi.insight.statistics import (
+from pyimouapi2.insight.statistics import (
     DailyAlarmRollup,
     InsightBriefing,
     LabelTiming,

@@ -26,13 +26,13 @@ from custom_components.imou_life.repairs import (
     is_quota_exceeded,
 )
 from homeassistant.helpers import issue_registry as ir
-from pyimouapi.const import (
+from pyimouapi2.const import (
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_NO_PERMISSION,
     ERROR_CODE_OPEN_API_QUOTA_EXCEEDED,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
@@ -57,7 +57,7 @@ def test_is_quota_exceeded_detects_open_platform_limit() -> None:
 
 @pytest.mark.usefixtures("enable_custom_integrations")
 async def test_pyimouapi_dependency_issue_refresh(hass) -> None:
-    """Incompatible pyimouapi raises a repair; a matching install clears it."""
+    """Incompatible pyimouapi2 raises a repair; a matching install clears it."""
     bad_status = (False, {"required_version": "2.0.3", "installed_version": "1.4.6"})
     with patch(
         "custom_components.imou_life.repairs.pyimouapi_dependency_status",
@@ -160,7 +160,7 @@ async def test_quota_repair_not_cleared_when_every_device_is_skipped(
     from unittest.mock import AsyncMock, MagicMock
 
     from custom_components.imou_life.coordinator import ImouDataUpdateCoordinator
-    from pyimouapi.ha_device import ImouHaDevice
+    from pyimouapi2.ha_device import ImouHaDevice
 
     entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
     entry.add_to_hass(hass)

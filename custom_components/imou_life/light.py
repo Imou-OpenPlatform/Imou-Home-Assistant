@@ -20,7 +20,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util.color import color_temperature_to_hs
-from pyimouapi.bulb_light import (
+from pyimouapi2.bulb_light import (
     BULB_PROP_BRIGHTNESS,
     BULB_PROP_COLOR_TEMP,
     BULB_PROP_HUE,
@@ -41,9 +41,9 @@ from pyimouapi.bulb_light import (
     scene_effect_name,
     scene_effect_names,
 )
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import DOMAIN, PARAM_BULB, PARAM_WHITE_LIGHT, WHITE_LIGHT_OFF_DELAY
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

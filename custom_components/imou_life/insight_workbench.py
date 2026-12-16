@@ -13,10 +13,10 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
 from homeassistant.util import dt as dt_util
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
-from pyimouapi.insight.search import InsightAlarmHit, parse_search_ai_alarms
-from pyimouapi.insight.statistics import parse_alarm_message_statistics
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
+from pyimouapi2.insight.search import InsightAlarmHit, parse_search_ai_alarms
+from pyimouapi2.insight.statistics import parse_alarm_message_statistics
 
 from .const import (
     DEFAULT_INSIGHT_LOOKBACK_DAYS,

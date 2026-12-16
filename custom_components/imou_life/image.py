@@ -9,7 +9,7 @@ from homeassistant.components.image import ImageEntity
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import EVENT_IMOU_ALARM, PARAM_ALARM_PICTURE
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator

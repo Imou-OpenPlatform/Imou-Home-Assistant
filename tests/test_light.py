@@ -36,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from homeassistant.util.color import color_temperature_to_hs
-from pyimouapi.bulb_light import (
+from pyimouapi2.bulb_light import (
     BULB_PROP_BRIGHTNESS,
     BULB_PROP_COLOR_TEMP,
     BULB_PROP_HUE,
@@ -53,9 +53,9 @@ from pyimouapi.bulb_light import (
     empty_bulb_state,
     scene_effect_names,
 )
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,

@@ -24,8 +24,8 @@ from custom_components.imou_life.event import (
 )
 from custom_components.imou_life.webhook import async_handle_imou_webhook
 from homeassistant.core import HomeAssistant
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

@@ -91,7 +91,7 @@
     },
     "pyimouapi_dependency": {
       "title": "Imou Life ne peut pas charger sa bibliothèque",
-      "description": "Imou Life Official a besoin de pyimouapi {required_version} (installé avec cette intégration). Cette instance indique {installed_version}. L'intégration **Imou** intégrée utilise une autre version et ne doit pas coexister avec Imou Life Official sur la même instance Home Assistant.\n\n1. Sous **Paramètres → Appareils et services**, supprimez toute intégration **Imou** configurée (pas Imou Life).\n2. Réinstallez **Imou Life Official** (HACS ou la boutique d'extensions), puis redémarrez Home Assistant.\n3. Ajoutez à nouveau **Imou Life Official**. Consultez **Paramètres → Système → Réparations** si le flux de configuration échoue encore."
+      "description": "Imou Life Official nécessite pyimouapi2 {required_version} (installé automatiquement avec cette intégration). Cette instance indique {installed_version}.\n\n1. Réinstallez **Imou Life Official** (HACS ou la boutique de modules complémentaires), puis redémarrez Home Assistant.\n2. Ajoutez ou rechargez **Imou Life Official**. Consultez **Paramètres → Système → Réparations** si la configuration échoue encore."
     }
   },
   "options": {
@@ -509,7 +509,29 @@
         "whitelightoff": "Lumière blanche éteinte",
         "whitelighton": "Lumière blanche allumée",
         "wirelessdevlowpower": "Batterie faible",
-        "wirelesssignal": "Signal sans fil faible"
+        "wirelesssignal": "Signal sans fil faible",
+        "control-lock-blocked": "Pêne bloqué",
+        "control-lock-cardfailed": "Échec du déverrouillage par carte",
+        "control-lock-fingerprintfailed": "Échec du déverrouillage par empreinte",
+        "control-lock-forcedlock": "Verrouillage forcé",
+        "control-lock-hightemperature": "Température élevée de la serrure",
+        "control-lock-hijack": "Alarme de contrainte",
+        "control-lock-invalidperiod": "Déverrouillage hors période valide",
+        "control-lock-keyentered": "Clé enregistrée",
+        "control-lock-keyinserted": "Clé insérée",
+        "control-lock-passwordfailed": "Échec du déverrouillage par code",
+        "control-lock-unlockevent": "Porte déverrouillée",
+        "control-lock-unlockrecord": "Porte déverrouillée",
+        "detection-door-closed": "Porte fermée",
+        "detection-door-opened": "Porte ouverte",
+        "detection-gate-closed": "Portail fermé",
+        "detection-gate-leftopen": "Porte restée ouverte",
+        "detection-gate-opened": "Portail ouvert",
+        "detection-loitering-detected": "Rôdeur détecté",
+        "detection-motion-detected": "Mouvement détecté",
+        "detection-person-detected": "Personne détectée",
+        "detection-pet-detected": "Animal détecté",
+        "detection-vehicle-detected": "Véhicule détecté"
       }
     },
     "native_hint": {

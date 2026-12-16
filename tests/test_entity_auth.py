@@ -15,9 +15,9 @@ from custom_components.imou_life.refusals import WriteRefusalMemory
 from custom_components.imou_life.switch import SWITCH_TYPES, ImouSwitch
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.exceptions import HomeAssistantError
-from pyimouapi.const import PARAM_STATE
-from pyimouapi.exceptions import InvalidAppIdOrSecretException
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE
+from pyimouapi2.exceptions import InvalidAppIdOrSecretException
+from pyimouapi2.ha_device import ImouHaDevice
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT

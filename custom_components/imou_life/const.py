@@ -1,7 +1,7 @@
 """Constants."""
 
 from homeassistant.const import Platform
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 # Internal constants
 DOMAIN = "imou_life"

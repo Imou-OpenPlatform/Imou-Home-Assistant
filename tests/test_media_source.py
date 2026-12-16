@@ -21,13 +21,13 @@ from homeassistant.components.media_player import BrowseError
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.cloud_record import CloudRecordSegment
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice
-from pyimouapi.local_record import LocalRecordSegment
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.cloud_record import CloudRecordSegment
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice
+from pyimouapi2.local_record import LocalRecordSegment
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import USER_INPUT
@@ -139,7 +139,7 @@ async def test_local_folder_hidden_without_record_list_capability(
 
 async def test_local_bitmap_failure_lists_no_days(hass: HomeAssistant) -> None:
     """A failed local bitmap leaves the month empty."""
-    from pyimouapi.exceptions import ImouException
+    from pyimouapi2.exceptions import ImouException
 
     device = _record_device(
         "SN1",

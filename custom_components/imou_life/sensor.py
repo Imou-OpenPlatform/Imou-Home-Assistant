@@ -24,8 +24,8 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
-from pyimouapi.const import PARAM_STATE, PARAM_STATE_VARIANT, STATE_VARIANT_NUMERIC
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.const import PARAM_STATE, PARAM_STATE_VARIANT, STATE_VARIANT_NUMERIC
+from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
     AI_INSIGHT_CLOUD_STORAGE_STATUS_OPTIONS,
