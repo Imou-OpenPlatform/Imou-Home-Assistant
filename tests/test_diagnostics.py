@@ -114,6 +114,8 @@ async def test_device_diagnostics_includes_device_fields(hass) -> None:
     device = ImouHaDevice("SN123", "Front", "Imou", "IPC-A1", "1.0.0")
     device.set_channel_id("0")
     device.set_product_id("PROD1")
+    device.set_capability_ids({"detection.motion.enabled", "detection.person.enabled"})
+    device.set_device_capability_ids({"power.battery.level"})
     device.sensors["status"] = {PARAM_STATE: DeviceStatus.ONLINE.value}
     device.switches["motion_detect"] = {PARAM_STATE: True}
     device_key = imou_life_device_key(device)
@@ -145,6 +147,11 @@ async def test_device_diagnostics_includes_device_fields(hass) -> None:
     assert result["present_in_coordinator"] is True
     assert result["selected"] is True
     assert result["status"] == DeviceStatus.ONLINE.value
+    assert result["capability_ids"] == [
+        "detection.motion.enabled",
+        "detection.person.enabled",
+    ]
+    assert result["device_capability_ids"] == ["power.battery.level"]
     assert result["entities"]["switches"] == {"motion_detect": True}
     assert result["entities"]["alarm_control_panel"] is None
 

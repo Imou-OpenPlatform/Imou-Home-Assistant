@@ -112,6 +112,10 @@ def _device_diagnostics_payload(
         "status": status,
         "selected": selected,
         "present_in_coordinator": present,
+        "capability_ids": (
+            sorted(device.capability_ids) if device.capability_ids is not None else None
+        ),
+        "device_capability_ids": sorted(device.device_capability_ids),
         "entities": {
             "switches": _entity_state_summary(device.switches),
             "sensors": _entity_state_summary(device.sensors),

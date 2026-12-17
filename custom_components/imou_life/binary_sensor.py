@@ -19,8 +19,8 @@ from .helpers import alarm_push_active
 
 PARALLEL_UPDATES = 0
 
-# Picture change and person detect, including each binding's fallback target.
-_MOTION_CAPABILITY_KEYS = frozenset({"motion_detect", "header_detect"})
+# Picture change, person, and PIR detect, including each binding's fallback target.
+_MOTION_CAPABILITY_KEYS = frozenset({"motion_detect", "header_detect", "alarm_pir"})
 
 _MOTION_ON = frozenset(
     {

@@ -200,10 +200,11 @@ def test_iter_motion_sensors_channel_without_detect_is_skipped() -> None:
         "detection.intrusion.enabled",
         "detection.person.enabled",
         "detection.intrusion.personFilter",
+        "detection.pir.enabled",
     ],
 )
 def test_iter_motion_sensors_accepts_v2_detect_properties(property_id: str) -> None:
-    """Picture-change and person detect, including fallbacks, create Motion."""
+    """Picture-change, person, and PIR detect, including fallbacks, create Motion."""
     camera = _device(channel_id="0")
     _set_page_ids(camera, property_id)
     assert _iter_motion_sensors(_coordinator([camera])) == [(PARAM_MOTION, camera)]

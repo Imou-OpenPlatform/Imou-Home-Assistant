@@ -83,7 +83,7 @@
     },
     "decrypt_libs_missing": {
       "title": "Le immagini di allarme richiedono le librerie ufficiali",
-      "description": "Le immagini di allarme vengono decifrate su questo Home Assistant. Copia `libLCOpenApiClient.so` e `libLCOpenSDK.so` in `{native_dir}` ({found} di 2 trovati). Pacchetto ufficiale: [Cina](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) o [internazionale](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo). Ricarica Imou Life quando entrambi i file sono al loro posto."
+      "description": "Le immagini di allarme vengono decifrate su questo Home Assistant. Copia `libLCOpenApiClient.so` e `libLCOpenSDK.so` in `{native_dir}` ({found} di 2 trovati). Apri il link ufficiale ([Cina](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) o [internazionale](https://openapi-sg.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)), poi apri `data.url` dalla risposta JSON per scaricare l'archivio. Ricarica Imou Life quando entrambi i file sono al loro posto."
     },
     "decrypt_libs_unsupported": {
       "title": "Questo Home Assistant non può decifrare le immagini di allarme",
