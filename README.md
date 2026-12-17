@@ -70,7 +70,7 @@ The integration does not ship the native libraries that decrypt alarm pictures. 
 | Region | Download |
 | --- | --- |
 | China | [openapi.lechange.cn … resourceType=ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) |
-| International | [openapi-sg.easy4ip.com … resourceType=HTTPInterfaceCallDemo](https://openapi-sg.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) |
+| International | [openapi.easy4ip.com … resourceType=HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) |
 
 Each link returns a JSON response — open the `data.url` address inside it to download the archive. After you extract it, the two libraries are under `Open-PicDecode/src/main/resources/linux-x86-64`. Copy **both** `libLCOpenApiClient.so` and `libLCOpenSDK.so` into `/config/imou_life/native/`. One file alone will not load.
 
@@ -128,7 +128,7 @@ Each link returns a JSON response — open the `data.url` address inside it to d
 
 - **Add integration fails with “Invalid handler specified”** — Home Assistant could not load Imou Life because its support library (`pyimouapi2`) is missing or out of date. From **2.0.3**, Imou Life Official uses its own standalone support library (`pyimouapi2`), separate from the built-in **Imou** integration. Reinstall **Imou Life Official** from **Marketplace** (formerly HACS), restart Home Assistant, then add or reload **Imou Life Official** again. **Settings → System → Repairs** shows detailed steps when this happens. (Avoid sharing the same App ID between built-in **Imou** and **Imou Life Official** at the same time.)
 - **What does this option do / how do I set it?** — See [Configure reference](guides/configuration.md#english) for every option page by page, and for the **Settings → System → Network** steps that alarm push and alarm pictures both depend on.
-- **Cannot enable alarm pictures / decrypt libraries missing** — Open the official Demo package link ([China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [International](https://openapi-sg.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)), open `data.url` from the JSON response to download the archive, extract it, and copy both `.so` files from `Open-PicDecode/src/main/resources/linux-x86-64` into `/config/imou_life/native/`. See [Obtain the official decrypt libraries](#obtain-the-official-decrypt-libraries).
+- **Cannot enable alarm pictures / decrypt libraries missing** — Open the official Demo package link ([China](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [International](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo)), open `data.url` from the JSON response to download the archive, extract it, and copy both `.so` files from `Open-PicDecode/src/main/resources/linux-x86-64` into `/config/imou_life/native/`. See [Obtain the official decrypt libraries](#obtain-the-official-decrypt-libraries).
 - **Invalid App ID / App secret** — Home Assistant opens a **re-authentication** flow; enter a new App secret under **Settings → Devices & services → Imou Life** (notification or three-dot menu → **Re-authenticate**).
 - **Everything unavailable / Open Platform calls used up** — A failed status refresh now keeps the last state; switches stay usable. When this App ID has no monthly calls left, **Settings → System → Repairs** explains. Check **My Resources** in the [international](https://open.imoulife.com/consoleNew/resourceManage/myResource) or [China](https://open.imou.com/consoleNew/resourceManage/myResource) console, then reload the integration. A device that is actually offline, or no longer on the account, stays unavailable.
 - **Event push not working** — Open **Configure → Alarm push and notifications**. Confirm **Enable event push** is on. **Callback URL** comes prefilled with the generated address; change its hostname and port if that address is not reachable from the internet. Also check **Settings → System → Network → Home Assistant URL**. Review repair issues under **Settings → System → Repairs**.
@@ -226,7 +226,7 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 | 区域 | 下载地址 |
 | --- | --- |
 | 中国 | [openapi.lechange.cn … resourceType=ImageDecrpt](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) |
-| 国际 | [openapi-sg.easy4ip.com … resourceType=HTTPInterfaceCallDemo](https://openapi-sg.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) |
+| 国际 | [openapi.easy4ip.com … resourceType=HTTPInterfaceCallDemo](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) |
 
 打开地址后会返回一段 JSON，复制其中的 `data.url` 在浏览器打开即可下载压缩包。解压后，两个 `.so` 在 `Open-PicDecode/src/main/resources/linux-x86-64`。把 **`libLCOpenApiClient.so` 和 `libLCOpenSDK.so` 都** 复制到 `/config/imou_life/native/`，只放一个加载不起来。
 
@@ -285,7 +285,7 @@ README 只写安装和功能列表。选项说明在 [配置项参考](guides/co
 
 - **添加集成时报 “Invalid handler specified”** — Home Assistant 未能加载 Imou Life，通常是因为缺少或未更新其配套库（`pyimouapi2`）。从 **2.0.3** 起，Imou Life Official 使用独立配套库（`pyimouapi2`），不再与内置 **Imou** 集成发生库冲突。请通过 **Marketplace**（原 HACS）重新安装 **Imou Life Official**，重启 Home Assistant 后再添加或重载。出现此问题时 **设置 → 系统 → 修复** 会给出完整说明。（请勿让内置 **Imou** 与 **Imou Life Official** 同时使用同一个 App ID。）
 - **某个选项是干什么的 / 该怎么填？** — 见 [配置项参考](guides/configuration.md#zh-hans)，逐页说明每个选项，并给出告警推送和告警图片共同依赖的 **设置 → 系统 → 网络** 配置步骤。
-- **告警图片开不了 / 提示缺少解密库** — 现阶段需自行下载官方 Demo 压缩包（打开 [中国](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [国际](https://openapi-sg.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) 链接，从返回的 JSON 中打开 `data.url` 下载），解压后把 `Open-PicDecode/src/main/resources/linux-x86-64` 下的两个 `.so` 复制到 `/config/imou_life/native/`。见 [获取官方解密库](#获取官方解密库)。
+- **告警图片开不了 / 提示缺少解密库** — 现阶段需自行下载官方 Demo 压缩包（打开 [中国](https://openapi.lechange.cn/openweb/getPublicResourceUrl?resourceType=ImageDecrpt) / [国际](https://openapi.easy4ip.com/openweb/getPublicResourceUrl?resourceType=HTTPInterfaceCallDemo) 链接，从返回的 JSON 中打开 `data.url` 下载），解压后把 `Open-PicDecode/src/main/resources/linux-x86-64` 下的两个 `.so` 复制到 `/config/imou_life/native/`。见 [获取官方解密库](#获取官方解密库)。
 - **App ID / App secret 无效** — Home Assistant 会打开**重新认证**流程；在 **设置 → 设备与服务 → Imou Life** 中输入新的 App secret（通知或三点菜单 → **重新认证**）。
 - **全部不可用 / 开放平台次数用完** — 状态刷新失败会保留上次状态，开关仍可点。这个 App ID 本月调用次数用完时，**设置 → 系统 → 修复** 会说明。到 [中国](https://open.imou.com/consoleNew/resourceManage/myResource) 或 [国际](https://open.imoulife.com/consoleNew/resourceManage/myResource) 控制台的 **我的资源** 查看，然后重新加载集成。设备本身离线，或不在账号里了，才会保持不可用。
 - **事件推送不工作** — 打开 **配置 → 告警推送与通知**。确认 **启用事件推送** 已开启。**回调地址** 已预填生成的地址，若该地址公网不可达，就把主机名和端口改掉。同时检查 **设置 → 系统 → 网络 → Home Assistant URL**。在 **设置 → 系统 → 修复** 中查看 repair 提示。

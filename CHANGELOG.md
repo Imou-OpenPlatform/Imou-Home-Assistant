@@ -2,6 +2,17 @@
 
 ## English
 
+### [2.0.4]
+
+#### Fixed
+
+- PIR battery cameras now create the **Motion** binary sensor when PIR detection is supported (#129).
+
+#### Changed
+
+- **Download diagnostics** for a device now includes its reported capability list to make troubleshooting multi-lens and battery cameras faster (#123).
+- Updated **Marketplace** (formerly HACS) wording in documentation and repair prompts, and clarified that the official alarm-picture decrypt package link returns a JSON response containing the archive download URL (`data.url`) (#117).
+
 ### [2.0.3]
 
 #### Fixed
@@ -407,6 +418,17 @@
 ---
 
 ## 中文
+
+### [2.0.4]
+
+#### 修复
+
+- 支持 PIR 人体感应的电池摄像头现会正确创建 **移动侦测（Motion）** 二元传感器（#129）。
+
+#### 变更
+
+- 设备级 **下载诊断** 新增能力列表信息，便于排查多目镜头与电池摄像头的实体支持情况（#123）。
+- 将文档与修复提示中的商店名称更新为 **Marketplace**（原 HACS），并补充说明打开官方告警图解密包链接后会返回 JSON，需打开其中的 `data.url` 下载压缩包（#117）。
 
 ### [2.0.3]
 
