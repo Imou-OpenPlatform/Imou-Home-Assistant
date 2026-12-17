@@ -6,6 +6,8 @@
 
 #### Fixed
 
+- Upgrading from 1.4.x with **Event push** enabled now automatically enables **Device capability events** on your Imou cloud callback subscription once during setup, so alarms, motion updates, and notifications continue working without manual reconfiguration.
+- Upgrading from 1.4.x now cleans up legacy entities that moved to new entity types (wide dynamic switch, overcharge protection number, and white-light trigger buttons) so they no longer stay behind as `unavailable`.
 - PIR battery cameras now create the **Motion** binary sensor when PIR detection is supported (#129).
 
 #### Changed
@@ -423,6 +425,8 @@
 
 #### 修复
 
+- 从 1.4.x 升级且已开启 **事件推送** 时，首次加载会自动向云端回调订阅补开 **设备能力事件**，无需手动重新保存即可持续接收告警、移动侦测与通知。
+- 从 1.4.x 升级时自动清理已迁移到新实体类型的旧实体（宽动态开关、过充保护数值实体、白光触发按钮），避免设备页残留 `unavailable`。
 - 支持 PIR 人体感应的电池摄像头现会正确创建 **移动侦测（Motion）** 二元传感器（#129）。
 
 #### 变更

@@ -28,6 +28,7 @@ from .const import (
     PARAM_EXCLUDED_DEVICES,
     PARAM_MOTION,
     PARAM_NOTIFY_ON_ALARM,
+    PARAM_OVERCHARGE_SWITCH,
     PARAM_SELECTED_DEVICES,
     PARAM_UPDATE_INTERVAL,
     PARAM_WEBHOOK_ID,
@@ -45,7 +46,13 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 
 _UNSET = object()
 
-_REPLACED_BUTTON_SUFFIXES = ("$siren_start", "$siren_stop")
+_REPLACED_BUTTON_SUFFIXES = (
+    "$siren_start",
+    "$siren_stop",
+    "$white_light_start",
+    "$white_light_stop",
+)
+_REPLACED_SWITCH_SUFFIXES = ("$white_light", "$wide_dynamic")
 _REPLACED_DOORBELL_SUFFIX = "$doorbell"
 _REPLACED_MOTION_EVENT_SUFFIX = "$motion"
 
@@ -61,7 +68,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 def async_remove_replaced_legacy_entities(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> None:
-    """Drop leftover select.mode, siren button, text, and white-light switch rows."""
+    """Drop leftover entities replaced by newer platforms across upgrades."""
     registry = er.async_get(hass)
     for entity_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
         unique_id = entity_entry.unique_id
@@ -70,8 +77,8 @@ def async_remove_replaced_legacy_entities(
             _REPLACED_BUTTON_SUFFIXES
         )
         drop_text = entity_entry.domain == "text"
-        drop_white_light = entity_entry.domain == "switch" and unique_id.endswith(
-            "$white_light"
+        drop_switch = entity_entry.domain == "switch" and unique_id.endswith(
+            _REPLACED_SWITCH_SUFFIXES
         )
         drop_doorbell = entity_entry.domain == "event" and unique_id.endswith(
             _REPLACED_DOORBELL_SUFFIX
@@ -83,11 +90,31 @@ def async_remove_replaced_legacy_entities(
             drop_select
             or drop_button
             or drop_text
-            or drop_white_light
+            or drop_switch
             or drop_doorbell
             or drop_motion_event
         ):
             registry.async_remove(entity_entry.entity_id)
+
+
+def async_remove_v2_replaced_numbers(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Drop legacy overcharge_switch number rows on V2 devices (now a switch)."""
+    registry = er.async_get(hass)
+    for device in entry.runtime_data.coordinator.devices:
+        if device.capability_set is None:
+            continue
+        device_key = imou_life_device_key(device)
+        entity_id = registry.async_get_entity_id(
+            "number",
+            DOMAIN,
+            f"{device_key}${PARAM_OVERCHARGE_SWITCH}",
+        )
+        if entity_id is None:
+            continue
+        entity_entry = registry.async_get(entity_id)
+        if entity_entry is None or entity_entry.config_entry_id != entry.entry_id:
+            continue
+        registry.async_remove(entity_id)
 
 
 def async_remove_bulb_relay_switches(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -221,10 +248,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
         async_remove_account_placeholder_device,
     )
     from .event_push import async_setup_event_push
-    from .helpers import (
-        dormant_write_retry_wait_seconds,
-        migrate_stored_event_push_types,
-    )
+    from .helpers import dormant_write_retry_wait_seconds
     from .insight_dashboard import async_setup_insight_dashboard
     from .insight_frontend import async_register_insight_trial_frontend
     from .insight_workbench import async_register_insight_workbench_services
@@ -234,7 +258,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     from .webhook import async_flush_pending_alarms
 
     _LOGGER.debug("Setting up imou_life")
-    migrate_stored_event_push_types(hass, entry)
     imou_client = ImouOpenApiClient(
         entry.data[PARAM_APP_ID],
         entry.data[PARAM_APP_SECRET],
@@ -250,7 +273,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
     )
     coordinator = ImouDataUpdateCoordinator(hass, imou_device_manager, entry)
     runtime = ImouRuntimeData(coordinator=coordinator, client=imou_client)
-    runtime.reload_signature = options_reload_signature(entry.options)
     entry.runtime_data = runtime
     runtime.push_ready = False
 
@@ -260,12 +282,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> bool
         _LOGGER.exception(
             "Failed to set up event push (non-fatal, integration continues normally)"
         )
+    runtime.reload_signature = options_reload_signature(entry.options)
 
     await async_register_insight_trial_frontend(hass)
     await coordinator.async_config_entry_first_refresh()
     async_remove_replaced_legacy_entities(hass, entry)
     async_remove_ungated_push_entities(hass, entry)
     async_remove_bulb_relay_switches(hass, entry)
+    async_remove_v2_replaced_numbers(hass, entry)
 
     @callback
     def _async_register_devices(devices: list[ImouHaDevice]) -> None:

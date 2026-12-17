@@ -9,16 +9,25 @@ from urllib.parse import urlparse, urlunparse
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from pyimouapi2.openapi import ImouOpenApiClient
+from pyimouapi2.push import parse_callback_flag
 
 from .const import (
+    BASE_PUSH_ALWAYS,
+    CALLBACK_FLAG_CAPABILITY_EVENT,
     DOMAIN,
+    EVENT_PUSH_TYPE_CAPABILITY_EVENT,
+    HA_CALLBACK_FLAGS,
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_WEBHOOK_ID,
     PARAM_WEBHOOK_URL,
+    callback_flags_to_event_push_types,
+    merge_callback_flags,
 )
 from .helpers import (
     get_selected_device_ids,
+    migrate_stored_event_push_types,
     notify_services_from_entry_options,
+    stored_event_push_types_needs_migration,
 )
 from .repairs import (
     async_create_event_push_no_url_issue,
@@ -87,6 +96,58 @@ def _effective_callback_url(entry: ConfigEntry, generated_url: str) -> str:
     return str(entry.options.get(PARAM_WEBHOOK_URL) or "").strip() or generated_url
 
 
+async def _async_migrate_legacy_event_push(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    imou_client: ImouOpenApiClient,
+    runtime: ImouRuntimeData,
+    *,
+    push_enabled: bool,
+    callback_url: str,
+) -> None:
+    """Persist 1.x -> 2.0 push types and enable cloud capabilityEvent once."""
+    migrated = stored_event_push_types_needs_migration(entry)
+    if migrated is None:
+        return
+    if not (
+        push_enabled
+        and EVENT_PUSH_TYPE_CAPABILITY_EVENT in migrated
+        and bool(callback_url)
+    ):
+        migrate_stored_event_push_types(hass, entry)
+        return
+    try:
+        data = await imou_client.async_get_message_callback()
+        callback_flag = data.get("callbackFlag")
+        if callback_flag is None and isinstance(data.get("callbackFlags"), str):
+            callback_flag = data.get("callbackFlags")
+        existing_flags = set(parse_callback_flag(callback_flag))
+        cloud_url = str(data.get("callbackUrl") or "").strip()
+        merged = merge_callback_flags(existing_flags, migrated)
+        if CALLBACK_FLAG_CAPABILITY_EVENT not in existing_flags:
+            await imou_client.async_set_message_callback(
+                status="on",
+                callback_url=cloud_url or callback_url,
+                callback_flag=sorted(merged),
+                base_push=BASE_PUSH_ALWAYS,
+            )
+    except Exception:
+        _LOGGER.warning(
+            "Failed to migrate cloud message callback to capabilityEvent; "
+            "will retry on next reload",
+            exc_info=True,
+        )
+        return
+    ha_flags = merged & HA_CALLBACK_FLAGS
+    remember_push_subscribed_types(
+        hass,
+        entry,
+        callback_flags_to_event_push_types(sorted(ha_flags)),
+        runtime,
+    )
+    migrate_stored_event_push_types(hass, entry)
+
+
 async def async_setup_event_push(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -94,7 +155,6 @@ async def async_setup_event_push(
     runtime: ImouRuntimeData,
 ) -> tuple[str, str]:
     """Register webhook and optionally enable Imou message callback."""
-    del imou_client
     runtime.notify_services = []
     runtime.push_enabled = bool(entry.options.get(PARAM_ENABLE_EVENT_PUSH))
     runtime.selected_devices = get_selected_device_ids(entry)
@@ -121,6 +181,15 @@ async def async_setup_event_push(
         async_create_event_push_no_url_issue(hass, entry)
     else:
         async_delete_event_push_issues(hass, entry)
+
+    await _async_migrate_legacy_event_push(
+        hass,
+        entry,
+        imou_client,
+        runtime,
+        push_enabled=push_enabled,
+        callback_url=callback_url,
+    )
 
     return webhook_id, generated_url
 
