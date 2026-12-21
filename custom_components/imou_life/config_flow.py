@@ -112,8 +112,11 @@ SECTION_EVENT_PUSH_NOTIFICATIONS = "notifications"
 SECTION_CAMERA_DEFAULTS = "camera_defaults"
 
 
-def _entry_title(app_id: str) -> str:
+def _entry_title(app_id: str, account_name: str | None = None) -> str:
     """Build a readable config entry title."""
+    cleaned = (account_name or "").strip()
+    if cleaned:
+        return cleaned
     suffix = app_id if len(app_id) <= 12 else f"{app_id[:8]}…"
     return f"{_ENTRY_NAME} ({suffix})"
 
@@ -226,10 +229,19 @@ class ImouConfigFlow(ConfigFlow, domain=DOMAIN):
         return errors
 
     @staticmethod
-    def _user_schema(default_region: str = DEFAULT_API_URL_REGION) -> vol.Schema:
-        """Schema for App ID / secret / server region."""
+    def _user_schema(
+        default_region: str = DEFAULT_API_URL_REGION,
+        default_name: str = "",
+    ) -> vol.Schema:
+        """Schema for optional account name, App ID, secret, and server region."""
+        name_field = (
+            vol.Optional("name", default=default_name)
+            if default_name
+            else vol.Optional("name")
+        )
         return vol.Schema(
             {
+                name_field: str,
                 vol.Required(PARAM_APP_ID): str,
                 vol.Required(PARAM_APP_SECRET): str,
                 vol.Required(PARAM_API_URL, default=default_region): SelectSelector(
@@ -268,13 +280,16 @@ class ImouConfigFlow(ConfigFlow, domain=DOMAIN):
             except ImouException as exception:
                 return self.async_show_form(
                     step_id="user",
-                    data_schema=self._user_schema(api_region),
+                    data_schema=self._user_schema(
+                        api_region, str(user_input.get("name") or "").strip()
+                    ),
                     errors={"base": _config_flow_error_key(exception)},
                     description_placeholders={
                         "error": _api_error_placeholder(exception)
                     },
                 )
 
+            self._account_name = str(user_input.get("name") or "").strip()
             self._login_data = {
                 PARAM_APP_ID: user_input[PARAM_APP_ID],
                 PARAM_APP_SECRET: user_input[PARAM_APP_SECRET],
@@ -343,7 +358,9 @@ class ImouConfigFlow(ConfigFlow, domain=DOMAIN):
         That matches setup when the account already had cameras.
         """
         return self.async_create_entry(
-            title=_entry_title(self._login_data[PARAM_APP_ID]),
+            title=_entry_title(
+                self._login_data[PARAM_APP_ID], getattr(self, "_account_name", None)
+            ),
             data={**self._login_data, PARAM_SELECTED_DEVICES: []},
         )
 
@@ -401,7 +418,9 @@ class ImouConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             selected = user_input.get(PARAM_SELECTED_DEVICES, [])
             return self.async_create_entry(
-                title=_entry_title(self._login_data[PARAM_APP_ID]),
+                title=_entry_title(
+                    self._login_data[PARAM_APP_ID], getattr(self, "_account_name", None)
+                ),
                 data={**self._login_data, PARAM_SELECTED_DEVICES: selected},
             )
 

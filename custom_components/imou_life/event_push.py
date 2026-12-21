@@ -24,6 +24,7 @@ from .const import (
     merge_callback_flags,
 )
 from .helpers import (
+    configured_event_push_types,
     get_selected_device_ids,
     migrate_stored_event_push_types,
     notify_services_from_entry_options,
@@ -42,6 +43,7 @@ from .webhook import (
 _LOGGER = logging.getLogger(__name__)
 
 _SUBSCRIBED_TYPES_CACHE_KEY = f"{DOMAIN}_push_subscribed_types"
+_OPT_CAPABILITY_EVENT_SYNCED = "capability_event_cloud_synced"
 
 
 def remember_push_subscribed_types(
@@ -107,14 +109,22 @@ async def _async_migrate_legacy_event_push(
 ) -> None:
     """Persist 1.x -> 2.0 push types and enable cloud capabilityEvent once."""
     migrated = stored_event_push_types_needs_migration(entry)
-    if migrated is None:
-        return
-    if not (
+    desired = migrated if migrated is not None else configured_event_push_types(entry)
+    needs_cloud_sync = (
         push_enabled
-        and EVENT_PUSH_TYPE_CAPABILITY_EVENT in migrated
+        and EVENT_PUSH_TYPE_CAPABILITY_EVENT in desired
         and bool(callback_url)
-    ):
-        migrate_stored_event_push_types(hass, entry)
+        and (
+            migrated is not None
+            or (
+                not entry.options.get(_OPT_CAPABILITY_EVENT_SYNCED)
+                and cached_push_subscribed_types(hass, entry) is None
+            )
+        )
+    )
+    if not needs_cloud_sync:
+        if migrated is not None:
+            migrate_stored_event_push_types(hass, entry)
         return
     try:
         data = await imou_client.async_get_message_callback()
@@ -123,7 +133,7 @@ async def _async_migrate_legacy_event_push(
             callback_flag = data.get("callbackFlags")
         existing_flags = set(parse_callback_flag(callback_flag))
         cloud_url = str(data.get("callbackUrl") or "").strip()
-        merged = merge_callback_flags(existing_flags, migrated)
+        merged = merge_callback_flags(existing_flags, desired)
         if CALLBACK_FLAG_CAPABILITY_EVENT not in existing_flags:
             await imou_client.async_set_message_callback(
                 status="on",
@@ -145,7 +155,13 @@ async def _async_migrate_legacy_event_push(
         callback_flags_to_event_push_types(sorted(ha_flags)),
         runtime,
     )
-    migrate_stored_event_push_types(hass, entry)
+    if migrated is not None:
+        migrate_stored_event_push_types(hass, entry)
+    if not entry.options.get(_OPT_CAPABILITY_EVENT_SYNCED):
+        hass.config_entries.async_update_entry(
+            entry,
+            options={**entry.options, _OPT_CAPABILITY_EVENT_SYNCED: True},
+        )
 
 
 async def async_setup_event_push(

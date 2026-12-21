@@ -19,6 +19,7 @@
         "title": "Bei Imou Cloud anmelden",
         "data": {
           "api_url": "Serverregion",
+          "name": "Kontoname (optional)",
           "app_id": "App ID",
           "app_secret": "App secret"
         },
@@ -669,6 +670,23 @@
           "adaptive": "Adaptiv"
         }
       },
+      "power_mode": {
+        "name": "Arbeitsmodus",
+        "state": {
+          "auto": "Automatisch",
+          "power_saving": "Energiesparen",
+          "super_power_saving": "Super-Energiesparen",
+          "normal": "Normal",
+          "performance": "Leistung",
+          "high_performance": "Hohe Leistung",
+          "custom": "Benutzerdefiniert",
+          "standard": "Standard",
+          "continuous_recording": "Daueraufnahme",
+          "vlog": "Vlog",
+          "aov": "AOV",
+          "constant_power": "Dauerstrom"
+        }
+      },
       "insight_workbench_device": {
         "name": "AI-Insight-Kamera"
       }
@@ -720,6 +738,9 @@
       },
       "overcharge_switch": {
         "name": "Überladeschutz"
+      },
+      "lock_remote": {
+        "name": "Fernentriegelung"
       },
       "pet_detect": {
         "name": "Haustiererkennung"
@@ -804,6 +825,11 @@
         "name": "Sirene"
       }
     },
+    "lock": {
+      "lock": {
+        "name": "Schloss"
+      }
+    },
     "number": {
       "count_down_switch": {
         "name": "Countdown-Timer (min)"
@@ -886,6 +912,9 @@
     },
     "set_text_value_failed": {
       "message": "Imou hat den neuen Wert abgelehnt: {error}"
+    },
+    "lock_action_unsupported": {
+      "message": "{name} unterstützt diese Fernsteuerungsaktion für das Schloss nicht."
     },
     "button_press_failed": {
       "message": "Imou hat den Tastendruck abgelehnt: {error}"

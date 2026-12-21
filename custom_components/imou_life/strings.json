@@ -18,6 +18,7 @@
       "user": {
         "title": "Log in to Imou cloud",
         "data": {
+          "name": "Account name (optional)",
           "api_url": "Server region",
           "app_id": "App ID",
           "app_secret": "App secret"
@@ -669,6 +670,23 @@
           "adaptive": "Adaptive"
         }
       },
+      "power_mode": {
+        "name": "Working mode",
+        "state": {
+          "auto": "Auto",
+          "power_saving": "Power saving",
+          "super_power_saving": "Super power saving",
+          "normal": "Normal",
+          "performance": "Performance",
+          "high_performance": "High performance",
+          "custom": "Custom",
+          "standard": "Standard",
+          "continuous_recording": "Continuous recording",
+          "vlog": "Vlog",
+          "aov": "AOV",
+          "constant_power": "Constant power"
+        }
+      },
       "insight_workbench_device": {
         "name": "AI Insight device"
       }
@@ -720,6 +738,9 @@
       },
       "overcharge_switch": {
         "name": "Overcharge protection"
+      },
+      "lock_remote": {
+        "name": "Remote unlock"
       },
       "pet_detect": {
         "name": "Pet detection"
@@ -802,6 +823,11 @@
     "siren": {
       "siren": {
         "name": "Siren"
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lock"
       }
     },
     "number": {
@@ -889,6 +915,9 @@
     },
     "button_press_failed": {
       "message": "Imou rejected the button press: {error}"
+    },
+    "lock_action_unsupported": {
+      "message": "{name} does not support this remote lock action."
     },
     "alarm_arm_disarm_failed": {
       "message": "Imou rejected the arming change: {error}"

@@ -182,3 +182,48 @@ async def test_setup_skips_cloud_write_when_capability_event_already_subscribed(
         EVENT_PUSH_TYPE_CAPABILITY_EVENT,
         EVENT_PUSH_TYPE_DEVICE_STATUS,
     ]
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_setup_syncs_cloud_capability_event_after_2_0_3_upgrade(
+    hass: HomeAssistant,
+) -> None:
+    """Upgrading from 2.0.0-2.0.3 still enables cloud capabilityEvent once."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**USER_INPUT, PARAM_WEBHOOK_ID: "wh-203"},
+        options={
+            PARAM_ENABLE_EVENT_PUSH: True,
+            PARAM_EVENT_PUSH_TYPES: [
+                EVENT_PUSH_TYPE_CAPABILITY_EVENT,
+                EVENT_PUSH_TYPE_DEVICE_STATUS,
+            ],
+        },
+        version=2,
+    )
+    entry.add_to_hass(hass)
+    client = MagicMock()
+    client.async_get_message_callback = AsyncMock(
+        return_value={
+            "callbackFlag": "alarm,deviceStatus,iot",
+            "callbackUrl": "https://cloud.example.test/api/webhook/wh-203",
+        }
+    )
+    client.async_set_message_callback = AsyncMock()
+    runtime = ImouRuntimeData(coordinator=MagicMock())
+
+    with patch(
+        "custom_components.imou_life.event_push.async_register_imou_webhook",
+        return_value="https://local.example.test/api/webhook/wh-203",
+    ):
+        await async_setup_event_push(hass, entry, client, runtime)
+        await async_setup_event_push(hass, entry, client, runtime)
+
+    client.async_get_message_callback.assert_awaited_once()
+    client.async_set_message_callback.assert_awaited_once_with(
+        status="on",
+        callback_url="https://cloud.example.test/api/webhook/wh-203",
+        callback_flag=["alarm", "capabilityEvent", "deviceStatus", "iot"],
+        base_push=BASE_PUSH_ALWAYS,
+    )
+    assert entry.options["capability_event_cloud_synced"] is True

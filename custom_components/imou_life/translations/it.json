@@ -19,6 +19,7 @@
         "title": "Accedi al cloud Imou",
         "data": {
           "api_url": "Area del server",
+          "name": "Nome account (opzionale)",
           "app_id": "App ID",
           "app_secret": "App secret"
         },
@@ -669,6 +670,23 @@
           "adaptive": "Adattivo"
         }
       },
+      "power_mode": {
+        "name": "Modalità di lavoro",
+        "state": {
+          "auto": "Automatica",
+          "power_saving": "Risparmio energetico",
+          "super_power_saving": "Super risparmio energetico",
+          "normal": "Normale",
+          "performance": "Prestazioni",
+          "high_performance": "Alte prestazioni",
+          "custom": "Personalizzata",
+          "standard": "Standard",
+          "continuous_recording": "Registrazione continua",
+          "vlog": "Vlog",
+          "aov": "AOV",
+          "constant_power": "Alimentazione continua"
+        }
+      },
       "insight_workbench_device": {
         "name": "Telecamera AI Insight"
       }
@@ -720,6 +738,9 @@
       },
       "overcharge_switch": {
         "name": "Protezione da sovraccarico"
+      },
+      "lock_remote": {
+        "name": "Sblocco remoto"
       },
       "pet_detect": {
         "name": "Rilevamento animali"
@@ -804,6 +825,11 @@
         "name": "Sirena"
       }
     },
+    "lock": {
+      "lock": {
+        "name": "Serratura"
+      }
+    },
     "number": {
       "count_down_switch": {
         "name": "Timer conto alla rovescia (min)"
@@ -886,6 +912,9 @@
     },
     "set_text_value_failed": {
       "message": "Imou ha rifiutato il nuovo valore: {error}"
+    },
+    "lock_action_unsupported": {
+      "message": "{name} non supporta questa azione remota della serratura."
     },
     "button_press_failed": {
       "message": "Imou ha rifiutato la pressione del pulsante: {error}"

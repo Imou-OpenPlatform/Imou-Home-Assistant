@@ -19,6 +19,7 @@
         "title": "登录 Imou 云",
         "data": {
           "api_url": "服务器区域",
+          "name": "账号名称（可选）",
           "app_id": "App ID",
           "app_secret": "App secret"
         },
@@ -669,6 +670,23 @@
           "adaptive": "自适应"
         }
       },
+      "power_mode": {
+        "name": "工作模式",
+        "state": {
+          "auto": "自动",
+          "power_saving": "省电模式",
+          "super_power_saving": "超级省电",
+          "normal": "正常",
+          "performance": "性能",
+          "high_performance": "高性能",
+          "custom": "自定义",
+          "standard": "常用",
+          "continuous_recording": "连续录像",
+          "vlog": "Vlog录制",
+          "aov": "AOV模式",
+          "constant_power": "常电模式"
+        }
+      },
       "insight_workbench_device": {
         "name": "智见设备"
       }
@@ -720,6 +738,9 @@
       },
       "overcharge_switch": {
         "name": "过充保护"
+      },
+      "lock_remote": {
+        "name": "远程开门"
       },
       "pet_detect": {
         "name": "宠物检测"
@@ -804,6 +825,11 @@
         "name": "警笛"
       }
     },
+    "lock": {
+      "lock": {
+        "name": "门锁"
+      }
+    },
     "number": {
       "count_down_switch": {
         "name": "开关倒计时（分钟）"
@@ -886,6 +912,9 @@
     },
     "set_text_value_failed": {
       "message": "Imou 拒绝了此数值：{error}"
+    },
+    "lock_action_unsupported": {
+      "message": "{name} 不支持该远程门锁操作。"
     },
     "button_press_failed": {
       "message": "Imou 拒绝了此按钮操作：{error}"

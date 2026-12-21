@@ -19,6 +19,7 @@
         "title": "Se connecter au cloud Imou",
         "data": {
           "api_url": "Région du serveur",
+          "name": "Nom du compte (facultatif)",
           "app_id": "App ID",
           "app_secret": "App secret"
         },
@@ -669,6 +670,23 @@
           "adaptive": "Adaptatif"
         }
       },
+      "power_mode": {
+        "name": "Mode de fonctionnement",
+        "state": {
+          "auto": "Automatique",
+          "power_saving": "Économie d'énergie",
+          "super_power_saving": "Super économie d'énergie",
+          "normal": "Normal",
+          "performance": "Performance",
+          "high_performance": "Haute performance",
+          "custom": "Personnalisé",
+          "standard": "Standard",
+          "continuous_recording": "Enregistrement continu",
+          "vlog": "Vlog",
+          "aov": "AOV",
+          "constant_power": "Alimentation continue"
+        }
+      },
       "insight_workbench_device": {
         "name": "Caméra AI Insight"
       }
@@ -720,6 +738,9 @@
       },
       "overcharge_switch": {
         "name": "Protection contre la surcharge"
+      },
+      "lock_remote": {
+        "name": "Déverrouillage à distance"
       },
       "pet_detect": {
         "name": "Détection d'animaux"
@@ -804,6 +825,11 @@
         "name": "Sirène"
       }
     },
+    "lock": {
+      "lock": {
+        "name": "Serrure"
+      }
+    },
     "number": {
       "count_down_switch": {
         "name": "Minuteur (min)"
@@ -886,6 +912,9 @@
     },
     "set_text_value_failed": {
       "message": "Imou a rejeté la nouvelle valeur : {error}"
+    },
+    "lock_action_unsupported": {
+      "message": "{name} ne prend pas en charge cette action de verrouillage à distance."
     },
     "button_press_failed": {
       "message": "Imou a rejeté l'appui sur le bouton : {error}"

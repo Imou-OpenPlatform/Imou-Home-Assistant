@@ -4,6 +4,12 @@
 
 ### [2.0.4]
 
+#### Added
+
+- **Smart lock support**: Supported Imou smart locks now expose a native Home Assistant **Lock** entity for remote unlock/lock, live lock status and jammed state updates, and a **Remote unlock** switch. Requires `pyimouapi2` 2.0.4 (installed automatically with this integration).
+- **Working mode**: Supported battery cameras and smart locks now expose a **Working mode** select under device configuration.
+- **Custom account name**: Adding an account now accepts an optional **Account name** so multiple Imou accounts are easy to distinguish in Home Assistant.
+
 #### Fixed
 
 - Upgrading from 1.4.x with **Event push** enabled now automatically enables **Device capability events** on your Imou cloud callback subscription once during setup, so alarms, motion updates, and notifications continue working without manual reconfiguration.
@@ -422,6 +428,12 @@
 ## 中文
 
 ### [2.0.4]
+
+#### 新增
+
+- **智能门锁支持**：支持的乐橙智能门锁现会创建 Home Assistant 原生 **门锁（Lock）** 实体，支持远程开门/关锁、实时开关锁与锁舌卡住状态更新，并在配置项中提供 **远程开门** 开关。依赖 `pyimouapi2` 2.0.4（随集成自动安装）。
+- **工作模式**：支持的电池摄像头与智能门锁现会在设备配置项中提供 **工作模式** 下拉选择。
+- **自定义账号名称**：添加账号时可填写可选的 **账号名称**，方便在 Home Assistant 中区分多个乐橙账号。
 
 #### 修复
 
