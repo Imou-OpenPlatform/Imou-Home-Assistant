@@ -164,4 +164,4 @@ def test_user_step_schema_is_minimal() -> None:
     flow = ImouConfigFlow.__new__(ImouConfigFlow)
     schema = flow._user_schema()
     keys = {key.schema for key in schema.schema}
-    assert keys == {PARAM_APP_ID, PARAM_APP_SECRET, PARAM_API_URL}, keys
+    assert keys == {PARAM_APP_ID, PARAM_APP_SECRET, PARAM_API_URL, "name"}, keys

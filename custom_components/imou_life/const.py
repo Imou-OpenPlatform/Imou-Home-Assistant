@@ -162,6 +162,7 @@ MOTION_OFF_DELAY = 15
 PARAM_CALL = "call"
 PARAM_ALARM_PICTURE = "alarm_picture"
 PARAM_SIREN = "siren"
+PARAM_LOCK = "lock"
 SIREN_OFF_DELAY = 15
 WHITE_LIGHT_OFF_DELAY = 30
 PARAM_STATUS = "status"
@@ -358,6 +359,7 @@ PLATFORMS: list[Platform] = [
     Platform.EVENT,
     Platform.IMAGE,
     Platform.LIGHT,
+    Platform.LOCK,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SIREN,

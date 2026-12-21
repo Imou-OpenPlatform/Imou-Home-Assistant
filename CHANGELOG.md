@@ -2,6 +2,25 @@
 
 ## English
 
+### [2.0.4]
+
+#### Added
+
+- **Smart lock support**: Supported Imou smart locks now expose a native Home Assistant **Lock** entity for remote unlock/lock, live lock status and jammed state updates, and a **Remote unlock** switch. Requires `pyimouapi2` 2.0.4 (installed automatically with this integration).
+- **Working mode**: Supported battery cameras and smart locks now expose a **Working mode** select under device configuration.
+- **Custom account name**: Adding an account now accepts an optional **Account name** so multiple Imou accounts are easy to distinguish in Home Assistant.
+
+#### Fixed
+
+- Upgrading from 1.4.x with **Event push** enabled now automatically enables **Device capability events** on your Imou cloud callback subscription once during setup, so alarms, motion updates, and notifications continue working without manual reconfiguration.
+- Upgrading from 1.4.x now cleans up legacy entities that moved to new entity types (wide dynamic switch, overcharge protection number, and white-light trigger buttons) so they no longer stay behind as `unavailable`.
+- PIR battery cameras now create the **Motion** binary sensor when PIR detection is supported (#129).
+
+#### Changed
+
+- **Download diagnostics** for a device now includes its reported capability list to make troubleshooting multi-lens and battery cameras faster (#123).
+- Updated **Marketplace** (formerly HACS) wording in documentation and repair prompts, and clarified that the official alarm-picture decrypt package link returns a JSON response containing the archive download URL (`data.url`) (#117).
+
 ### [2.0.3]
 
 #### Fixed
@@ -407,6 +426,25 @@
 ---
 
 ## 中文
+
+### [2.0.4]
+
+#### 新增
+
+- **智能门锁支持**：支持的乐橙智能门锁现会创建 Home Assistant 原生 **门锁（Lock）** 实体，支持远程开门/关锁、实时开关锁与锁舌卡住状态更新，并在配置项中提供 **远程开门** 开关。依赖 `pyimouapi2` 2.0.4（随集成自动安装）。
+- **工作模式**：支持的电池摄像头与智能门锁现会在设备配置项中提供 **工作模式** 下拉选择。
+- **自定义账号名称**：添加账号时可填写可选的 **账号名称**，方便在 Home Assistant 中区分多个乐橙账号。
+
+#### 修复
+
+- 从 1.4.x 升级且已开启 **事件推送** 时，首次加载会自动向云端回调订阅补开 **设备能力事件**，无需手动重新保存即可持续接收告警、移动侦测与通知。
+- 从 1.4.x 升级时自动清理已迁移到新实体类型的旧实体（宽动态开关、过充保护数值实体、白光触发按钮），避免设备页残留 `unavailable`。
+- 支持 PIR 人体感应的电池摄像头现会正确创建 **移动侦测（Motion）** 二元传感器（#129）。
+
+#### 变更
+
+- 设备级 **下载诊断** 新增能力列表信息，便于排查多目镜头与电池摄像头的实体支持情况（#123）。
+- 将文档与修复提示中的商店名称更新为 **Marketplace**（原 HACS），并补充说明打开官方告警图解密包链接后会返回 JSON，需打开其中的 `data.url` 下载压缩包（#117）。
 
 ### [2.0.3]
 

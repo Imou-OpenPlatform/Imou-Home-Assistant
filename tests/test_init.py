@@ -10,6 +10,7 @@ from custom_components.imou_life import (
     async_remove_config_entry_device,
     async_remove_replaced_legacy_entities,
     async_remove_ungated_push_entities,
+    async_remove_v2_replaced_numbers,
     async_unload_entry,
 )
 from custom_components.imou_life.const import (
@@ -107,6 +108,34 @@ async def test_setup_removes_replaced_mode_select_and_siren_buttons(hass) -> Non
         config_entry=entry,
         device_id=device_entry.id,
     )
+    wide_dynamic_switch = registry.async_get_or_create(
+        "switch",
+        DOMAIN,
+        "cam_0$wide_dynamic",
+        config_entry=entry,
+        device_id=device_entry.id,
+    )
+    wide_dynamic_select = registry.async_get_or_create(
+        "select",
+        DOMAIN,
+        "cam_0$wide_dynamic",
+        config_entry=entry,
+        device_id=device_entry.id,
+    )
+    white_light_start = registry.async_get_or_create(
+        "button",
+        DOMAIN,
+        "cam_0$white_light_start",
+        config_entry=entry,
+        device_id=device_entry.id,
+    )
+    white_light_stop = registry.async_get_or_create(
+        "button",
+        DOMAIN,
+        "cam_0$white_light_stop",
+        config_entry=entry,
+        device_id=device_entry.id,
+    )
     plug_switch = registry.async_get_or_create(
         "switch",
         DOMAIN,
@@ -144,6 +173,10 @@ async def test_setup_removes_replaced_mode_select_and_siren_buttons(hass) -> Non
     assert registry.async_get(countdown_text.entity_id) is None
     assert registry.async_get(overcharge_text.entity_id) is None
     assert registry.async_get(white_light_switch.entity_id) is None
+    assert registry.async_get(wide_dynamic_switch.entity_id) is None
+    assert registry.async_get(wide_dynamic_select.entity_id) is not None
+    assert registry.async_get(white_light_start.entity_id) is None
+    assert registry.async_get(white_light_stop.entity_id) is None
     assert registry.async_get(night.entity_id) is not None
     assert registry.async_get(panel.entity_id) is not None
     assert registry.async_get(plug_switch.entity_id) is not None
@@ -165,6 +198,63 @@ def _paas_camera(device_id: str, *, properties: tuple[str, ...] = ()) -> MagicMo
     device.capability_set = capability
     device.capability_ids = frozenset(properties)
     return device
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_upgrade_drops_legacy_overcharge_number_on_v2_plugs(hass) -> None:
+    """V2 plugs replace number.*_overcharge_switch with a switch entity."""
+    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT, version=2)
+    entry.add_to_hass(hass)
+    v2_plug = _paas_camera("plug_v2")
+    v2_plug.channel_id = None
+    v2_plug.product_id = "pid1"
+    legacy_plug = _paas_camera("plug_old")
+    legacy_plug.channel_id = None
+    legacy_plug.product_id = "pid2"
+    legacy_plug.capability_set = None
+    coordinator = MagicMock()
+    coordinator.devices = [v2_plug, legacy_plug]
+    entry.runtime_data = ImouRuntimeData(coordinator=coordinator)
+
+    device_registry = dr.async_get(hass)
+    v2_dev = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, "plug_v2_pid1")},
+        name="V2 Plug",
+    )
+    old_dev = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, "plug_old_pid2")},
+        name="Legacy Plug",
+    )
+    registry = er.async_get(hass)
+    v2_number = registry.async_get_or_create(
+        "number",
+        DOMAIN,
+        "plug_v2_pid1$overcharge_switch",
+        config_entry=entry,
+        device_id=v2_dev.id,
+    )
+    v2_switch = registry.async_get_or_create(
+        "switch",
+        DOMAIN,
+        "plug_v2_pid1$overcharge_switch",
+        config_entry=entry,
+        device_id=v2_dev.id,
+    )
+    old_number = registry.async_get_or_create(
+        "number",
+        DOMAIN,
+        "plug_old_pid2$overcharge_switch",
+        config_entry=entry,
+        device_id=old_dev.id,
+    )
+
+    async_remove_v2_replaced_numbers(hass, entry)
+
+    assert registry.async_get(v2_number.entity_id) is None
+    assert registry.async_get(v2_switch.entity_id) is not None
+    assert registry.async_get(old_number.entity_id) is not None
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")

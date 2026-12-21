@@ -12,7 +12,7 @@ from custom_components.imou_life.const import (
     PARAM_WIDE_DYNAMIC,
 )
 from custom_components.imou_life.select import SELECT_TYPES, _iter_selects
-from pyimouapi2.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS
+from pyimouapi2.const import PARAM_CURRENT_OPTION, PARAM_OPTIONS, PARAM_POWER_MODE
 from pyimouapi2.ha_device import ImouHaDevice
 
 
@@ -58,5 +58,6 @@ def test_select_types_match_core_whitelist() -> None:
         PARAM_COLLECTION_POINT,
         PARAM_DEVICE_VOLUME,
         PARAM_NIGHT_VISION_MODE,
+        PARAM_POWER_MODE,
         PARAM_WIDE_DYNAMIC,
     }

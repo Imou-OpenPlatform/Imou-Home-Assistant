@@ -11,7 +11,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from pyimouapi2.const import PARAM_DURATION, PARAM_SIREN_START, PARAM_SIREN_STOP
+from pyimouapi2.const import (
+    PARAM_DURATION,
+    PARAM_LOCK_CLOSE,
+    PARAM_LOCK_OPEN,
+    PARAM_SIREN_START,
+    PARAM_SIREN_STOP,
+)
 from pyimouapi2.exceptions import ImouException
 from pyimouapi2.ha_device import ImouHaDevice
 
@@ -37,7 +43,8 @@ PARALLEL_UPDATES = 1
 
 _SIREN_BUTTONS = frozenset({PARAM_SIREN_START, PARAM_SIREN_STOP})
 _WHITE_LIGHT_BUTTONS = frozenset({"white_light_start", "white_light_stop"})
-_HIDDEN_BUTTONS = _SIREN_BUTTONS | _WHITE_LIGHT_BUTTONS
+_LOCK_BUTTONS = frozenset({PARAM_LOCK_OPEN, PARAM_LOCK_CLOSE})
+_HIDDEN_BUTTONS = _SIREN_BUTTONS | _WHITE_LIGHT_BUTTONS | _LOCK_BUTTONS
 
 
 def _iter_buttons(

@@ -13,6 +13,7 @@ from pyimouapi2.const import (
     PARAM_COLLECTION_POINT_PROMPT,
     PARAM_CURRENT_OPTION,
     PARAM_OPTIONS,
+    PARAM_POWER_MODE,
 )
 from pyimouapi2.ha_device import ImouHaDevice
 from pyimouapi2.select_option import to_friendly
@@ -48,6 +49,11 @@ SELECT_TYPES: tuple[SelectEntityDescription, ...] = (
     SelectEntityDescription(
         key=PARAM_WIDE_DYNAMIC,
         translation_key=PARAM_WIDE_DYNAMIC,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    SelectEntityDescription(
+        key=PARAM_POWER_MODE,
+        translation_key=PARAM_POWER_MODE,
         entity_category=EntityCategory.CONFIG,
     ),
     SelectEntityDescription(
