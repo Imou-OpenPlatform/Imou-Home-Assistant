@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Mapping
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -343,8 +343,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     from .repairs import async_delete_decrypt_library_issues, async_delete_quota_issue
 
     _LOGGER.debug("Unloading entry %s", entry.entry_id)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     async_delete_quota_issue(hass, entry)
-    if len(hass.config_entries.async_entries(DOMAIN)) <= 1:
+    other_active = any(
+        candidate.entry_id != entry.entry_id
+        and candidate.state
+        in (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
+        for candidate in hass.config_entries.async_entries(DOMAIN)
+    )
+    if not other_active:
         async_delete_decrypt_library_issues(hass)
         if hass.services.has_service(DOMAIN, SERVICE_DEVICE_SNAP_DETECT):
             hass.services.async_remove(DOMAIN, SERVICE_DEVICE_SNAP_DETECT)
@@ -352,8 +360,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
             hass.services.async_remove(DOMAIN, SERVICE_SEARCH_AI_ALARMS)
         if hass.services.has_service(DOMAIN, SERVICE_REFRESH_AI_INSIGHT_BRIEFING):
             hass.services.async_remove(DOMAIN, SERVICE_REFRESH_AI_INSIGHT_BRIEFING)
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        return False
     await async_unload_insight_dashboard(hass, entry)
     await async_remove_record_playback_sources(hass, entry.entry_id)
     await async_remove_record_hls_proxy_sessions(hass, entry.entry_id)

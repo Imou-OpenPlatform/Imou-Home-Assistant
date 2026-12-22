@@ -80,7 +80,7 @@ async def test_trial_frontend_registers_once(hass: HomeAssistant) -> None:
     assert register.call_count == 1
     assert add_js.call_count == 3
     assert [call.args[1] for call in add_js.call_args_list] == [
-        "/imou_life_static/trial-dialog.js?v=3",
+        "/imou_life_static/trial-dialog.js?v=4",
         "/imou_life_static/insight-form.js?v=1",
         "/imou_life_static/insight-panel-cards.js?v=14",
     ]
@@ -311,3 +311,41 @@ async def test_unload_cancels_inflight_cover_listing_without_repopulating_cache(
         key[0] == "entry-cover"
         for key in hass.data.get(record_cover.DATA_RECORD_COVER_LISTINGS, {})
     )
+
+
+def test_trial_dialog_js_skips_non_admin_subscription() -> None:
+    """trial-dialog.js must only subscribe admins to the custom event."""
+    from pathlib import Path
+
+    script = (
+        Path(__file__).resolve().parents[1]
+        / "custom_components"
+        / "imou_life"
+        / "www"
+        / "trial-dialog.js"
+    ).read_text(encoding="utf-8")
+
+    assert "hass.user?.is_admin" in script
+    assert "hass?.connection && hass?.user" in script
+    assert "setInterval(" in script
+    assert "clearInterval(" in script
+    assert 'document.querySelector("home-assistant")?.hass ?? hass' in script
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_failed_platform_unload_keeps_registered_services(
+    hass: HomeAssistant,
+) -> None:
+    """If platform unload fails, global integration services must remain registered."""
+    from custom_components.imou_life.const import SERVICE_DEVICE_SNAP_DETECT
+
+    entry = _entry(hass)
+    hass.services.async_register(DOMAIN, SERVICE_DEVICE_SNAP_DETECT, AsyncMock())
+
+    with patch(
+        "homeassistant.config_entries.ConfigEntries.async_unload_platforms",
+        AsyncMock(return_value=False),
+    ):
+        assert await async_unload_entry(hass, entry) is False
+
+    assert hass.services.has_service(DOMAIN, SERVICE_DEVICE_SNAP_DETECT)

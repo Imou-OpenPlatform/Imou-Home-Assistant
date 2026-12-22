@@ -69,7 +69,7 @@ from .repairs import (
     async_create_record_playback_issue,
     async_delete_record_playback_issue,
 )
-from .runtime_data import get_runtime_data
+from .runtime_data import ImouRuntimeData, get_runtime_data
 from .saved_record_http import async_register_saved_record_view, signed_saved_record_url
 
 _LOGGER = logging.getLogger(__name__)
@@ -901,14 +901,20 @@ class ImouRecordMediaSource(MediaSource):
             end_time=end_time,
         )
 
-    def _camera(self, runtime, device_id: str, channel_id: str) -> ImouHaDevice | None:
+    def _camera(
+        self, runtime: ImouRuntimeData, device_id: str, channel_id: str
+    ) -> ImouHaDevice | None:
         device_key = imou_life_device_key_from_ids(device_id, channel_id, None)
         if device_key is None:
             return None
         return runtime.coordinator.get_device(device_key)
 
     async def _offline_browse_error(
-        self, runtime, device_id: str, channel_id: str, err: ImouException
+        self,
+        runtime: ImouRuntimeData,
+        device_id: str,
+        channel_id: str,
+        err: ImouException,
     ) -> BrowseError | None:
         """Local recordings need the device. An offline device is not an empty day."""
         if not _local_failure_is_offline(
@@ -922,7 +928,9 @@ class ImouRecordMediaSource(MediaSource):
         )
 
     @staticmethod
-    def _camera_product_id(runtime, device_id: str, channel_id: str) -> str | None:
+    def _camera_product_id(
+        runtime: ImouRuntimeData, device_id: str, channel_id: str
+    ) -> str | None:
         device_key = imou_life_device_key_from_ids(device_id, channel_id, None)
         if device_key is None:
             return None
@@ -931,7 +939,7 @@ class ImouRecordMediaSource(MediaSource):
             return None
         return device.product_id
 
-    def _runtime(self, entry_id: str):
+    def _runtime(self, entry_id: str) -> ImouRuntimeData:
         entry = self.hass.config_entries.async_get_entry(entry_id)
         runtime = get_runtime_data(entry) if entry else None
         if runtime is None:

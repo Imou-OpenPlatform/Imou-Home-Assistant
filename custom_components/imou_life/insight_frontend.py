@@ -8,7 +8,7 @@ from pathlib import Path
 
 from aiohttp import web
 from homeassistant.components import frontend
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 
 from .const import DOMAIN
@@ -19,7 +19,7 @@ _TRIAL_DIALOG_FLAG = "trial_dialog_registered"
 _STATIC_URL = f"/{DOMAIN}_static"
 _WWW = Path(__file__).parent / "www"
 _SCRIPTS = (
-    ("trial-dialog.js", "imou_life:trial_dialog", 3),
+    ("trial-dialog.js", "imou_life:trial_dialog", 4),
     ("insight-form.js", "imou_life:insight_form", 1),
     ("insight-panel-cards.js", "imou_life:insight_panel_cards", 14),
 )
@@ -27,6 +27,15 @@ _SCRIPTS = (
 
 def _module_url(filename: str, version: int) -> str:
     return f"{_STATIC_URL}/{filename}?v={version}"
+
+
+def _read_static_file(filename: str) -> bytes | None:
+    """Resolve and read one static asset under www/, rejecting path traversal."""
+    root = _WWW.resolve()
+    path = (_WWW / filename).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        return None
+    return path.read_bytes()
 
 
 class ImouInsightStaticView(HomeAssistantView):
@@ -38,10 +47,10 @@ class ImouInsightStaticView(HomeAssistantView):
 
     async def get(self, request: web.Request, filename: str) -> web.Response:
         """Return a file from www/, rejecting path traversal."""
-        path = (_WWW / filename).resolve()
-        if not path.is_relative_to(_WWW.resolve()) or not path.is_file():
+        hass = request.app[KEY_HASS]
+        body = await hass.async_add_executor_job(_read_static_file, filename)
+        if body is None:
             raise web.HTTPNotFound
-        body = await request.app["hass"].async_add_executor_job(path.read_bytes)
         content_type, _encoding = mimetypes.guess_type(filename)
         return web.Response(
             body=body,

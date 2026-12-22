@@ -15,12 +15,12 @@ from homeassistant.const import (
     CONF_ICON,
     CONF_ID,
     CONF_NAME,
-    EVENT_STATE_CHANGED,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import translation
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 
@@ -50,6 +50,8 @@ SEARCH_BEGIN_ENTITY_ID = "input_datetime.imou_insight_search_begin"
 SEARCH_END_ENTITY_ID = "input_datetime.imou_insight_search_end"
 ACCOUNT_ENTITY_ID = "input_select.imou_insight_account"
 _LISTENER_FLAG = "insight_dashboard_listener"
+_LISTENER_ENTITIES = "insight_dashboard_listener_entities"
+_REGISTRY_LISTENER_FLAG = "insight_dashboard_registry_listener"
 _LANGUAGE_FLAG = "insight_dashboard_language"
 _DATE_ENTITY_KEY = "insight_dashboard_date_entity"
 _KEYWORD_ENTITY_KEY = "insight_dashboard_keyword_entity"
@@ -337,11 +339,11 @@ async def async_setup_insight_dashboard(
 ) -> None:
     """Create the sidebar dashboard and refresh a briefing when the date changes."""
     try:
-        await _ensure_listener(hass)
-        await _watch_language(hass)
         date_entity, keyword_entity, search_begin, search_end = await _ensure_helpers(
             hass
         )
+        await _ensure_listener(hass)
+        await _watch_language(hass)
         await _publish(hass, date_entity, keyword_entity, search_begin, search_end)
         today = dt_util.now().date()
         had_briefing_date = bool(_date_value(hass, date_entity))
@@ -381,6 +383,10 @@ async def async_unload_insight_dashboard(
         unsub = data.pop(_LISTENER_FLAG, None)
         if unsub is not None:
             unsub()
+        data.pop(_LISTENER_ENTITIES, None)
+        registry_unsub = data.pop(_REGISTRY_LISTENER_FLAG, None)
+        if registry_unsub is not None:
+            registry_unsub()
         language_unsub = data.pop(_LANGUAGE_FLAG, None)
         if language_unsub is not None:
             language_unsub()
@@ -543,9 +549,42 @@ async def _copy(hass: HomeAssistant) -> dict[str, str]:
     }
 
 
-async def _ensure_listener(hass: HomeAssistant) -> None:
+def _workbench_select_entity_ids(hass: HomeAssistant) -> set[str]:
+    """Return AI Insight camera-select entities for every loaded account."""
+    suffix = f"${PARAM_INSIGHT_WORKBENCH_DEVICE}"
+    registry = er.async_get(hass)
+    return {
+        entry.entity_id
+        for entry in registry.entities.values()
+        if entry.platform == DOMAIN
+        and entry.domain == "select"
+        and isinstance(entry.unique_id, str)
+        and entry.unique_id.endswith(suffix)
+    }
+
+
+def _dashboard_watch_entity_ids(hass: HomeAssistant) -> set[str]:
+    """Entities whose state changes refresh the AI Insight dashboard."""
+    data = hass.data.get(DOMAIN) or {}
+    entity_ids = _workbench_select_entity_ids(hass)
+    date_entity = _stored_entity(data, _DATE_ENTITY_KEY, DATE_ENTITY_ID)
+    if date_entity:
+        entity_ids.add(date_entity)
+    return entity_ids
+
+
+@callback
+def _async_rebind_dashboard_listener(hass: HomeAssistant) -> None:
+    """Track only the briefing date and workbench camera selects."""
     data = hass.data.setdefault(DOMAIN, {})
-    if data.get(_LISTENER_FLAG):
+    entity_ids = frozenset(_dashboard_watch_entity_ids(hass))
+    if data.get(_LISTENER_FLAG) and data.get(_LISTENER_ENTITIES) == entity_ids:
+        return
+    unsub = data.pop(_LISTENER_FLAG, None)
+    if unsub is not None:
+        unsub()
+    data[_LISTENER_ENTITIES] = entity_ids
+    if not entity_ids:
         return
 
     @callback
@@ -561,22 +600,34 @@ async def _ensure_listener(hass: HomeAssistant) -> None:
         if entity_id == stored_date:
             hass.async_create_task(_refresh_loaded(hass, new.state), eager_start=True)
             return
-        if not entity_id.startswith("select."):
-            return
-        row = er.async_get(hass).async_get(entity_id)
-        if (
-            row is None
-            or row.platform != DOMAIN
-            or not row.unique_id
-            or not row.unique_id.endswith(f"${PARAM_INSIGHT_WORKBENCH_DEVICE}")
-        ):
-            return
         hass.async_create_task(
             _refresh_select(hass, entity_id, _date_value(hass, stored_date)),
             eager_start=True,
         )
 
-    data[_LISTENER_FLAG] = hass.bus.async_listen(EVENT_STATE_CHANGED, _on_state)
+    data[_LISTENER_FLAG] = async_track_state_change_event(
+        hass, list(entity_ids), _on_state
+    )
+
+
+async def _ensure_listener(hass: HomeAssistant) -> None:
+    _async_rebind_dashboard_listener(hass)
+    data = hass.data.setdefault(DOMAIN, {})
+    if data.get(_REGISTRY_LISTENER_FLAG):
+        return
+
+    @callback
+    def _on_registry_update(event: Event[Any]) -> None:
+        entity_id = event.data.get("entity_id")
+        old_entity_id = event.data.get("old_entity_id")
+        if (isinstance(entity_id, str) and entity_id.startswith("select.")) or (
+            isinstance(old_entity_id, str) and old_entity_id.startswith("select.")
+        ):
+            _async_rebind_dashboard_listener(hass)
+
+    data[_REGISTRY_LISTENER_FLAG] = hass.bus.async_listen(
+        er.EVENT_ENTITY_REGISTRY_UPDATED, _on_registry_update
+    )
 
 
 async def _watch_language(hass: HomeAssistant) -> None:
@@ -725,6 +776,7 @@ async def _publish(
     search_end_entity: str,
 ) -> None:
     copy = await _copy(hass)
+    _async_rebind_dashboard_listener(hass)
     accounts = await _dashboard_accounts(hass)
     ready = [account for account in accounts if account.select_entity]
     account_entity = ""
@@ -912,6 +964,6 @@ def _storage_collection(hass: HomeAssistant, command: str) -> Any:
     seen: set[int] = set()
     while id(func) not in seen and hasattr(func, "__wrapped__"):
         seen.add(id(func))
-        func = func.__wrapped__  # type: ignore[attr-defined]
+        func = func.__wrapped__
     owner = getattr(func, "__self__", None)
     return getattr(owner, "storage_collection", None)

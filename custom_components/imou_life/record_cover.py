@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from functools import partial
 
 from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from pyimouapi2.pic_decode import PicDecodeError, is_tcm_ability
 
@@ -150,7 +150,7 @@ class ImouRecordCoverView(HomeAssistantView):
 
     async def get(self, request: web.Request, token: str) -> web.Response:
         """Return one cover image."""
-        hass: HomeAssistant = request.app["hass"]
+        hass: HomeAssistant = request.app[KEY_HASS]
         store: dict[str, _RecordCover] = hass.data.get(DATA_RECORD_COVERS) or {}
         cover = store.get(token)
         if cover is None:

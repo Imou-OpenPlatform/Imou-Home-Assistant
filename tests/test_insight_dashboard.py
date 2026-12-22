@@ -214,3 +214,77 @@ def test_search_keeps_an_explicit_keyword() -> None:
     call = ServiceCall(hass, "imou_life", "search_ai_alarms", {"keyword": "  车辆  "})
     assert _search_keyword(hass, call) == "车辆"
     hass.states.get.assert_not_called()
+
+
+async def test_dashboard_listener_tracks_custom_date_and_rebinds_on_rename(
+    hass,
+) -> None:
+    """Listener follows the stored date helper and entity-registry renames."""
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.imou_life.const import (
+        DOMAIN,
+        PARAM_INSIGHT_WORKBENCH_DEVICE,
+    )
+    from custom_components.imou_life.insight_dashboard import (
+        _DATE_ENTITY_KEY,
+        _LISTENER_FLAG,
+        _REGISTRY_LISTENER_FLAG,
+        _ensure_listener,
+        async_unload_insight_dashboard,
+    )
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(domain=DOMAIN, entry_id="entry-1", data={})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    reg_entry = registry.async_get_or_create(
+        "select",
+        DOMAIN,
+        f"{entry.entry_id}${PARAM_INSIGHT_WORKBENCH_DEVICE}",
+        config_entry=entry,
+    )
+    custom_date = "input_datetime.briefing_date"
+    hass.data.setdefault(DOMAIN, {})[_DATE_ENTITY_KEY] = custom_date
+    hass.states.async_set(custom_date, "2026-12-21")
+    hass.states.async_set(reg_entry.entity_id, "Cam A")
+    hass.states.async_set("sensor.unrelated", "1")
+
+    with (
+        patch(
+            "custom_components.imou_life.insight_dashboard._refresh_loaded",
+            new_callable=AsyncMock,
+        ) as refresh_loaded,
+        patch(
+            "custom_components.imou_life.insight_dashboard._refresh_select",
+            new_callable=AsyncMock,
+        ) as refresh_select,
+    ):
+        await _ensure_listener(hass)
+
+        # Unrelated entity changes are ignored.
+        hass.states.async_set("sensor.unrelated", "2")
+        await hass.async_block_till_done()
+        refresh_loaded.assert_not_awaited()
+        refresh_select.assert_not_awaited()
+
+        # Stored custom date helper triggers a loaded-account refresh.
+        hass.states.async_set(custom_date, "2026-12-22")
+        await hass.async_block_till_done()
+        refresh_loaded.assert_awaited_once_with(hass, "2026-12-22")
+
+        # Renaming the workbench select rebinds tracking to the new entity_id.
+        renamed = registry.async_update_entity(
+            reg_entry.entity_id, new_entity_id="select.renamed_workbench_cam"
+        )
+        await hass.async_block_till_done()
+        hass.states.async_set(renamed.entity_id, "Cam A")
+        await hass.async_block_till_done()
+        hass.states.async_set(renamed.entity_id, "Cam B")
+        await hass.async_block_till_done()
+        refresh_select.assert_awaited_once_with(hass, renamed.entity_id, "2026-12-22")
+
+    await async_unload_insight_dashboard(hass, entry)
+    assert _LISTENER_FLAG not in hass.data.get(DOMAIN, {})
+    assert _REGISTRY_LISTENER_FLAG not in hass.data.get(DOMAIN, {})

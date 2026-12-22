@@ -17,7 +17,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 
@@ -569,7 +569,8 @@ def _render_playlist(hass: HomeAssistant, cache_id: str, body: str) -> str:
     """Rewrite ffmpeg's relative segment URIs into signed local URLs."""
     store = _store(hass)
     lines: list[str] = []
-    for line in body.splitlines():
+    for raw_line in body.splitlines():
+        line = raw_line
         stripped = line.strip()
         map_match = (
             re.search(r'URI="([^"]+)"', stripped)
@@ -636,7 +637,7 @@ class ImouRecordPlaybackHlsView(HomeAssistantView):
 
     async def get(self, request: web.Request, cache_id: str) -> web.Response:
         """Remux the clip when needed and return its HLS playlist."""
-        hass = request.app["hass"]
+        hass = request.app[KEY_HASS]
         if "/" in cache_id or "\\" in cache_id or ".." in cache_id:
             raise web.HTTPBadRequest()
         store = _store(hass)
@@ -680,7 +681,7 @@ class ImouRecordPlaybackFileView(HomeAssistantView):
         self, request: web.Request, cache_id: str, name: str
     ) -> web.StreamResponse:
         """Return one fMP4 file from the live or completed cache."""
-        hass = request.app["hass"]
+        hass = request.app[KEY_HASS]
         if (
             "/" in cache_id
             or "\\" in cache_id
