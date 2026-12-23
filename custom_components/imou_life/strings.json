@@ -442,6 +442,7 @@
         "leakelectric": "Leakage detected",
         "leftdetection": "Object left behind",
         "litelec": "Lithium battery low",
+        "lock": "Door locked",
         "lock_alarm": "Door closed",
         "low_battery_alarm": "Low battery",
         "low_humidity_alarm": "Humidity too low",
@@ -493,6 +494,7 @@
         "transferdeviceto": "Device transfer received",
         "unbinddevice": "Device unbound",
         "unknownalarm": "Unknown alarm",
+        "unlock": "Door unlocked",
         "unlock_alarm": "Door opened",
         "upgrade_failed": "Upgrade failed",
         "upgrade_result": "Upgrade finished",
@@ -812,6 +814,17 @@
         "name": "Call",
         "state": {
           "call": "Call"
+        }
+      },
+      "detection": {
+        "name": "Detection",
+        "state": {
+          "motion": "Motion",
+          "person": "Person",
+          "vehicle": "Vehicle",
+          "pet": "Pet",
+          "loitering": "Loitering",
+          "sound": "Abnormal sound"
         }
       }
     },

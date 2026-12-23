@@ -442,6 +442,7 @@
         "leakelectric": "发生漏电",
         "leftdetection": "物品被遗留",
         "litelec": "锂电池电量低",
+        "lock": "门已上锁",
         "lock_alarm": "门已关闭",
         "low_battery_alarm": "电量过低",
         "low_humidity_alarm": "湿度过低",
@@ -493,6 +494,7 @@
         "transferdeviceto": "收到设备转移",
         "unbinddevice": "设备已解绑",
         "unknownalarm": "未知告警",
+        "unlock": "门已开锁",
         "unlock_alarm": "门已打开",
         "upgrade_failed": "设备升级失败",
         "upgrade_result": "设备升级完成",
@@ -812,6 +814,17 @@
         "name": "呼叫",
         "state": {
           "call": "呼叫"
+        }
+      },
+      "detection": {
+        "name": "侦测事件",
+        "state": {
+          "motion": "画面移动",
+          "person": "人形",
+          "vehicle": "车辆",
+          "pet": "宠物",
+          "loitering": "徘徊",
+          "sound": "异常声音"
         }
       }
     },

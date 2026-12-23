@@ -543,6 +543,33 @@ def test_merge_drops_an_unchecked_ha_flag() -> None:
     assert merged == {"alarm", "iot", "capabilityEvent"}
 
 
+def test_apply_ha_callback_flags_manages_companion_alarm() -> None:
+    from custom_components.imou_life.const import apply_ha_callback_flags
+
+    # Fresh account: enabling capability_event adds companion alarm.
+    merged, added = apply_ha_callback_flags(set(), ["capability_event"])
+    assert merged == {"alarm", "capabilityEvent"}
+    assert added is True
+
+    # Disabling capability_event removes the HA-added companion alarm.
+    merged, added = apply_ha_callback_flags(
+        {"alarm", "capabilityEvent", "deviceStatus"},
+        ["device_status"],
+        compat_alarm_added=True,
+    )
+    assert merged == {"deviceStatus"}
+    assert added is False
+
+    # Pre-existing external alarm flag is preserved when HA did not add it.
+    merged, added = apply_ha_callback_flags(
+        {"alarm", "capabilityEvent"},
+        [],
+        compat_alarm_added=False,
+    )
+    assert merged == {"alarm"}
+    assert added is False
+
+
 def test_sanitize_event_push_types_drops_legacy() -> None:
     """客流/人脸 keys and removed v1 types are stripped from stored options."""
     assert sanitize_event_push_types(

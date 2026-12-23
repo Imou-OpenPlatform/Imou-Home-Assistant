@@ -366,6 +366,35 @@ async def test_webhook_call_event_rings(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_legacy_call_event_rings(hass: HomeAssistant) -> None:
+    """Legacy callEvent push from doorbells triggers the call event entity."""
+    setup_imou_runtime(hass, selected_devices=["SN1"])
+    device = _device(channel_id="0")
+    coordinator = _coordinator([device])
+    entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
+    entity = ImouCallEvent(coordinator, entry, PARAM_CALL, device)
+    async with _listening_doorbell(hass, entity):
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "accessType": "IOT",
+                    "action": "call",
+                    "cid": 0,
+                    "desc": {"mode": "phone", "type": "CallBellEvent"},
+                    "did": "SN1",
+                    "msgType": "callEvent",
+                }
+            ),
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert entity.state is not None
+        assert entity.state_attributes["event_type"] == "call"
+        assert entity.state_attributes["msg_type"] == "callEvent"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
 async def test_removed_listener_ignores_later_calls(hass: HomeAssistant) -> None:
     """Unload must cancel the bus listener so a later call cannot write state."""
     device = _device(channel_id="0")

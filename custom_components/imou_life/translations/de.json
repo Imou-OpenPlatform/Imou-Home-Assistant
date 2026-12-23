@@ -442,6 +442,7 @@
         "leakelectric": "Leckstrom erkannt",
         "leftdetection": "Objekt zurückgelassen",
         "litelec": "Lithiumbatterie schwach",
+        "lock": "Tür verriegelt",
         "lock_alarm": "Tür geschlossen",
         "low_battery_alarm": "Batterie schwach",
         "low_humidity_alarm": "Luftfeuchtigkeit zu niedrig",
@@ -493,6 +494,7 @@
         "transferdeviceto": "Geräteübertragung empfangen",
         "unbinddevice": "Gerät entkoppelt",
         "unknownalarm": "Unbekannter Alarm",
+        "unlock": "Tür entriegelt",
         "unlock_alarm": "Tür geöffnet",
         "upgrade_failed": "Upgrade fehlgeschlagen",
         "upgrade_result": "Upgrade abgeschlossen",
@@ -812,6 +814,17 @@
         "name": "Anruf",
         "state": {
           "call": "Anruf"
+        }
+      },
+      "detection": {
+        "name": "Erkennung",
+        "state": {
+          "motion": "Bewegung",
+          "person": "Person",
+          "vehicle": "Fahrzeug",
+          "pet": "Haustier",
+          "loitering": "Verweilen",
+          "sound": "Ungewöhnliches Geräusch"
         }
       }
     },

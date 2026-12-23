@@ -442,6 +442,7 @@
         "leakelectric": "Fuite électrique détectée",
         "leftdetection": "Objet laissé sur place",
         "litelec": "Batterie lithium faible",
+        "lock": "Porte verrouillée",
         "lock_alarm": "Porte fermée",
         "low_battery_alarm": "Batterie faible",
         "low_humidity_alarm": "Humidité trop basse",
@@ -493,6 +494,7 @@
         "transferdeviceto": "Transfert d'appareil reçu",
         "unbinddevice": "Appareil délié",
         "unknownalarm": "Alarme inconnue",
+        "unlock": "Porte déverrouillée",
         "unlock_alarm": "Porte ouverte",
         "upgrade_failed": "Échec de la mise à jour",
         "upgrade_result": "Mise à jour terminée",
@@ -812,6 +814,17 @@
         "name": "Appel",
         "state": {
           "call": "Appel"
+        }
+      },
+      "detection": {
+        "name": "Détection",
+        "state": {
+          "motion": "Mouvement",
+          "person": "Personne",
+          "vehicle": "Véhicule",
+          "pet": "Animal",
+          "loitering": "Rôdage",
+          "sound": "Son anormal"
         }
       }
     },

@@ -22,6 +22,7 @@ from .const import (
     PARAM_APP_ID,
     PARAM_APP_SECRET,
     PARAM_CALL,
+    PARAM_DETECTION,
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_ENABLE_POLLING,
     PARAM_EVENT_PUSH_TYPES,
@@ -146,13 +147,17 @@ def async_remove_ungated_push_entities(hass: HomeAssistant, entry: ConfigEntry) 
     """
     coordinator = entry.runtime_data.coordinator
     from .binary_sensor import _iter_motion_sensors
-    from .event import _iter_call_events
+    from .event import _iter_call_events, _iter_detection_events
 
     allowed_motion = {
         imou_life_device_key(device) for _, device in _iter_motion_sensors(coordinator)
     }
     allowed_call = {
         imou_life_device_key(device) for _, device in _iter_call_events(coordinator)
+    }
+    allowed_detection = {
+        imou_life_device_key(device)
+        for _, device in _iter_detection_events(coordinator)
     }
     known = set(coordinator.devices_by_key)
     registry = er.async_get(hass)
@@ -162,13 +167,21 @@ def async_remove_ungated_push_entities(hass: HomeAssistant, entry: ConfigEntry) 
         if not sep or device_key not in known:
             continue
         drop = (
-            entity_entry.domain == "binary_sensor"
-            and entity_type == PARAM_MOTION
-            and device_key not in allowed_motion
-        ) or (
-            entity_entry.domain == "event"
-            and entity_type == PARAM_CALL
-            and device_key not in allowed_call
+            (
+                entity_entry.domain == "binary_sensor"
+                and entity_type == PARAM_MOTION
+                and device_key not in allowed_motion
+            )
+            or (
+                entity_entry.domain == "event"
+                and entity_type == PARAM_CALL
+                and device_key not in allowed_call
+            )
+            or (
+                entity_entry.domain == "event"
+                and entity_type == PARAM_DETECTION
+                and device_key not in allowed_detection
+            )
         )
         if drop:
             registry.async_remove(entity_entry.entity_id)

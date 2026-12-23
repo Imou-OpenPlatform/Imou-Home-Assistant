@@ -27,11 +27,13 @@ _UNLOCK_EVENTS = frozenset(
     {
         "control.lock.unlockevent",
         "control.lock.unlockrecord",
+        "unlock",
         "unlock_alarm",
         "e_unlockalarm",
+        "apopendoor",
     }
 )
-_LOCK_EVENTS = frozenset({"lock_alarm", "e_lockalarm"})
+_LOCK_EVENTS = frozenset({"lock", "lock_alarm", "e_lockalarm"})
 _JAMMED_EVENTS = frozenset({"control.lock.blocked"})
 
 

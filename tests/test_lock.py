@@ -178,6 +178,28 @@ async def test_lock_updates_from_alarm_push_events(hass: HomeAssistant) -> None:
         assert entity.is_locked is True
         assert entity.is_jammed is False
 
+        # Bare legacy unlock / lock / apOpenDoor push types update lock state.
+        hass.bus.async_fire(
+            EVENT_IMOU_ALARM,
+            {"device_id": "LOCK1", "msg_type": "unlock"},
+        )
+        await hass.async_block_till_done()
+        assert entity.is_locked is False
+
+        hass.bus.async_fire(
+            EVENT_IMOU_ALARM,
+            {"device_id": "LOCK1", "msg_type": "lock"},
+        )
+        await hass.async_block_till_done()
+        assert entity.is_locked is True
+
+        hass.bus.async_fire(
+            EVENT_IMOU_ALARM,
+            {"device_id": "LOCK1", "msg_type": "apOpenDoor"},
+        )
+        await hass.async_block_till_done()
+        assert entity.is_locked is False
+
         # Jammed push flag clears when polling reports normal state.
         from pyimouapi2.const import PARAM_LOCK_STATUS, PARAM_STATE
 

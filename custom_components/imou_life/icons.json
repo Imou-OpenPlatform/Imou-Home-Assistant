@@ -147,6 +147,9 @@
 		"event": {
 			"call": {
 				"default": "mdi:phone-incoming"
+			},
+			"detection": {
+				"default": "mdi:motion-sensor"
 			}
 		},
 		"camera": {

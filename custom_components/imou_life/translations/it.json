@@ -442,6 +442,7 @@
         "leakelectric": "Dispersione rilevata",
         "leftdetection": "Oggetto lasciato",
         "litelec": "Batteria al litio scarica",
+        "lock": "Porta bloccata",
         "lock_alarm": "Porta chiusa",
         "low_battery_alarm": "Batteria scarica",
         "low_humidity_alarm": "Umidità troppo bassa",
@@ -493,6 +494,7 @@
         "transferdeviceto": "Trasferimento dispositivo ricevuto",
         "unbinddevice": "Dispositivo dissociato",
         "unknownalarm": "Allarme sconosciuto",
+        "unlock": "Porta sbloccata",
         "unlock_alarm": "Porta aperta",
         "upgrade_failed": "Aggiornamento non riuscito",
         "upgrade_result": "Aggiornamento completato",
@@ -812,6 +814,17 @@
         "name": "Chiamata",
         "state": {
           "call": "Chiamata"
+        }
+      },
+      "detection": {
+        "name": "Rilevamento",
+        "state": {
+          "motion": "Movimento",
+          "person": "Persona",
+          "vehicle": "Veicolo",
+          "pet": "Animale domestico",
+          "loitering": "Sosta prolungata",
+          "sound": "Suono anomalo"
         }
       }
     },

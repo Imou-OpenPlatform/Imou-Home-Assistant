@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from datetime import UTC, datetime, tzinfo
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -18,6 +19,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 from homeassistant.helpers import translation
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pyimouapi2.ha_device import ImouHaDevice
 from pyimouapi2.push import (
     is_v2_capability_event_id,
@@ -36,6 +38,7 @@ from .const import (
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_NOTIFY_ON_ALARM,
     PARAM_WEBHOOK_ID,
+    SIGNAL_IMOU_ALARM_THUMBNAIL,
     imou_life_device_key,
     imou_life_device_keys_from_ids,
 )
@@ -61,6 +64,210 @@ _LOGGER = logging.getLogger(__name__)
 
 _PUSH_SECRET_KEYS = frozenset({"token", "accessToken", "access_token"})
 _PENDING_ALARM_LIMIT = 32
+_PUSH_DEDUP_WINDOW_SECONDS = 5.0
+
+# Narrow v1 allowlist for doorbell calls and smart-lock events that the Imou
+# Open Platform still delivers under the legacy ``alarm`` callback flag.
+_LEGACY_CALL_MSG_TYPES = frozenset(
+    {
+        "callevent",
+        "callbellevent",
+        "callquickevent",
+        "callsupplyevent",
+        "calleventcall",
+    }
+)
+_LEGACY_UNLOCK_MSG_TYPES = frozenset(
+    {
+        "unlock",
+        "unlock_alarm",
+        "e_unlockalarm",
+        "apopendoor",
+    }
+)
+_LEGACY_LOCK_MSG_TYPES = frozenset(
+    {
+        "lock",
+        "lock_alarm",
+        "e_lockalarm",
+    }
+)
+_LEGACY_COMPAT_ALARM_TYPES = (
+    _LEGACY_CALL_MSG_TYPES | _LEGACY_UNLOCK_MSG_TYPES | _LEGACY_LOCK_MSG_TYPES
+)
+
+_ALARM_CATEGORY_BY_KEY: dict[str, str] = {
+    "online": "online",
+    "offline": "offline",
+    "device.property.report": "property_report",
+    "call.session.called": "call",
+    "callevent": "call",
+    "callbellevent": "call",
+    "callquickevent": "call",
+    "callsupplyevent": "call",
+    "calleventcall": "call",
+    "detection.person.detected": "person",
+    "human": "person",
+    "aiperarea": "person",
+    "aiperareaalarm": "person",
+    "multivideoaiperarea": "person",
+    "multivideoaiperareaalarm": "person",
+    "detection.vehicle.detected": "vehicle",
+    "aiveharea": "vehicle",
+    "aivehareaalarm": "vehicle",
+    "multivideoaiveharea": "vehicle",
+    "multivideoaivehareaalarm": "vehicle",
+    "detection.pet.detected": "pet",
+    "multivideoaipetarea": "pet",
+    "multivideoaipetalarm": "pet",
+    "detection.loitering.detected": "loitering",
+    "hoveringalarm": "loitering",
+    "detection.sound.detected": "sound",
+    "abalarmsound": "sound",
+    "detection.motion.detected": "motion",
+    "videomotion": "motion",
+    "mobiledetect": "motion",
+    "motiondetect": "motion",
+    "smartmixdetect": "motion",
+    "crosslinedetection": "motion",
+    "areadetect": "motion",
+    "areadetectalarm": "motion",
+    "multivideoareadetect": "motion",
+    "multivideodetectalarm": "motion",
+    "alarmpir": "pir",
+    "pir_alarm": "pir",
+    "detection.door.opened": "door_open",
+    "detection.gate.opened": "door_open",
+    "detection.door.closed": "door_closed",
+    "detection.gate.closed": "door_closed",
+    "detection.gate.leftopen": "door_left_open",
+    "control.lock.unlockevent": "unlock",
+    "control.lock.unlockrecord": "unlock",
+    "unlock": "unlock",
+    "unlock_alarm": "unlock",
+    "apopendoor": "unlock",
+    "lock": "lock",
+    "lock_alarm": "lock",
+    "control.lock.blocked": "lock_jammed",
+    "control.lock.hijack": "lock_hijack",
+    "hijackalarm": "lock_hijack",
+    "control.lock.forcedlock": "lock_forced",
+    "opendoorabnormal": "lock_forced",
+    "control.lock.passwordfailed": "lock_auth_failed",
+    "control.lock.fingerprintfailed": "lock_auth_failed",
+    "control.lock.cardfailed": "lock_auth_failed",
+    "control.lock.invalidperiod": "lock_auth_failed",
+    "control.lock.hightemperature": "lock_high_temperature",
+    "control.lock.keyentered": "lock_key",
+    "control.lock.keyinserted": "lock_key",
+    "firealarm": "fire",
+    "gasalarm": "gas",
+    "smokealarm": "smoke",
+    "smoke_alarm": "smoke",
+    "hxsmokealarm": "smoke",
+    "wateralarm": "water",
+    "watersensor_alarm": "water",
+    "sos_alarm": "sos",
+    "urgencyalarm": "sos",
+    "btnonceaction": "sos",
+    "temper_alarm": "tamper",
+    "sensorabnormal": "tamper",
+}
+
+_URGENT_ALARM_CATEGORIES = frozenset(
+    {
+        "call",
+        "lock_hijack",
+        "lock_forced",
+        "lock_jammed",
+        "lock_high_temperature",
+        "fire",
+        "gas",
+        "smoke",
+        "water",
+        "sos",
+        "tamper",
+    }
+)
+
+# Benign closing / record-only events must not start 60s alarm clips.
+_NON_RECORDING_ALARM_CATEGORIES = frozenset({"door_closed", "lock", "lock_key"})
+
+
+def alarm_event_category(msg_type: str | None) -> str:
+    """Map v1/v2 msg_type onto a lowercase, version-independent category."""
+    if not isinstance(msg_type, str) or not msg_type.strip():
+        return "unknown"
+    key = msg_type.strip().lower()
+    if key in _ALARM_CATEGORY_BY_KEY:
+        return _ALARM_CATEGORY_BY_KEY[key]
+    if key.startswith("e_") and key[2:] in _ALARM_CATEGORY_BY_KEY:
+        return _ALARM_CATEGORY_BY_KEY[key[2:]]
+    return "alarm"
+
+
+def _is_legacy_call_msg_type(msg_type: str | None) -> bool:
+    """Return True for allowlisted legacy incoming-call push names."""
+    if not isinstance(msg_type, str):
+        return False
+    key = msg_type.strip().lower()
+    if key.startswith("e_"):
+        key = key[2:]
+    return key in _LEGACY_CALL_MSG_TYPES
+
+
+def _is_legacy_compat_alarm(msg_type: str | None) -> bool:
+    """Return True for allowlisted legacy call/lock alarm types."""
+    if not isinstance(msg_type, str):
+        return False
+    key = msg_type.strip().lower()
+    if key in _LEGACY_COMPAT_ALARM_TYPES:
+        return True
+    return _is_legacy_call_msg_type(msg_type)
+
+
+def _dedup_kind(msg_type: str | None) -> str | None:
+    """Group equivalent v1/v2 call and lock events for short-window dedup."""
+    if not isinstance(msg_type, str):
+        return None
+    key = msg_type.strip().lower()
+    if key == "call.session.called" or _is_legacy_call_msg_type(key):
+        return "call"
+    if (
+        key in ("control.lock.unlockevent", "control.lock.unlockrecord")
+        or key in _LEGACY_UNLOCK_MSG_TYPES
+    ):
+        return "unlock"
+    if key in _LEGACY_LOCK_MSG_TYPES:
+        return "lock"
+    return None
+
+
+def _is_duplicate_compat_push(
+    runtime: ImouRuntimeData,
+    event_data: dict[str, Any],
+    msg_type: str | None,
+) -> bool:
+    """Drop duplicate call/lock pushes arriving within the dedup window."""
+    kind = _dedup_kind(msg_type)
+    if kind is None:
+        return False
+    device_id = str(event_data.get("device_id") or "")
+    if not device_id:
+        return False
+    channel = event_data.get("channel_id")
+    channel_key = "" if kind != "call" or channel is None else str(channel)
+    now = time.monotonic()
+    cutoff = now - _PUSH_DEDUP_WINDOW_SECONDS
+    recent = runtime.recent_push_dedup
+    for stale_key in [k for k, ts in recent.items() if ts < cutoff]:
+        del recent[stale_key]
+    dedup_key = (device_id, channel_key, kind)
+    previous = recent.get(dedup_key)
+    if previous is not None and previous >= cutoff:
+        return True
+    recent[dedup_key] = now
+    return False
 
 
 def _redact_url(value: str) -> str:
@@ -90,6 +297,16 @@ def _redact_push_secrets(value: Any) -> Any:
 def _redacted_push_for_log(event_data: dict[str, Any]) -> dict[str, Any]:
     """Copy push fields for debug logs, including the raw body, minus secrets."""
     return _redact_push_secrets(event_data)
+
+
+def _public_bus_event_data(event_data: dict[str, Any]) -> dict[str, Any]:
+    """Build a sanitized HA bus payload without auth tokens or signed URL queries."""
+    bus_data = dict(event_data)
+    bus_data.pop("token", None)
+    if "raw" in bus_data:
+        bus_data["raw"] = _redact_push_secrets(bus_data["raw"])
+    bus_data["event_category"] = alarm_event_category(event_data.get("msg_type"))
+    return bus_data
 
 
 def _notify_on_alarm_enabled(hass: HomeAssistant, event_data: dict[str, Any]) -> bool:
@@ -468,6 +685,21 @@ async def _async_send_notifications(
         service_data: dict[str, Any] = {"message": message, "title": title}
         if _is_companion_notify(svc_domain, svc_name):
             notify_data: dict[str, Any] = {}
+            device_key = resolve_ha_device_key(
+                hass,
+                event_data.get("device_id"),
+                event_data.get("channel_id"),
+                event_data.get("product_id"),
+            ) or event_data.get("device_id")
+            if device_key:
+                notify_data["group"] = f"{DOMAIN}_{device_key}"
+            category = alarm_event_category(event_data.get("msg_type"))
+            if category in _URGENT_ALARM_CATEGORIES:
+                notify_data["channel"] = f"{DOMAIN}_urgent"
+                notify_data["importance"] = "high"
+                notify_data["push"] = {"interruption-level": "time-sensitive"}
+            else:
+                notify_data["channel"] = f"{DOMAIN}_alarm"
             if ha_device is not None:
                 path = f"/config/devices/device/{ha_device.id}"
                 notify_data["url"] = path
@@ -549,8 +781,12 @@ def _resolve_imou_ha_device_for_push(
 
 
 def _accepted_push(entry: ConfigEntry, msg_type: str | None) -> bool:
-    """Accept only v2 capability events / property reports and online/offline."""
-    if is_v2_property_report(msg_type) or is_v2_capability_event_id(msg_type):
+    """Accept v2 capability events, allowlisted legacy call/lock alarms, and status."""
+    if (
+        is_v2_property_report(msg_type)
+        or is_v2_capability_event_id(msg_type)
+        or _is_legacy_compat_alarm(msg_type)
+    ):
         return event_push_type_active(entry, EVENT_PUSH_TYPE_CAPABILITY_EVENT)
     if msg_type in ("online", "offline"):
         return event_push_type_active(entry, EVENT_PUSH_TYPE_DEVICE_STATUS)
@@ -558,7 +794,9 @@ def _accepted_push(entry: ConfigEntry, msg_type: str | None) -> bool:
 
 
 def _is_security_alarm(msg_type: str | None) -> bool:
-    """A capability event is an alarm unless it is a property report or status."""
+    """Return True for alarm-class pushes that fire EVENT_IMOU_ALARM."""
+    if _is_legacy_compat_alarm(msg_type):
+        return True
     if not is_v2_capability_event_id(msg_type):
         return False
     return msg_type not in ("online", "offline", "device.property.report")
@@ -659,19 +897,7 @@ async def _async_dispatch_imou_push(
     try:
         msg_type = event_data.get("msg_type")
         runtime.record_push_msg(msg_type)
-        thumbnail_local = None
         is_alarm = _is_security_alarm(msg_type)
-        if is_alarm:
-            thumbnail_local = await async_maybe_decrypt_thumbnail(
-                hass, entry, runtime, event_data
-            )
-            if thumbnail_local:
-                event_data["thumbnail_path"] = thumbnail_local
-            _LOGGER.debug(
-                "Alarm thumbnail for %s: %s",
-                event_data.get("device_id"),
-                thumbnail_local or "none",
-            )
         if is_v2_property_report(msg_type):
             _apply_v2_property_report_push(runtime, event_data)
         elif msg_type in ("online", "offline"):
@@ -681,9 +907,35 @@ async def _async_dispatch_imou_push(
                     device, msg_type == "online"
                 )
                 runtime.coordinator.async_update_listeners()
-        hass.bus.async_fire(EVENT_IMOU_EVENT, event_data)
+        bus_event_data = _public_bus_event_data(event_data)
+        hass.bus.async_fire(EVENT_IMOU_EVENT, bus_event_data)
         if is_alarm:
-            _async_publish_alarm(hass, runtime, event_data)
+            # Fire entities and automations immediately instead of blocking on
+            # alarm-picture download/decryption over the network.
+            _async_publish_alarm(hass, runtime, bus_event_data)
+            category = bus_event_data["event_category"]
+            if category not in _NON_RECORDING_ALARM_CATEGORIES:
+                await async_maybe_record_from_alarm(hass, entry, event_data)
+            thumbnail_local = await async_maybe_decrypt_thumbnail(
+                hass, entry, runtime, event_data
+            )
+            if thumbnail_local:
+                event_data["thumbnail_path"] = thumbnail_local
+                async_dispatcher_send(
+                    hass,
+                    SIGNAL_IMOU_ALARM_THUMBNAIL,
+                    {
+                        "device_id": event_data.get("device_id"),
+                        "channel_id": event_data.get("channel_id"),
+                        "product_id": event_data.get("product_id"),
+                        "thumbnail_path": thumbnail_local,
+                    },
+                )
+            _LOGGER.debug(
+                "Alarm thumbnail for %s: %s",
+                event_data.get("device_id"),
+                thumbnail_local or "none",
+            )
             if _notify_on_alarm_enabled(hass, event_data):
                 web_notified = False
                 want_web = bool(
@@ -713,7 +965,6 @@ async def _async_dispatch_imou_push(
                         skip_web_drawer=web_notified,
                         rendered=rendered,
                     )
-            await async_maybe_record_from_alarm(hass, entry, event_data)
     except Exception:
         _LOGGER.exception("Failed while processing accepted Imou webhook push")
 
@@ -828,6 +1079,15 @@ async def async_handle_imou_webhook(
             )
             runtime.record_unhandled_push("capability_not_allowed", msg_type)
             return web.Response(status=200, text="ok")
+
+    if _is_duplicate_compat_push(runtime, event_data, msg_type):
+        _LOGGER.debug(
+            "Ignoring duplicate push for %s: %s",
+            device_id,
+            msg_type,
+        )
+        runtime.record_unhandled_push("duplicate", msg_type)
+        return web.Response(status=200, text="ok")
 
     # ACK first so Imou does not stop pushing while we resolve/notify. The task is
     # tied to the entry so it cannot outlive the runtime data it holds.

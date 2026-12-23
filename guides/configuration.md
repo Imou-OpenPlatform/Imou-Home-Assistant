@@ -71,7 +71,7 @@ Live streams always use `https`. There is no protocol choice: on an HTTPS Home A
 | Notification targets | Registered notify services to message on an alarm, one message per alarm. Leave empty to drive everything from automations instead. Add `notify.persistent_notification` to also get the alarm in the Home Assistant web notification drawer. | empty |
 | Clip duration (seconds) | How long **Record on alarm** keeps the cloud live stream after an alarm. Range 15–180. Uses live-stream quota. Each camera's switch is on its device page. A clip is saved only while alarm push is on. | 60 |
 
-A device page also has a **Notify on alarm** switch, so one noisy camera can be silenced without touching this page.
+A device page also has a **Notify on alarm** switch, so one noisy camera can be silenced without touching this page. Companion App notifications are grouped per device, and urgent alerts (incoming calls, lock hijack/forced/jammed, safety alarms) use high-priority / time-sensitive delivery.
 
 ### Alarm pictures
 
@@ -84,7 +84,7 @@ Prerequisites:
 
 Pictures are written to `/local/imou_life/thumbs/` and served **without authentication** for roughly 24 hours, so anyone holding the URL can view them. If `/config/www` did not exist before, restart Home Assistant once after the first picture is written. Many motion pushes carry no picture URL at all; those notifications stay text-only.
 
-Each camera also gets an **Alarm picture** entity with the last still this Home Assistant decrypted. Pin it on a dashboard. It uses the same decrypt path as notifications (not a live snapshot). The entity is unavailable while event push (**Device capability events**) is off, and empty until a push includes a picture that decrypts.
+Each camera also gets an **Alarm picture** entity with the last still this Home Assistant decrypted. Pin it on a dashboard, or trigger automations from it when you need the decrypted image (alarm events themselves fire immediately without waiting for decryption). It uses the same decrypt path as notifications (not a live snapshot). The entity is unavailable while event push (**Device capability events**) is off, and empty until a push includes a picture that decrypts.
 
 On iOS an unexpanded notification shows a small thumbnail — long-press or pull it down to see the full-size picture. Alarm stills come from the cloud at the resolution it chose, commonly 640×480.
 
@@ -98,7 +98,7 @@ Clip length is set under **Configure → Alarm push and notifications** (default
 
 Wait until the camera entity is not `unavailable`.
 
-Not supported: reliable pre-roll, 24/7 NVR-style recording, writing the switch back to the Imou cloud, downloading Imou **cloud** history clips, or local camera RTSP (live view is a cloud stream). Overlapping alarms on the same camera are skipped until the current clip duration elapses.
+Not supported: reliable pre-roll, 24/7 NVR-style recording, writing the switch back to the Imou cloud, downloading Imou **cloud** history clips, or local camera RTSP (live view is a cloud stream). Overlapping alarms on the same camera are skipped until the current clip duration elapses, and benign closing/record events (such as door closed or lock closed) do not start a recording.
 
 | Symptom | What to do |
 | --- | --- |
@@ -241,7 +241,7 @@ Alarm notifications include detected targets and a picture description when the 
 | 通知目标 | 告警时要通知的 notify 服务，每条告警发一条消息。留空则完全交给自动化。想在 Home Assistant 网页通知栏也看到告警，把 `notify.persistent_notification` 加进来。 | 空 |
 | 片段时长（秒） | **告警时录像** 在告警后从云端直播录多少秒，15–180。消耗直播配额。各摄像头的开关在设备页。只在告警推送开启时才会录。 | 60 |
 
-设备页上还有一个 **告警时通知** 开关，可以单独静音某个吵闹的摄像头，不用动这一页。
+设备页上还有一个 **告警时通知** 开关，可以单独静音某个吵闹的摄像头，不用动这一页。Companion App 通知按设备分组折叠，呼叫、门锁劫持/防撬/受阻及安全类紧急告警采用高优先级 / 时效性提醒。
 
 ### 告警图片
 
@@ -254,7 +254,7 @@ Alarm notifications include detected targets and a picture description when the 
 
 图片写在 `/local/imou_life/thumbs/`，**不做身份验证**，保留约 24 小时，也就是说拿到 URL 的人都能查看。如果 `/config/www` 原先不存在，首次生成图片后需要重启一次 Home Assistant。很多移动侦测推送根本不带图片 URL，这类通知仍是纯文本。
 
-每路镜头还有一个 **告警图片** 实体，显示本机最近解密成功的那一张，可以钉在仪表盘。和通知用同一套解密，不会去拍直播快照。未开事件推送（**设备能力事件**）时实体不可用；要等一次带图且解密成功的推送才会有画面。
+每路镜头还有一个 **告警图片** 实体，显示本机最近解密成功的那一张，可以钉在仪表盘，也可在需要用解密图片触发自动化时监听该实体（告警事件本身会立即触发，不等待解密完成）。和通知用同一套解密，不会去拍直播快照。未开事件推送（**设备能力事件**）时实体不可用；要等一次带图且解密成功的推送才会有画面。
 
 iOS 上未展开的通知只显示小缩略图，**长按或下拉展开才是原图**。告警图由云端按它选定的清晰度下发，常见是 640×480。
 
@@ -268,7 +268,7 @@ iOS 上未展开的通知只显示小缩略图，**长按或下拉展开才是�
 
 等相机实体不是 `unavailable` 再测。
 
-不支持：可靠预录、7×24 NVR 式录像、把开关写回乐橙云、下载乐橙**云端历史**录像、局域网摄像头 RTSP（当前直播为云端拉流）。同一摄像头在当前片段时长内的重复告警会被跳过。
+不支持：可靠预录、7×24 NVR 式录像、把开关写回乐橙云、下载乐橙**云端历史**录像、局域网摄像头 RTSP（当前直播为云端拉流）。同一摄像头在当前片段时长内的重复告警会被跳过；关门、上锁等非安防记录类事件不会触发录像。
 
 | 现象 | 处理 |
 | --- | --- |

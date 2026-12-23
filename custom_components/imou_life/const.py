@@ -134,6 +134,9 @@ PARAM_SELECTED_DEVICES = "selected_devices"
 PARAM_EXCLUDED_DEVICES = "excluded_devices"
 PARAM_ENABLE_EVENT_PUSH = "enable_event_push"
 PARAM_EVENT_PUSH_TYPES = "event_push_types"
+PARAM_COMPAT_ALARM_ADDED = "compat_alarm_flag_added"
+OPT_CAPABILITY_EVENT_SYNCED = "capability_event_cloud_synced"
+OPT_COMPAT_ALARM_SYNCED = "compat_alarm_cloud_synced"
 PARAM_NOTIFY_SERVICES = "notify_services"
 PARAM_SNAP_DETECT = "snap_detect"
 SERVICE_DEVICE_SNAP_DETECT = "device_snap_detect"
@@ -160,6 +163,7 @@ PARAM_MOTION_DETECT = "motion_detect"
 PARAM_MOTION = "motion"
 MOTION_OFF_DELAY = 15
 PARAM_CALL = "call"
+PARAM_DETECTION = "detection"
 PARAM_ALARM_PICTURE = "alarm_picture"
 PARAM_SIREN = "siren"
 PARAM_LOCK = "lock"
@@ -317,6 +321,31 @@ def merge_callback_flags(existing: set[str], selected_types: list[str]) -> set[s
     return (set(existing) - HA_CALLBACK_FLAGS) | selected
 
 
+def apply_ha_callback_flags(
+    existing: set[str],
+    selected_types: list[str],
+    *,
+    compat_alarm_added: bool = False,
+) -> tuple[set[str], bool]:
+    """Merge HA flags and manage the companion alarm flag for call/lock pushes.
+
+    Returns ``(merged_flags, next_compat_alarm_added)``. While the platform
+    still delivers doorbell calls (``callEvent``) and lock events (``unlock``)
+    only under the legacy ``alarm`` flag, enabling ``capabilityEvent`` ensures
+    ``alarm`` is also subscribed on the cloud. Only a flag added by HA is
+    removed again when the user disables capability events or event push.
+    """
+    merged = merge_callback_flags(existing, selected_types)
+    if CALLBACK_FLAG_CAPABILITY_EVENT in merged:
+        if CALLBACK_FLAG_ALARM not in merged:
+            merged.add(CALLBACK_FLAG_ALARM)
+            return merged, True
+        return merged, compat_alarm_added
+    if compat_alarm_added:
+        merged.discard(CALLBACK_FLAG_ALARM)
+    return merged, False
+
+
 def sanitize_event_push_types(types: list[str]) -> list[str]:
     """Drop legacy UI keys and unknown strings that map only to removed flags."""
     allowed = set(EVENT_PUSH_TYPE_OPTIONS_ALWAYS)
@@ -346,6 +375,7 @@ def callback_flags_to_event_push_types(flags: list[str]) -> list[str]:
 
 EVENT_IMOU_EVENT = f"{DOMAIN}_event"
 EVENT_IMOU_ALARM = f"{DOMAIN}_alarm"
+SIGNAL_IMOU_ALARM_THUMBNAIL = f"{DOMAIN}_alarm_thumbnail"
 
 # service
 SERVICE_CONTROL_MOVE_PTZ = "control_move_ptz"

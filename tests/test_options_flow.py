@@ -870,6 +870,66 @@ async def test_event_push_save_off_turns_off_when_no_flags_remain(
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
+async def test_event_push_save_on_adds_companion_alarm_and_off_removes_it(
+    hass, imou_config_flow_with_devices
+) -> None:
+    """Enabling capability_event adds companion alarm and disabling removes it."""
+    client = imou_config_flow_with_devices.return_value
+    client.async_get_message_callback = AsyncMock(
+        return_value={"callbackFlag": "", "callbackUrl": ""}
+    )
+    client.async_set_message_callback = AsyncMock()
+
+    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT, options={})
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "event_push"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        _event_push_input(
+            **{
+                PARAM_ENABLE_EVENT_PUSH: True,
+                PARAM_WEBHOOK_URL: "https://example.test/hook",
+                PARAM_EVENT_PUSH_TYPES: ["capability_event"],
+            }
+        ),
+    )
+    _assert_returned_to_menu(result)
+    client.async_set_message_callback.assert_awaited_once_with(
+        status="on",
+        callback_url="https://example.test/hook",
+        callback_flag=["alarm", "capabilityEvent"],
+        base_push="1",
+    )
+    assert entry.options["compat_alarm_flag_added"] is True
+
+    # Now disable event push: the HA-added alarm flag is cleaned up too.
+    client.async_get_message_callback = AsyncMock(
+        return_value={
+            "callbackFlag": "alarm,capabilityEvent",
+            "callbackUrl": "https://example.test/hook",
+        }
+    )
+    client.async_set_message_callback.reset_mock()
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "event_push"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        _event_push_input(**{PARAM_ENABLE_EVENT_PUSH: False}),
+    )
+    _assert_returned_to_menu(result)
+    client.async_set_message_callback.assert_awaited_once_with(
+        status="off",
+        base_push="1",
+    )
+    assert entry.options["compat_alarm_flag_added"] is False
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
 async def test_event_push_save_fails_if_open_snapshot_failed(
     hass, imou_config_flow_with_devices
 ) -> None:

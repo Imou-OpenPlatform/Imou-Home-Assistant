@@ -49,9 +49,12 @@ from .const import (
     DORMANT_WRITE_RETRY_WAIT_MAX,
     DORMANT_WRITE_RETRY_WAIT_MIN,
     HA_CALLBACK_FLAGS,
+    OPT_CAPABILITY_EVENT_SYNCED,
+    OPT_COMPAT_ALARM_SYNCED,
     PARAM_API_URL,
     PARAM_APP_ID,
     PARAM_APP_SECRET,
+    PARAM_COMPAT_ALARM_ADDED,
     PARAM_DORMANT_WRITE_RETRY_WAIT,
     PARAM_DOWNLOAD_SNAP_WAIT_TIME,
     PARAM_ENABLE_EVENT_PUSH,
@@ -67,10 +70,10 @@ from .const import (
     PARAM_WEBHOOK_URL,
     api_url_from_region,
     api_url_region_from_value,
+    apply_ha_callback_flags,
     callback_flags_to_event_push_types,
     checked_ha_push_types,
     event_push_selector_options,
-    merge_callback_flags,
     migrate_legacy_event_push_types,
 )
 from .event_push import remember_push_subscribed_types
@@ -486,6 +489,7 @@ class ImouOptionsFlow(OptionsFlow):
         self._devices_map: dict[str, str] = {}
         self._devices_error: str = ""
         self._callback_error: str = ""
+        self._next_compat_alarm_added: bool = False
 
     @staticmethod
     def _suggested_option_subset(
@@ -980,7 +984,14 @@ class ImouOptionsFlow(OptionsFlow):
                         errors["base"] = error_key
                         error_detail = self._callback_error
             if not errors:
-                self._save_options(**flat)
+                self._save_options(
+                    **flat,
+                    **{
+                        PARAM_COMPAT_ALARM_ADDED: self._next_compat_alarm_added,
+                        OPT_CAPABILITY_EVENT_SYNCED: True,
+                        OPT_COMPAT_ALARM_SYNCED: True,
+                    },
+                )
                 return await self.async_step_init()
             suggested_source = {**stored, **flat}
 
@@ -1007,9 +1018,16 @@ class ImouOptionsFlow(OptionsFlow):
         callback_url: str,
         selected_types: list[str],
     ) -> str | None:
-        """Merge the two HA flags into the open snapshot and write to the cloud."""
+        """Merge HA flags (plus companion alarm flag) into the snapshot and write."""
         selected_types_to_merge = selected_types if enable_push else []
-        merged = merge_callback_flags(self._callback_flags, selected_types_to_merge)
+        merged, next_compat_alarm_added = apply_ha_callback_flags(
+            self._callback_flags,
+            selected_types_to_merge,
+            compat_alarm_added=bool(
+                self.config_entry.options.get(PARAM_COMPAT_ALARM_ADDED)
+            ),
+        )
+        self._next_compat_alarm_added = next_compat_alarm_added
         runtime = get_runtime_data(self.config_entry)
         client = runtime.client if runtime is not None else None
         owned = False
