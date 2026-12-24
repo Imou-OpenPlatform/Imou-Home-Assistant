@@ -9,7 +9,7 @@ rules:
   dependency-transparency: done
   docs-actions:
     status: exempt
-    comment: Only control_move_ptz custom service remains; standard domain services cover the rest.
+    comment: Only the control_move_ptz and control_location_ptz custom services remain (documented in README); standard domain services cover the rest.
   docs-high-level-description: done
   docs-installation-instructions: done
   entity-unique-id: done

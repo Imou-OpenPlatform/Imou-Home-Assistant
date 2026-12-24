@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 from custom_components.imou_life.const import (
     PLATFORMS,
+    SERVICE_CONTROL_LOCATION_PTZ,
     SERVICE_CONTROL_MOVE_PTZ,
     SERVICE_DEVICE_SNAP_DETECT,
     SERVICE_REFRESH_AI_INSIGHT_BRIEFING,
@@ -39,6 +40,7 @@ DOMAIN_SERVICES = {
 
 # Entity services registered on a platform.
 ENTITY_SERVICES = {
+    SERVICE_CONTROL_LOCATION_PTZ,
     SERVICE_CONTROL_MOVE_PTZ,
 }
 

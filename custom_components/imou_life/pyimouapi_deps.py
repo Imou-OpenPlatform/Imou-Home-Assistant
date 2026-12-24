@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib import metadata
 from typing import Any
 
-REQUIRED_PYIMOUAPI_VERSION = "2.0.4"
+REQUIRED_PYIMOUAPI_VERSION = "2.0.5"
 
 
 def pyimouapi_dependency_status() -> tuple[bool, dict[str, str]]:

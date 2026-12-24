@@ -2,6 +2,12 @@
 
 ## English
 
+### [2.0.5]
+
+#### Added
+
+- **PTZ absolute position**: New `imou_life.control_location_ptz` action on camera entities moves a PTZ camera to a `horizontal` (-1 to 1), `vertical` (-1 to 1), and `zoom` (0 to 1) position. It is meant for PTZ cameras that cannot save collection points, such as the Ranger 2 (#131). Omitted fields are sent as 0; cameras that do not support it return an error. Requires `pyimouapi2` 2.0.5 (installed automatically with this integration).
+
 ### [2.0.4]
 
 #### Added
@@ -426,6 +432,12 @@
 ---
 
 ## 中文
+
+### [2.0.5]
+
+#### 新增
+
+- **云台绝对位置**：摄像头实体新增 `imou_life.control_location_ptz` 动作，可将云台移动到指定的 `horizontal`（-1 到 1）、`vertical`（-1 到 1）和 `zoom`（0 到 1）位置，适用于 Ranger 2 等无法保存收藏点的云台摄像头（#131）。未填写的参数按 0 发送；不支持的摄像头调用时会返回错误。依赖 `pyimouapi2` 2.0.5（随集成自动安装）。
 
 ### [2.0.4]
 
