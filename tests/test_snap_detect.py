@@ -22,7 +22,7 @@ from pyimouapi2.const import ERROR_CODE_OPEN_API_QUOTA_EXCEEDED
 from pyimouapi2.exceptions import ImouException
 from pytest_homeassistant_custom_component.common import async_mock_service
 
-from .conftest import setup_imou_runtime
+from .conftest import collect_into, setup_imou_runtime
 
 
 def _drawer_message(hass: HomeAssistant) -> str:
@@ -101,7 +101,7 @@ async def test_device_snap_detect_quota_opens_trial_dialog(
         suggested_object_id="front_snap_detect",
     )
     events: list[Event[dict[str, str]]] = []
-    hass.bus.async_listen(EVENT_AI_INSIGHT_TRIAL, events.append)
+    hass.bus.async_listen(EVENT_AI_INSIGHT_TRIAL, collect_into(events))
     call = ServiceCall(
         hass,
         DOMAIN,
