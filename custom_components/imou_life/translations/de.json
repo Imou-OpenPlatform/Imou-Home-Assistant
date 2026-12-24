@@ -908,6 +908,24 @@
           "description": "Briefing day to load"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "PTZ-Position setzen",
+      "description": "Bewegt die Kamera an eine absolute horizontale, vertikale und Zoom-Position.",
+      "fields": {
+        "horizontal": {
+          "name": "Horizontal",
+          "description": "Horizontale Position (-1 bis 1)."
+        },
+        "vertical": {
+          "name": "Vertikal",
+          "description": "Vertikale Position (-1 bis 1)."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Zoom-Position (0 bis 1)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -1009,6 +1027,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "Diese Kamera steht nicht in der AI-Insight-Liste."
+    },
+    "ptz_location_failed": {
+      "message": "Die Kamera konnte nicht an die gewünschte PTZ-Position bewegt werden: {error}"
     }
   }
 }

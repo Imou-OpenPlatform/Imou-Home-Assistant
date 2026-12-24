@@ -908,6 +908,24 @@
           "description": "要加载的简报日期"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "设置云台绝对位置",
+      "description": "将摄像头云台移动到指定的水平、垂直和变焦位置。",
+      "fields": {
+        "horizontal": {
+          "name": "水平位置",
+          "description": "水平坐标（-1 到 1）。"
+        },
+        "vertical": {
+          "name": "垂直位置",
+          "description": "垂直坐标（-1 到 1）。"
+        },
+        "zoom": {
+          "name": "变焦",
+          "description": "变焦位置（0 到 1）。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -1009,6 +1027,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "这台摄像头不在智见设备列表里。"
+    },
+    "ptz_location_failed": {
+      "message": "无法将摄像头移动到指定云台位置：{error}"
     }
   }
 }

@@ -379,6 +379,10 @@ SIGNAL_IMOU_ALARM_THUMBNAIL = f"{DOMAIN}_alarm_thumbnail"
 
 # service
 SERVICE_CONTROL_MOVE_PTZ = "control_move_ptz"
+SERVICE_CONTROL_LOCATION_PTZ = "control_location_ptz"
+ATTR_PTZ_HORIZONTAL = "horizontal"
+ATTR_PTZ_VERTICAL = "vertical"
+ATTR_PTZ_ZOOM = "zoom"
 
 
 PLATFORMS: list[Platform] = [

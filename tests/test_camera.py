@@ -84,6 +84,35 @@ def _cleanup_camera(camera: ImouCamera) -> None:
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
+async def test_control_location_ptz_calls_device_manager(hass: HomeAssistant) -> None:
+    """The service handler forwards absolute (h, v, z) coordinates to the API."""
+    device = _device()
+    camera = _camera(hass, device)
+    camera.coordinator.device_manager.async_control_location_ptz = AsyncMock()
+
+    await camera.async_handle_control_location_ptz(0.5, -0.2, 0.0)
+
+    camera.coordinator.device_manager.async_control_location_ptz.assert_awaited_once_with(
+        device, 0.5, -0.2, 0.0
+    )
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_control_location_ptz_translates_api_error(hass: HomeAssistant) -> None:
+    """Cloud API failures surface as a translated HomeAssistantError."""
+    device = _device()
+    camera = _camera(hass, device)
+    camera.coordinator.device_manager.async_control_location_ptz = AsyncMock(
+        side_effect=ImouException("unsupported")
+    )
+
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await camera.async_handle_control_location_ptz(0.0, 0.0, 0.0)
+
+    assert exc_info.value.translation_key == "ptz_location_failed"
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
 async def test_watching_does_not_replace_the_url(hass: HomeAssistant) -> None:
     """An active pull keeps the ticket valid; swapping it would cut the picture."""
     device = _device()

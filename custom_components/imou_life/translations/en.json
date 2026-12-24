@@ -908,6 +908,24 @@
           "description": "Briefing day to load"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "Set PTZ position",
+      "description": "Move the camera to an absolute horizontal, vertical, and zoom position.",
+      "fields": {
+        "horizontal": {
+          "name": "Horizontal",
+          "description": "Horizontal position (-1 to 1)."
+        },
+        "vertical": {
+          "name": "Vertical",
+          "description": "Vertical position (-1 to 1)."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Zoom position (0 to 1)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -1009,6 +1027,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "That camera is not in the AI Insight list."
+    },
+    "ptz_location_failed": {
+      "message": "Could not move the camera to the requested PTZ position: {error}"
     }
   }
 }

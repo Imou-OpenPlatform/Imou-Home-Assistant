@@ -908,6 +908,24 @@
           "description": "Briefing day to load"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "Imposta posizione PTZ",
+      "description": "Sposta la telecamera su una posizione assoluta orizzontale, verticale e di zoom.",
+      "fields": {
+        "horizontal": {
+          "name": "Orizzontale",
+          "description": "Posizione orizzontale (da -1 a 1)."
+        },
+        "vertical": {
+          "name": "Verticale",
+          "description": "Posizione verticale (da -1 a 1)."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Posizione zoom (da 0 a 1)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -1009,6 +1027,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "Questa telecamera non è nell'elenco di AI Insight."
+    },
+    "ptz_location_failed": {
+      "message": "Impossibile spostare la telecamera nella posizione PTZ richiesta: {error}"
     }
   }
 }

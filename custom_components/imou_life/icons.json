@@ -175,6 +175,9 @@
 		"control_move_ptz": {
 			"service": "mdi:cursor-move"
 		},
+		"control_location_ptz": {
+			"service": "mdi:crosshairs-gps"
+		},
 		"device_snap_detect": {
 			"service": "mdi:image-search"
 		}

@@ -13,20 +13,26 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
+import voluptuous as vol
 from pyimouapi2.const import PARAM_STATE
 from pyimouapi2.exceptions import ImouException
 from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
+    ATTR_PTZ_HORIZONTAL,
+    ATTR_PTZ_VERTICAL,
+    ATTR_PTZ_ZOOM,
     CONF_HD,
     DOMAIN,
     PARAM_DOWNLOAD_SNAP_WAIT_TIME,
     PARAM_HEADER_DETECT,
     PARAM_LIVE_RESOLUTION,
     PARAM_MOTION_DETECT,
+    SERVICE_CONTROL_LOCATION_PTZ,
 )
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .entity import ImouEntity, async_add_imou_entities
@@ -71,6 +77,23 @@ async def async_setup_entry(
 ) -> None:
     """Set up Imou camera entities."""
     async_add_imou_entities(entry, async_add_entities, ImouCamera, _iter_cameras)
+
+    platform = entity_platform.async_get_current_platform()
+    platform.async_register_entity_service(
+        SERVICE_CONTROL_LOCATION_PTZ,
+        {
+            vol.Required(ATTR_PTZ_HORIZONTAL, default=0.0): vol.All(
+                vol.Coerce(float), vol.Range(min=-1.0, max=1.0)
+            ),
+            vol.Required(ATTR_PTZ_VERTICAL, default=0.0): vol.All(
+                vol.Coerce(float), vol.Range(min=-1.0, max=1.0)
+            ),
+            vol.Required(ATTR_PTZ_ZOOM, default=0.0): vol.All(
+                vol.Coerce(float), vol.Range(min=0.0, max=1.0)
+            ),
+        },
+        "async_handle_control_location_ptz",
+    )
 
 
 class ImouCamera(ImouEntity, Camera):
@@ -255,6 +278,23 @@ class ImouCamera(ImouEntity, Camera):
             except ImouException as e:
                 self._raise_imou_ha_error(e, "switch_operation_failed")
         self.async_write_ha_state()
+
+    async def async_handle_control_location_ptz(
+        self,
+        horizontal: float,
+        vertical: float,
+        zoom: float,
+    ) -> None:
+        """Service: move PTZ to an absolute (horizontal, vertical, zoom) position."""
+        try:
+            await self.coordinator.device_manager.async_control_location_ptz(
+                self.device,
+                horizontal,
+                vertical,
+                zoom,
+            )
+        except ImouException as e:
+            self._raise_imou_ha_error(e, "ptz_location_failed")
 
     @property
     def supported_features(self) -> CameraEntityFeature:
