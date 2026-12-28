@@ -43,7 +43,7 @@ PARALLEL_UPDATES = 1
 
 _SIREN_BUTTONS = frozenset({PARAM_SIREN_START, PARAM_SIREN_STOP})
 _WHITE_LIGHT_BUTTONS = frozenset({"white_light_start", "white_light_stop"})
-_LOCK_BUTTONS = frozenset({PARAM_LOCK_CLOSE})
+_LOCK_BUTTONS = frozenset({PARAM_LOCK_OPEN, PARAM_LOCK_CLOSE})
 _HIDDEN_BUTTONS = _SIREN_BUTTONS | _WHITE_LIGHT_BUTTONS | _LOCK_BUTTONS
 
 
@@ -128,8 +128,6 @@ class ImouButton(ImouEntity, ButtonEntity):
         """Return button icons for actions without a device class."""
         if self._entity_type == PARAM_SNAP_DETECT:
             return "mdi:image-search"
-        if self._entity_type == PARAM_LOCK_OPEN:
-            return "mdi:lock-open-variant"
         return None
 
     @property

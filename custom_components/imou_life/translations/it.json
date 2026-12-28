@@ -829,9 +829,6 @@
       },
       "ai_insight_trial": {
         "name": "Prova di AI Insight"
-      },
-      "lock_open": {
-        "name": "Sblocca"
       }
     },
     "camera": {

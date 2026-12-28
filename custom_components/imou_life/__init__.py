@@ -52,6 +52,8 @@ _REPLACED_BUTTON_SUFFIXES = (
     "$siren_stop",
     "$white_light_start",
     "$white_light_stop",
+    "$lock_open",
+    "$lock_close",
 )
 _REPLACED_SWITCH_SUFFIXES = ("$white_light", "$wide_dynamic")
 _REPLACED_DOORBELL_SUFFIX = "$doorbell"

@@ -829,9 +829,6 @@
       },
       "snap_detect": {
         "name": "Snapshot AI detection"
-      },
-      "lock_open": {
-        "name": "Unlock"
       }
     },
     "camera": {

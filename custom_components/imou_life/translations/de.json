@@ -829,9 +829,6 @@
       },
       "ai_insight_trial": {
         "name": "AI Insight testen"
-      },
-      "lock_open": {
-        "name": "Entsperren"
       }
     },
     "camera": {

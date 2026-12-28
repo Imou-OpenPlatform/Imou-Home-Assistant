@@ -154,9 +154,6 @@
 			},
 			"siren_stop": {
 				"default": "mdi:bullhorn-outline"
-			},
-			"lock_open": {
-				"default": "mdi:lock-open-variant"
 			}
 		},
 		"event": {

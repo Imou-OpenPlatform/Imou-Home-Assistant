@@ -829,9 +829,6 @@
       },
       "ai_insight_trial": {
         "name": "Essai AI Insight"
-      },
-      "lock_open": {
-        "name": "Déverrouiller"
       }
     },
     "camera": {

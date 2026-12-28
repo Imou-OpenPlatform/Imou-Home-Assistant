@@ -829,9 +829,6 @@
       },
       "siren_stop": {
         "name": "Stop siren"
-      },
-      "lock_open": {
-        "name": "Unlock"
       }
     },
     "camera": {

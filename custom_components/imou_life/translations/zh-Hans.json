@@ -829,9 +829,6 @@
       },
       "ai_insight_trial": {
         "name": "AI 智见试用"
-      },
-      "lock_open": {
-        "name": "远程开门"
       }
     },
     "camera": {

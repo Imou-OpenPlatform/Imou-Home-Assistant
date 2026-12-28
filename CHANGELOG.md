@@ -12,7 +12,7 @@
 
 #### Changed
 
-- **Smart lock control**: The lock entity is replaced by an **Unlock** button, because Imou locks cannot be locked remotely. The old `lock.*` entity is removed on reload.
+- **Smart lock control**: Remote lock and unlock are removed until the Imou platform supports them. The old `lock.*` entity is removed on reload; lock status is shown by the **Door** sensor.
 
 #### Fixed
 
@@ -456,7 +456,7 @@
 
 #### 变更
 
-- **门锁控制**：乐橙门锁不支持远程关锁，门锁实体改为 **远程开门** 按钮；重新加载后自动移除旧的 `lock.*` 实体。
+- **门锁控制**：乐橙平台暂不支持远程开关锁，本版本先移除远程开门/关锁控制；重新加载后自动移除旧的 `lock.*` 实体，门锁开关状态改由 **门锁状态** 传感器显示。
 
 #### 修复
 
