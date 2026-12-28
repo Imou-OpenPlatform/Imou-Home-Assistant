@@ -774,9 +774,6 @@
       "overcharge_switch": {
         "name": "Überladeschutz"
       },
-      "lock_remote": {
-        "name": "Fernentriegelung"
-      },
       "pet_detect": {
         "name": "Haustiererkennung"
       },

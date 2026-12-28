@@ -57,9 +57,13 @@ def test_legacy_lock_entities_removed_on_setup(hass) -> None:
     snap_entry = registry.async_get_or_create(
         "button", DOMAIN, "LOCK1_0$snap_detect", config_entry=entry
     )
+    remote_entry = registry.async_get_or_create(
+        "switch", DOMAIN, "LOCK1_0$lock_remote", config_entry=entry
+    )
 
     async_remove_replaced_legacy_entities(hass, entry)
 
     assert registry.async_get(lock_entry.entity_id) is None
     assert registry.async_get(open_entry.entity_id) is None
+    assert registry.async_get(remote_entry.entity_id) is None
     assert registry.async_get(snap_entry.entity_id) is not None

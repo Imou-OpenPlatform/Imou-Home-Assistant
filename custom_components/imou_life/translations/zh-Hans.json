@@ -774,9 +774,6 @@
       "overcharge_switch": {
         "name": "过充保护"
       },
-      "lock_remote": {
-        "name": "远程开门"
-      },
       "pet_detect": {
         "name": "宠物检测"
       },

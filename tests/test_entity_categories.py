@@ -30,7 +30,6 @@ CONFIG_SWITCHES = {
     "light",
     "linkage_siren",
     "linkage_white_light",
-    "lock_remote",
     "motion_detect",
     "night_vision",
     "pet_detect",

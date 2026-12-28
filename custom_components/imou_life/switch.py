@@ -14,7 +14,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from pyimouapi2.const import (
-    PARAM_LOCK_REMOTE,
     PARAM_NIGHT_VISION,
     PARAM_RINGER_DND,
     PARAM_STATE,
@@ -124,11 +123,6 @@ SWITCH_TYPES: tuple[SwitchEntityDescription, ...] = (
         key=PARAM_PLUG_SWITCH,
         translation_key=PARAM_PLUG_SWITCH,
         device_class=SwitchDeviceClass.SWITCH,
-    ),
-    SwitchEntityDescription(
-        key=PARAM_LOCK_REMOTE,
-        translation_key=PARAM_LOCK_REMOTE,
-        entity_category=EntityCategory.CONFIG,
     ),
     SwitchEntityDescription(
         key=PARAM_NIGHT_VISION,

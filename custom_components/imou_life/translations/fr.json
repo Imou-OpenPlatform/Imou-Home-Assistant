@@ -774,9 +774,6 @@
       "overcharge_switch": {
         "name": "Protection contre la surcharge"
       },
-      "lock_remote": {
-        "name": "Déverrouillage à distance"
-      },
       "pet_detect": {
         "name": "Détection d'animaux"
       },

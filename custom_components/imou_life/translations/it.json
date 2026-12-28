@@ -774,9 +774,6 @@
       "overcharge_switch": {
         "name": "Protezione da sovraccarico"
       },
-      "lock_remote": {
-        "name": "Sblocco remoto"
-      },
       "pet_detect": {
         "name": "Rilevamento animali"
       },
