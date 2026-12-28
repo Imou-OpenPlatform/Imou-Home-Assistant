@@ -58,6 +58,8 @@ _REPLACED_BUTTON_SUFFIXES = (
 _REPLACED_SWITCH_SUFFIXES = ("$white_light", "$wide_dynamic", "$lock_remote")
 _REPLACED_DOORBELL_SUFFIX = "$doorbell"
 _REPLACED_MOTION_EVENT_SUFFIX = "$motion"
+# Hidden until the platform returns control.lock.state for locks.
+_HIDDEN_SENSOR_SUFFIXES = ("$lock_status",)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -90,6 +92,9 @@ def async_remove_replaced_legacy_entities(
             _REPLACED_MOTION_EVENT_SUFFIX
         )
         drop_lock = entity_entry.domain == "lock"
+        drop_sensor = entity_entry.domain == "sensor" and unique_id.endswith(
+            _HIDDEN_SENSOR_SUFFIXES
+        )
         if (
             drop_select
             or drop_button
@@ -98,6 +103,7 @@ def async_remove_replaced_legacy_entities(
             or drop_doorbell
             or drop_motion_event
             or drop_lock
+            or drop_sensor
         ):
             registry.async_remove(entity_entry.entity_id)
 

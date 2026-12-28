@@ -633,14 +633,6 @@
       },
       "battery_lock": {
         "name": "Batteria serratura"
-      },
-      "lock_status": {
-        "name": "Porta",
-        "state": {
-          "locked": "Bloccata",
-          "unlocked": "Sbloccata",
-          "abnormal": "Anomalia"
-        }
       }
     },
     "select": {

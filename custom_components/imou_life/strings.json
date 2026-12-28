@@ -633,14 +633,6 @@
       },
       "battery_lock": {
         "name": "Lock battery"
-      },
-      "lock_status": {
-        "name": "Door",
-        "state": {
-          "locked": "Locked",
-          "unlocked": "Unlocked",
-          "abnormal": "Abnormal"
-        }
       }
     },
     "select": {

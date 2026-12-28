@@ -633,14 +633,6 @@
       },
       "battery_lock": {
         "name": "Batterie de la serrure"
-      },
-      "lock_status": {
-        "name": "Porte",
-        "state": {
-          "locked": "Verrouillée",
-          "unlocked": "Déverrouillée",
-          "abnormal": "Anomalie"
-        }
       }
     },
     "select": {

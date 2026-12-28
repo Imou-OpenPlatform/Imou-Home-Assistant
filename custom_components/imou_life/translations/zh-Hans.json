@@ -633,14 +633,6 @@
       },
       "battery_lock": {
         "name": "门锁电池电量"
-      },
-      "lock_status": {
-        "name": "门锁状态",
-        "state": {
-          "locked": "已关锁",
-          "unlocked": "已开锁",
-          "abnormal": "异常"
-        }
       }
     },
     "select": {

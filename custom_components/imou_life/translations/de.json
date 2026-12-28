@@ -633,14 +633,6 @@
       },
       "battery_lock": {
         "name": "Schlossbatterie"
-      },
-      "lock_status": {
-        "name": "Tür",
-        "state": {
-          "locked": "Verriegelt",
-          "unlocked": "Entriegelt",
-          "abnormal": "Störung"
-        }
       }
     },
     "select": {

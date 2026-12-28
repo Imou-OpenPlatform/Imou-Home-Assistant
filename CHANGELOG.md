@@ -8,11 +8,11 @@
 
 - **PTZ absolute position**: New `imou_life.control_location_ptz` action on camera entities moves a PTZ camera to a `horizontal` (-1 to 1), `vertical` (-1 to 1), and `zoom` (0 to 1) position. It is meant for PTZ cameras that cannot save collection points, such as the Ranger 2 (#131). Omitted fields are sent as 0; cameras that do not support it return an error. Requires `pyimouapi2` 2.0.5 (installed automatically with this integration).
 
-- **Smart lock settings**: Supported locks now expose **Prompt volume**, **Ringer do not disturb**, **Night vision**, **Detection distance**, a separate **Lock battery** sensor next to the camera battery, and a **Door** status sensor. Working mode value `5` on locks is shown as **Long battery life**; cameras keep **High performance**.
+- **Smart lock settings**: Supported locks now expose **Prompt volume**, **Ringer do not disturb**, **Night vision**, **Detection distance**, and a separate **Lock battery** sensor next to the camera battery. Working mode value `5` on locks is shown as **Long battery life**; cameras keep **High performance**.
 
 #### Changed
 
-- **Smart lock control**: Remote lock, unlock, and the **Remote unlock** switch are removed until the Imou platform supports them. The old `lock.*` entity and these controls are removed on reload; lock status is shown by the **Door** sensor.
+- **Smart lock control**: Remote lock, unlock, and the **Remote unlock** switch are removed until the Imou platform supports them. The old `lock.*` entity and these controls are removed on reload. Lock open/closed status is hidden for now because the platform does not return it yet.
 
 #### Fixed
 
@@ -452,11 +452,11 @@
 
 - **云台绝对位置**：摄像头实体新增 `imou_life.control_location_ptz` 动作，可将云台移动到指定的 `horizontal`（-1 到 1）、`vertical`（-1 到 1）和 `zoom`（0 到 1）位置，适用于 Ranger 2 等无法保存收藏点的云台摄像头（#131）。未填写的参数按 0 发送；不支持的摄像头调用时会返回错误。依赖 `pyimouapi2` 2.0.5（随集成自动安装）。
 
-- **门锁设置**：支持的门锁新增 **提示音音量**、**铃声免打扰**、**夜视开关**、**检测距离**、独立的 **门锁电池电量**（与摄像机电池分开显示）以及 **门锁状态** 传感器。门锁工作模式值 `5` 显示为 **长续航模式**，摄像头仍显示 **高性能**。
+- **门锁设置**：支持的门锁新增 **提示音音量**、**铃声免打扰**、**夜视开关**、**检测距离** 以及独立的 **门锁电池电量**（与摄像机电池分开显示）。门锁工作模式值 `5` 显示为 **长续航模式**，摄像头仍显示 **高性能**。
 
 #### 变更
 
-- **门锁控制**：乐橙平台暂不支持远程开关锁，本版本先移除远程开门/关锁控制及 **远程开门** 开关；重新加载后自动移除旧的 `lock.*` 实体及这些控制项，门锁开关状态改由 **门锁状态** 传感器显示。
+- **门锁控制**：乐橙平台暂不支持远程开关锁，本版本先移除远程开门/关锁控制及 **远程开门** 开关；重新加载后自动移除旧的 `lock.*` 实体及这些控制项。平台暂未返回门锁开关状态，门锁状态暂不显示。
 
 #### 修复
 

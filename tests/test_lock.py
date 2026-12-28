@@ -60,10 +60,18 @@ def test_legacy_lock_entities_removed_on_setup(hass) -> None:
     remote_entry = registry.async_get_or_create(
         "switch", DOMAIN, "LOCK1_0$lock_remote", config_entry=entry
     )
+    status_entry = registry.async_get_or_create(
+        "sensor", DOMAIN, "LOCK1_0$lock_status", config_entry=entry
+    )
+    battery_entry = registry.async_get_or_create(
+        "sensor", DOMAIN, "LOCK1_0$battery_lock", config_entry=entry
+    )
 
     async_remove_replaced_legacy_entities(hass, entry)
 
     assert registry.async_get(lock_entry.entity_id) is None
     assert registry.async_get(open_entry.entity_id) is None
     assert registry.async_get(remote_entry.entity_id) is None
+    assert registry.async_get(status_entry.entity_id) is None
+    assert registry.async_get(battery_entry.entity_id) is not None
     assert registry.async_get(snap_entry.entity_id) is not None
