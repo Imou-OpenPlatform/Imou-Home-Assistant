@@ -60,4 +60,6 @@ def test_select_types_match_core_whitelist() -> None:
         PARAM_NIGHT_VISION_MODE,
         PARAM_POWER_MODE,
         PARAM_WIDE_DYNAMIC,
+        "prompt_volume",
+        "motion_distance",
     }

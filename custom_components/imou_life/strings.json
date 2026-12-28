@@ -102,7 +102,9 @@
       "bind_device_not_listed": "Device was bound but does not appear in the account device list yet. Try again in a moment.",
       "callback_failed": "Failed to register the callback URL with Imou: {error}",
       "callback_url_missing": "A callback URL is required when event push is on.",
-      "decrypt_libs_missing": "The decrypt libraries are not installed on this host, so this switch would do nothing. Add them first, or leave it off."
+      "decrypt_libs_missing": "The decrypt libraries are not installed on this host, so this switch would do nothing. Add them first, or leave it off.",
+      "invalid_callback_url": "Enter a valid http:// or https:// callback URL.",
+      "invalid_auth": "Imou rejected the App ID or App Secret. Sign in again from the repair prompt."
     },
     "step": {
       "init": {
@@ -628,6 +630,17 @@
       },
       "insight_briefing": {
         "name": "AI Insight briefing"
+      },
+      "battery_lock": {
+        "name": "Lock battery"
+      },
+      "lock_status": {
+        "name": "Door",
+        "state": {
+          "locked": "Locked",
+          "unlocked": "Unlocked",
+          "abnormal": "Abnormal"
+        }
       }
     },
     "select": {
@@ -686,11 +699,31 @@
           "continuous_recording": "Continuous recording",
           "vlog": "Vlog",
           "aov": "AOV",
-          "constant_power": "Constant power"
+          "constant_power": "Constant power",
+          "long_battery_life": "Long battery life"
         }
       },
       "insight_workbench_device": {
         "name": "AI Insight device"
+      },
+      "prompt_volume": {
+        "name": "Prompt volume",
+        "state": {
+          "mute": "Mute",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5"
+        }
+      },
+      "motion_distance": {
+        "name": "Detection distance",
+        "state": {
+          "far": "Far",
+          "medium": "Medium",
+          "near": "Near"
+        }
       }
     },
     "light": {
@@ -758,6 +791,12 @@
       },
       "wide_dynamic": {
         "name": "Wide dynamic range"
+      },
+      "night_vision": {
+        "name": "Night vision"
+      },
+      "ringer_dnd": {
+        "name": "Ringer do not disturb"
       }
     },
     "button": {
@@ -790,6 +829,9 @@
       },
       "siren_stop": {
         "name": "Stop siren"
+      },
+      "lock_open": {
+        "name": "Unlock"
       }
     },
     "camera": {
@@ -946,9 +988,6 @@
     },
     "button_press_failed": {
       "message": "Imou rejected the button press: {error}"
-    },
-    "lock_action_unsupported": {
-      "message": "{name} does not support this remote lock action."
     },
     "alarm_arm_disarm_failed": {
       "message": "Imou rejected the arming change: {error}"

@@ -32,14 +32,24 @@ CONFIG_SWITCHES = {
     "linkage_white_light",
     "lock_remote",
     "motion_detect",
+    "night_vision",
     "pet_detect",
     "play_sound",
+    "ringer_dnd",
     "smart_track",
 }
-CONFIG_SELECTS = {"device_volume", "night_vision_mode", "power_mode", "wide_dynamic"}
+CONFIG_SELECTS = {
+    "device_volume",
+    "motion_distance",
+    "night_vision_mode",
+    "power_mode",
+    "prompt_volume",
+    "wide_dynamic",
+}
 DIAGNOSTIC_SENSORS = {
     PARAM_STATUS,
     "battery",
+    "battery_lock",
     "storage_used",
     "ai_insight_status",
     PARAM_AI_INSIGHT_CLOUD_STORAGE_STATUS,

@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from time import monotonic
 from typing import TYPE_CHECKING
 
+import voluptuous as vol
 from homeassistant.components.camera import Camera, CameraEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_VERIFY_SSL
@@ -17,7 +18,6 @@ from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.util import dt as dt_util
-import voluptuous as vol
 from pyimouapi2.const import PARAM_STATE
 from pyimouapi2.exceptions import ImouException
 from pyimouapi2.ha_device import ImouHaDevice
@@ -126,7 +126,7 @@ class ImouCamera(ImouEntity, Camera):
     async def stream_source(self) -> str | None:
         """Return the live URL. Only a shared RTSP ticket is aged out."""
         url = await self._async_fetch_stream_url()
-        if url.startswith("rtsp://"):
+        if url and url.startswith("rtsp://"):
             self._idle_output_reschedules = 0
             self._schedule_idle_check()
         else:

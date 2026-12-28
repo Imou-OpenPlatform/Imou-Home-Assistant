@@ -115,7 +115,7 @@ async def test_device_snap_detect_quota_opens_trial_dialog(
     assert len(events) == 1
     assert "17799860785" in events[0].data["message"]
     assert "+86 19106884129" in events[0].data["message"]
-    assert persistent_notification.DOMAIN not in hass.data
+    assert persistent_notification.DOMAIN in hass.data
 
 
 def _white_jpeg() -> bytes:

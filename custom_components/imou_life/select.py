@@ -12,8 +12,10 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pyimouapi2.const import (
     PARAM_COLLECTION_POINT_PROMPT,
     PARAM_CURRENT_OPTION,
+    PARAM_MOTION_DISTANCE,
     PARAM_OPTIONS,
     PARAM_POWER_MODE,
+    PARAM_PROMPT_VOLUME,
 )
 from pyimouapi2.ha_device import ImouHaDevice
 from pyimouapi2.select_option import to_friendly
@@ -54,6 +56,16 @@ SELECT_TYPES: tuple[SelectEntityDescription, ...] = (
     SelectEntityDescription(
         key=PARAM_POWER_MODE,
         translation_key=PARAM_POWER_MODE,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    SelectEntityDescription(
+        key=PARAM_PROMPT_VOLUME,
+        translation_key=PARAM_PROMPT_VOLUME,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    SelectEntityDescription(
+        key=PARAM_MOTION_DISTANCE,
+        translation_key=PARAM_MOTION_DISTANCE,
         entity_category=EntityCategory.CONFIG,
     ),
     SelectEntityDescription(
@@ -184,15 +196,20 @@ class ImouSelect(ImouEntity, SelectEntity):
     @override
     def options(self) -> list[str]:
         """Return available options."""
-        return self.device.selects[self._entity_type][PARAM_OPTIONS]
+        state = self.device.selects.get(self._entity_type)
+        if not isinstance(state, dict):
+            return []
+        return list(state.get(PARAM_OPTIONS) or [])
 
     @property
     @override
     def current_option(self) -> str | None:
         """Return the selected option."""
-        state = self.device.selects[self._entity_type]
-        current = state[PARAM_CURRENT_OPTION]
-        options = state[PARAM_OPTIONS]
+        state = self.device.selects.get(self._entity_type)
+        if not isinstance(state, dict):
+            return None
+        current = state.get(PARAM_CURRENT_OPTION)
+        options = state.get(PARAM_OPTIONS) or []
         if current in options:
             return current
         if current not in (None, ""):

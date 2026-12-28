@@ -61,6 +61,12 @@
 					"medium": "mdi:volume-medium",
 					"mute": "mdi:volume-off"
 				}
+			},
+			"prompt_volume": {
+				"default": "mdi:volume-high"
+			},
+			"motion_distance": {
+				"default": "mdi:motion-sensor"
 			}
 		},
 		"light": {
@@ -119,6 +125,12 @@
 			},
 			"wide_dynamic": {
 				"default": "mdi:hdr"
+			},
+			"night_vision": {
+				"default": "mdi:weather-night"
+			},
+			"ringer_dnd": {
+				"default": "mdi:bell-off"
 			}
 		},
 		"button": {
@@ -142,6 +154,9 @@
 			},
 			"siren_stop": {
 				"default": "mdi:bullhorn-outline"
+			},
+			"lock_open": {
+				"default": "mdi:lock-open-variant"
 			}
 		},
 		"event": {

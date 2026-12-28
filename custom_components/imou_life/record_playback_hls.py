@@ -421,7 +421,6 @@ async def _async_run_playback(
             await hass.async_add_executor_job(_rename_dir, job.part_dir, job.final_dir)
             active_ids = {
                 *store["jobs"],
-                *store["owners"],
                 job.cache_id,
             }
             await hass.async_add_executor_job(

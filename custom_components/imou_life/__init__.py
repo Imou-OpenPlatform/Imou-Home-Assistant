@@ -87,6 +87,7 @@ def async_remove_replaced_legacy_entities(
         drop_motion_event = entity_entry.domain == "event" and unique_id.endswith(
             _REPLACED_MOTION_EVENT_SUFFIX
         )
+        drop_lock = entity_entry.domain == "lock"
         if (
             drop_select
             or drop_button
@@ -94,6 +95,7 @@ def async_remove_replaced_legacy_entities(
             or drop_switch
             or drop_doorbell
             or drop_motion_event
+            or drop_lock
         ):
             registry.async_remove(entity_entry.entity_id)
 

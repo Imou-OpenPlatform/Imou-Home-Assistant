@@ -944,6 +944,11 @@ class ImouOptionsFlow(OptionsFlow):
                 "getMessageCallback snapshot flags=%s",
                 sorted(self._callback_flags),
             )
+        except InvalidAppIdOrSecretException:
+            self.config_entry.async_start_reauth(self.hass)
+            self._callback_flags = set()
+            self._callback_url_on_cloud = ""
+            self._callback_read_ok = False
         except Exception:
             _LOGGER.warning(
                 "getMessageCallback failed; event push options cannot be saved",
@@ -972,8 +977,15 @@ class ImouOptionsFlow(OptionsFlow):
             else:
                 enable_push = bool(flat[PARAM_ENABLE_EVENT_PUSH])
                 callback_url = str(flat.get(PARAM_WEBHOOK_URL) or "").strip()
+                parsed_callback = urlparse(callback_url) if callback_url else None
                 if enable_push and not callback_url:
                     errors[PARAM_WEBHOOK_URL] = "callback_url_missing"
+                elif enable_push and (
+                    parsed_callback is None
+                    or parsed_callback.scheme not in ("http", "https")
+                    or not parsed_callback.netloc
+                ):
+                    errors[PARAM_WEBHOOK_URL] = "invalid_callback_url"
                 else:
                     error_key = await self._async_sync_message_callback(
                         enable_push=enable_push,
@@ -1059,6 +1071,9 @@ class ImouOptionsFlow(OptionsFlow):
                     await client.async_set_message_callback(
                         status="off", base_push=BASE_PUSH_ALWAYS
                     )
+            except InvalidAppIdOrSecretException:
+                self.config_entry.async_start_reauth(self.hass)
+                return "invalid_auth"
             except ImouException as exception:
                 self._callback_error = _api_error_placeholder(exception)
                 return "callback_failed"

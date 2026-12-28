@@ -344,6 +344,12 @@ async def async_handle_device_snap_detect(
     except ImouException as err:
         if err.api_code == ERROR_CODE_OPEN_API_QUOTA_EXCEEDED:
             title, message = await _async_trial_dialog(hass)
+            persistent_notification.async_create(
+                hass,
+                message,
+                title=title,
+                notification_id=f"imou_life_snap_{device_id}_{channel_id or '0'}",
+            )
             hass.bus.async_fire(
                 EVENT_AI_INSIGHT_TRIAL,
                 {"title": title, "message": message},

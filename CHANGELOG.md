@@ -8,6 +8,19 @@
 
 - **PTZ absolute position**: New `imou_life.control_location_ptz` action on camera entities moves a PTZ camera to a `horizontal` (-1 to 1), `vertical` (-1 to 1), and `zoom` (0 to 1) position. It is meant for PTZ cameras that cannot save collection points, such as the Ranger 2 (#131). Omitted fields are sent as 0; cameras that do not support it return an error. Requires `pyimouapi2` 2.0.5 (installed automatically with this integration).
 
+- **Smart lock settings**: Supported locks now expose **Prompt volume**, **Ringer do not disturb**, **Night vision**, **Detection distance**, a separate **Lock battery** sensor next to the camera battery, and a **Door** status sensor. Working mode value `5` on locks is shown as **Long battery life**; cameras keep **High performance**.
+
+#### Changed
+
+- **Smart lock control**: The lock entity is replaced by an **Unlock** button, because Imou locks cannot be locked remotely. The old `lock.*` entity is removed on reload.
+
+#### Fixed
+
+- Options flow now validates the callback URL scheme and asks you to sign in again when Imou rejects the App ID or App Secret.
+- Lock alarm pushes no longer update sibling channels; white-light auto-off no longer leaves the light stuck on after a cloud error; idle plug countdowns no longer arm a write guard.
+- Playback cache pruning works again, `curl` media fallback has a hard timeout, and HLS refresh cancellation no longer leaves a task running.
+- Snapshot AI detection without an active plan now also posts a notification, and switch, select, number, and binary sensor states no longer raise when a capability disappears.
+
 ### [2.0.4]
 
 #### Added
@@ -438,6 +451,19 @@
 #### 新增
 
 - **云台绝对位置**：摄像头实体新增 `imou_life.control_location_ptz` 动作，可将云台移动到指定的 `horizontal`（-1 到 1）、`vertical`（-1 到 1）和 `zoom`（0 到 1）位置，适用于 Ranger 2 等无法保存收藏点的云台摄像头（#131）。未填写的参数按 0 发送；不支持的摄像头调用时会返回错误。依赖 `pyimouapi2` 2.0.5（随集成自动安装）。
+
+- **门锁设置**：支持的门锁新增 **提示音音量**、**铃声免打扰**、**夜视开关**、**检测距离**、独立的 **门锁电池电量**（与摄像机电池分开显示）以及 **门锁状态** 传感器。门锁工作模式值 `5` 显示为 **长续航模式**，摄像头仍显示 **高性能**。
+
+#### 变更
+
+- **门锁控制**：乐橙门锁不支持远程关锁，门锁实体改为 **远程开门** 按钮；重新加载后自动移除旧的 `lock.*` 实体。
+
+#### 修复
+
+- 选项流校验回调地址协议；乐橙拒绝 App ID 或 App Secret 时提示重新登录。
+- 门锁告警推送不再误更新同设备其他通道；白光灯自动关闭遇到云端错误时不再一直显示开启；空闲插座倒计时不再误加写入保护。
+- 录像播放缓存清理恢复生效；`curl` 媒体回退增加超时；HLS 刷新取消时不再残留后台任务。
+- 未开通截图 AI 检测时同时发出通知；能力消失时开关、下拉、数值与二值传感器不再报错。
 
 ### [2.0.4]
 

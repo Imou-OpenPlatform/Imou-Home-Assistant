@@ -646,6 +646,8 @@ async def _watch_language(hass: HomeAssistant) -> None:
 
 
 async def _republish_current(hass: HomeAssistant) -> None:
+    if LOVELACE_DATA not in hass.data:
+        return
     data = hass.data.get(DOMAIN) or {}
     await _publish(hass, *_dashboard_inputs(data))
 

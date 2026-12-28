@@ -743,7 +743,10 @@ def _get_entry_and_runtime(
             continue
         if (runtime := get_runtime_data(entry)) is not None:
             return entry, runtime
-    _LOGGER.debug("No loaded Imou config entry for webhook_id %s", webhook_id)
+    _LOGGER.debug(
+        "No loaded Imou config entry for webhook_id %s…",
+        webhook_id[:4],
+    )
     return None
 
 
@@ -1045,7 +1048,7 @@ async def async_handle_imou_webhook(
         entry.async_create_background_task(
             hass,
             _async_dispatch_imou_push_bound(hass, entry, runtime, event_data),
-            name=f"{DOMAIN}_webhook_dispatch_{webhook_id}",
+            name=f"{DOMAIN}_webhook_dispatch_{entry.entry_id}",
         )
         return web.Response(status=200, text="ok")
 
@@ -1094,7 +1097,7 @@ async def async_handle_imou_webhook(
     entry.async_create_background_task(
         hass,
         _async_dispatch_imou_push_bound(hass, entry, runtime, event_data),
-        name=f"{DOMAIN}_webhook_dispatch_{webhook_id}",
+        name=f"{DOMAIN}_webhook_dispatch_{entry.entry_id}",
     )
     return web.Response(status=200, text="ok")
 

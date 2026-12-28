@@ -48,6 +48,8 @@ from .runtime_data import get_runtime_data
 PARALLEL_UPDATES = 0
 
 STATUS_OPTIONS = ["online", "offline", "sleep", "upgrading"]
+# control.lock.state / control.lock.status: 0 closed, 1 open, 2 abnormal.
+LOCK_STATUS_OPTIONS = {"0": "locked", "1": "unlocked", "2": "abnormal"}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,6 +67,21 @@ SENSOR_DESCRIPTIONS: dict[str, ImouSensorEntityDescription] = {
     ),
     "battery": ImouSensorEntityDescription(
         key="battery",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        suggested_display_precision=0,
+    ),
+    "lock_status": ImouSensorEntityDescription(
+        key="lock_status",
+        translation_key="lock_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(LOCK_STATUS_OPTIONS.values()),
+    ),
+    "battery_lock": ImouSensorEntityDescription(
+        key="battery_lock",
+        translation_key="battery_lock",
         device_class=SensorDeviceClass.BATTERY,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -320,6 +337,8 @@ class ImouSensor(ImouEntity, SensorEntity):
             if isinstance(value, (int, float)) and not isinstance(value, bool):
                 return value
             return None
+        if self._entity_type == "lock_status":
+            return LOCK_STATUS_OPTIONS.get(str(value).strip())
         if self.entity_description.device_class == SensorDeviceClass.ENUM:
             return value
         if not self._is_numeric_variant:

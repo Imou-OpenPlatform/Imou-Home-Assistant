@@ -341,7 +341,7 @@ def _write_chart(
     folder.mkdir(parents=True, exist_ok=True)
     safe_id = "".join(ch for ch in entry_id if ch.isalnum()) or "account"
     for old in folder.glob(f"briefing-{safe_id}-*.svg"):
-        old.unlink()
+        old.unlink(missing_ok=True)
     name = f"briefing-{safe_id}-{_chart_stamp(briefing.daily)}.svg"
     (folder / name).write_text(_render_svg(briefing, language), encoding="utf-8")
     return f"/local/imou/{name}"

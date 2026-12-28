@@ -102,7 +102,9 @@
       "bind_device_not_listed": "L'appareil a été lié mais n'apparaît pas encore dans la liste des appareils du compte. Réessayez dans un instant.",
       "callback_failed": "Impossible d'enregistrer l'URL de rappel auprès d'Imou : {error}",
       "callback_url_missing": "Une URL de rappel est requise lorsque le push d'événements est activé.",
-      "decrypt_libs_missing": "Les bibliothèques de déchiffrement ne sont pas installées sur cet hôte, donc ce commutateur ne ferait rien. Ajoutez-les d'abord, ou laissez-le désactivé."
+      "decrypt_libs_missing": "Les bibliothèques de déchiffrement ne sont pas installées sur cet hôte, donc ce commutateur ne ferait rien. Ajoutez-les d'abord, ou laissez-le désactivé.",
+      "invalid_callback_url": "Saisissez une URL de rappel http:// ou https:// valide.",
+      "invalid_auth": "Imou a refusé l'App ID ou l'App Secret. Reconnectez-vous depuis l'invite de réparation."
     },
     "step": {
       "init": {
@@ -628,6 +630,17 @@
       },
       "insight_search_result": {
         "name": "Recherche AI Insight"
+      },
+      "battery_lock": {
+        "name": "Batterie de la serrure"
+      },
+      "lock_status": {
+        "name": "Porte",
+        "state": {
+          "locked": "Verrouillée",
+          "unlocked": "Déverrouillée",
+          "abnormal": "Anomalie"
+        }
       }
     },
     "select": {
@@ -686,11 +699,31 @@
           "continuous_recording": "Enregistrement continu",
           "vlog": "Vlog",
           "aov": "AOV",
-          "constant_power": "Alimentation continue"
+          "constant_power": "Alimentation continue",
+          "long_battery_life": "Longue autonomie"
         }
       },
       "insight_workbench_device": {
         "name": "Caméra AI Insight"
+      },
+      "prompt_volume": {
+        "name": "Volume des invites",
+        "state": {
+          "mute": "Muet",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5"
+        }
+      },
+      "motion_distance": {
+        "name": "Distance de détection",
+        "state": {
+          "far": "Loin",
+          "medium": "Moyenne",
+          "near": "Proche"
+        }
       }
     },
     "light": {
@@ -758,6 +791,12 @@
       },
       "wide_dynamic": {
         "name": "Large plage dynamique"
+      },
+      "night_vision": {
+        "name": "Vision nocturne"
+      },
+      "ringer_dnd": {
+        "name": "Sonnerie ne pas déranger"
       }
     },
     "button": {
@@ -790,6 +829,9 @@
       },
       "ai_insight_trial": {
         "name": "Essai AI Insight"
+      },
+      "lock_open": {
+        "name": "Déverrouiller"
       }
     },
     "camera": {
@@ -943,9 +985,6 @@
     },
     "set_text_value_failed": {
       "message": "Imou a rejeté la nouvelle valeur : {error}"
-    },
-    "lock_action_unsupported": {
-      "message": "{name} ne prend pas en charge cette action de verrouillage à distance."
     },
     "button_press_failed": {
       "message": "Imou a rejeté l'appui sur le bouton : {error}"

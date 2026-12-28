@@ -696,7 +696,7 @@ async def _async_follow_live_playlist(
     if session.following:
         incoming = _segment_descriptors(body, segment_urls)
         _header, split_blocks, _trailer = _split_playlist_segments(body)
-        if missing := _unlisted_window_segments(session, incoming):
+        if (missing := _unlisted_window_segments(session, incoming)) and split_blocks:
             incoming = missing + incoming
             blocks = [split_blocks[0]] * len(missing) + split_blocks
         if _is_sliding_playlist(body):
@@ -710,8 +710,13 @@ async def _async_follow_live_playlist(
                 hass, session, incoming
             )
             blocks = blocks or split_blocks
-            while incoming and not window_bodies.get(
-                incoming[-1].content or incoming[-1].identity or ""
+            while (
+                incoming
+                and blocks
+                and len(blocks) == len(incoming)
+                and not window_bodies.get(
+                    incoming[-1].content or incoming[-1].identity or ""
+                )
             ):
                 incoming.pop()
                 window_times.pop()
@@ -1145,10 +1150,13 @@ async def _async_refresh_record_hls_session(
                     raise web.HTTPNotFound()
                 return await record.refresh()
 
-            record.refresh_task = hass.async_create_task(async_refresh())
+            task = hass.async_create_task(async_refresh())
+            record.refresh_task = task
             try:
-                descriptor = await record.refresh_task
+                descriptor = await task
             except asyncio.CancelledError:
+                if not task.done():
+                    task.cancel()
                 if not record.active:
                     raise web.HTTPNotFound() from None
                 raise
@@ -1495,6 +1503,8 @@ class ImouRecordHlsResourceView(HomeAssistantView):
                     err,
                 )
                 raise web.HTTPBadGateway() from err
+        if not record.active or _sessions(hass).get(session_id) is not record:
+            raise web.HTTPNotFound()
         try:
             _validate_byte_range_response(
                 resource, range_header, upstream.status, upstream.headers

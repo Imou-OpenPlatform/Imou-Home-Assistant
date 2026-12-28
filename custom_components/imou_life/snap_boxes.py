@@ -146,9 +146,13 @@ def _safe_token(value: str) -> str:
 
 
 def _prune_snaps(snap_dir: Path) -> None:
-    files = sorted(
-        (path for path in snap_dir.glob("*.jpg") if path.is_file()),
-        key=lambda path: path.stat().st_mtime,
-    )
-    for path in files[:-_MAX_SNAPS]:
+    stamped: list[tuple[float, Path]] = []
+    for path in snap_dir.glob("*.jpg"):
+        try:
+            if path.is_file():
+                stamped.append((path.stat().st_mtime, path))
+        except OSError:
+            continue
+    stamped.sort(key=lambda item: item[0])
+    for _mtime, path in stamped[:-_MAX_SNAPS]:
         path.unlink(missing_ok=True)

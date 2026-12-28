@@ -102,7 +102,9 @@
       "bind_device_not_listed": "Il dispositivo è stato associato ma non compare ancora nell'elenco dispositivi dell'account. Riprova tra un momento.",
       "callback_failed": "Impossibile registrare l'URL di callback con Imou: {error}",
       "callback_url_missing": "Un URL di callback è obbligatorio quando il push eventi è attivo.",
-      "decrypt_libs_missing": "Le librerie di decifratura non sono installate su questo host, quindi questo interruttore non farebbe nulla. Aggiungile prima, oppure lascialo spento."
+      "decrypt_libs_missing": "Le librerie di decifratura non sono installate su questo host, quindi questo interruttore non farebbe nulla. Aggiungile prima, oppure lascialo spento.",
+      "invalid_callback_url": "Inserisci un URL di callback http:// o https:// valido.",
+      "invalid_auth": "Imou ha rifiutato App ID o App Secret. Accedi di nuovo dall'avviso di riparazione."
     },
     "step": {
       "init": {
@@ -628,6 +630,17 @@
       },
       "insight_search_result": {
         "name": "Ricerca AI Insight"
+      },
+      "battery_lock": {
+        "name": "Batteria serratura"
+      },
+      "lock_status": {
+        "name": "Porta",
+        "state": {
+          "locked": "Bloccata",
+          "unlocked": "Sbloccata",
+          "abnormal": "Anomalia"
+        }
       }
     },
     "select": {
@@ -686,11 +699,31 @@
           "continuous_recording": "Registrazione continua",
           "vlog": "Vlog",
           "aov": "AOV",
-          "constant_power": "Alimentazione continua"
+          "constant_power": "Alimentazione continua",
+          "long_battery_life": "Lunga autonomia"
         }
       },
       "insight_workbench_device": {
         "name": "Telecamera AI Insight"
+      },
+      "prompt_volume": {
+        "name": "Volume avvisi",
+        "state": {
+          "mute": "Muto",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5"
+        }
+      },
+      "motion_distance": {
+        "name": "Distanza di rilevamento",
+        "state": {
+          "far": "Lontano",
+          "medium": "Medio",
+          "near": "Vicino"
+        }
       }
     },
     "light": {
@@ -758,6 +791,12 @@
       },
       "wide_dynamic": {
         "name": "Ampia gamma dinamica"
+      },
+      "night_vision": {
+        "name": "Visione notturna"
+      },
+      "ringer_dnd": {
+        "name": "Non disturbare suoneria"
       }
     },
     "button": {
@@ -790,6 +829,9 @@
       },
       "ai_insight_trial": {
         "name": "Prova di AI Insight"
+      },
+      "lock_open": {
+        "name": "Sblocca"
       }
     },
     "camera": {
@@ -943,9 +985,6 @@
     },
     "set_text_value_failed": {
       "message": "Imou ha rifiutato il nuovo valore: {error}"
-    },
-    "lock_action_unsupported": {
-      "message": "{name} non supporta questa azione remota della serratura."
     },
     "button_press_failed": {
       "message": "Imou ha rifiutato la pressione del pulsante: {error}"

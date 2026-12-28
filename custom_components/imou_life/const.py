@@ -393,7 +393,6 @@ PLATFORMS: list[Platform] = [
     Platform.EVENT,
     Platform.IMAGE,
     Platform.LIGHT,
-    Platform.LOCK,
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SIREN,
