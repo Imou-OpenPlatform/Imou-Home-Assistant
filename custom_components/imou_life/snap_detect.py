@@ -326,7 +326,11 @@ async def async_handle_device_snap_detect(
     """Call deviceSnapDetect and push results to configured notify targets."""
     entry, device_id, channel_id, notify_targets = _resolve_call(hass, call)
     runtime = get_runtime_data(entry)
-    assert runtime is not None
+    if runtime is None:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="snap_detect_not_ready",
+        )
     device_name = (
         resolve_ha_device_name(hass, device_id, channel_id, product_id=None)
         or device_id
@@ -340,6 +344,12 @@ async def async_handle_device_snap_detect(
     except ImouException as err:
         if err.api_code == ERROR_CODE_OPEN_API_QUOTA_EXCEEDED:
             title, message = await _async_trial_dialog(hass)
+            persistent_notification.async_create(
+                hass,
+                message,
+                title=title,
+                notification_id=f"imou_life_snap_{device_id}_{channel_id or '0'}",
+            )
             hass.bus.async_fire(
                 EVENT_AI_INSIGHT_TRIAL,
                 {"title": title, "message": message},

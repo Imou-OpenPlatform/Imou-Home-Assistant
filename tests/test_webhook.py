@@ -35,7 +35,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from .conftest import register_imou_ha_device, setup_imou_runtime
+from .conftest import collect_into, register_imou_ha_device, setup_imou_runtime
 
 
 def test_redacted_push_log_keeps_raw_body_without_token() -> None:
@@ -123,7 +123,7 @@ async def test_webhook_respects_matching_config_entry_only(
 ) -> None:
     """Push handling uses the config entry that owns the webhook_id."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
 
     setup_imou_runtime(
         hass,
@@ -173,7 +173,7 @@ async def test_webhook_respects_matching_config_entry_only(
 async def test_webhook_unknown_webhook_id_returns_ok(hass: HomeAssistant) -> None:
     """Unknown webhook_id is acknowledged without firing events."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(hass, webhook_id="known-id")
 
     response = await async_handle_imou_webhook(
@@ -191,7 +191,7 @@ async def test_webhook_unknown_webhook_id_returns_ok(hass: HomeAssistant) -> Non
 async def test_webhook_ignores_invalid_json(hass: HomeAssistant) -> None:
     """Invalid JSON is acknowledged so Imou keeps pushing later events."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
 
     response = await async_handle_imou_webhook(
         hass, "webhook-id", MockRequest(None, raises=ValueError("bad json"))
@@ -208,7 +208,7 @@ async def test_webhook_respects_entry_options_over_runtime_push_flag(
 ) -> None:
     """Options are authoritative while reload is still catching runtime up."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         push_enabled=False,
@@ -234,7 +234,7 @@ async def test_lifecycle_push_is_dropped(
 ) -> None:
     """Non-v2 pushes like storageEmpty are dropped even when push is on."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -259,7 +259,7 @@ async def test_legacy_entry_without_type_field_rejects_alarm(
 ) -> None:
     """Legacy options without event_push_types reject legacy alarms."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         selected_devices=["device_1"],
@@ -285,7 +285,7 @@ async def test_explicit_empty_type_list_rejects_alarm(
     from custom_components.imou_life.const import PARAM_EVENT_PUSH_TYPES
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         selected_devices=["device_1"],
@@ -405,8 +405,8 @@ async def test_webhook_category_options_dispatch_matrix(
 
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, generic_events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(generic_events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -495,8 +495,8 @@ async def test_webhook_admission_filters_before_dispatch(
     )
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, generic_events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(generic_events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
 
     with (
         patch(
@@ -529,7 +529,7 @@ async def test_webhook_respects_entry_options_over_runtime_selected_devices(
 ) -> None:
     """A just-saved device selection must apply before reload finishes."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -562,8 +562,8 @@ async def test_webhook_ignores_push_without_ha_device(hass: HomeAssistant) -> No
     """Pushes with no matching device registry row are ACKed but not dispatched."""
     events: list[Event] = []
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
     notify_calls = async_mock_service(hass, "notify", "persistent_notification")
     setup_imou_runtime(
         hass,
@@ -590,7 +590,7 @@ async def test_webhook_ignores_push_without_ha_device(hass: HomeAssistant) -> No
 async def test_webhook_filters_unselected_device(hass: HomeAssistant) -> None:
     """Events from unselected devices are ignored."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -614,7 +614,7 @@ async def test_webhook_filters_unselected_device(hass: HomeAssistant) -> None:
 async def test_webhook_empty_selection_rejects_all(hass: HomeAssistant) -> None:
     """Explicit empty selected_devices must not fall back to accepting all."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(hass, push_enabled=True, selected_devices=[])
 
     response = await async_handle_imou_webhook(
@@ -638,7 +638,7 @@ async def test_webhook_property_report_updates_target_id_entity(
     from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -694,8 +694,8 @@ async def test_webhook_online_updates_device_status(hass: HomeAssistant) -> None
 
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, generic_events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(generic_events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
 
     runtime = setup_imou_runtime(
         hass,
@@ -738,8 +738,8 @@ async def test_webhook_drops_v1_iot_property_and_legacy_alarms(
 
     events: list[Event] = []
     alarms: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarms.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
 
     runtime = setup_imou_runtime(
         hass,
@@ -786,8 +786,8 @@ async def test_webhook_capability_event_id_is_not_rewritten(
 
     events: list[Event] = []
     alarms: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarms.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
 
     runtime = setup_imou_runtime(
         hass,
@@ -837,7 +837,7 @@ async def test_webhook_capability_ids_allow_event_missing_from_detail(
     from pyimouapi2.ha_device import ImouHaDevice
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -880,7 +880,7 @@ async def test_webhook_capability_list_delivers_event_missing_from_page_ids(
     from pyimouapi2.ha_device import ImouHaDevice
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -1229,7 +1229,7 @@ async def test_webhook_notify_prefers_ha_device_name(hass: HomeAssistant) -> Non
 async def test_webhook_event_includes_ha_device_name(hass: HomeAssistant) -> None:
     """Bus events expose registry display name as device_name."""
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_ALARM, events.append)
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(events))
     setup_imou_runtime(hass, push_enabled=True, selected_devices=["SN1"])
     entry = next(iter(hass.config_entries.async_entries(DOMAIN)))
     registry = dr.async_get(hass)
@@ -1312,8 +1312,8 @@ async def test_webhook_drops_v1_envelopes_without_resolving(
     """iotEvent and numeric refs are dropped and never resolved."""
     events: list[Event] = []
     alarms: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarms.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
     runtime = setup_imou_runtime(hass, push_enabled=True, selected_devices=["SN1"])
     runtime.coordinator.device_manager.delegate.async_resolve_event_identifier = (
         AsyncMock(side_effect=AssertionError("v1 identifier resolve must not run"))
@@ -1360,7 +1360,7 @@ async def test_webhook_malformed_msg_type_is_dropped(
 ) -> None:
     """Malformed msgType values are acknowledged and ignored."""
     generic_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, generic_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(generic_events))
     setup_imou_runtime(hass, push_enabled=True, selected_devices=["device_1"])
 
     response = await async_handle_imou_webhook(
@@ -1383,8 +1383,8 @@ async def test_webhook_recognized_non_alarm_operation_is_dropped(
     """Legacy operation names are not capability events."""
     generic_events: list[Event] = []
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, generic_events.append)
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(generic_events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
     setup_imou_runtime(hass, selected_devices=["device_1"])
 
     with (
@@ -1507,7 +1507,7 @@ async def test_webhook_skips_notify_when_device_switch_off(
 ) -> None:
     """A per-device notify switch off still fires alarm events."""
     alarm_events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_ALARM, alarm_events.append)
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarm_events))
     setup_imou_runtime(
         hass,
         push_enabled=True,
@@ -2031,16 +2031,194 @@ async def test_webhook_notify_never_calls_device_image(hass: HomeAssistant) -> N
 async def test_webhook_decrypts_without_notify_and_sets_event_path(
     hass: HomeAssistant,
 ) -> None:
-    """Decrypt still runs with no notify targets so the camera still can update."""
+    """Alarm fires immediately; decrypt still dispatches the still with no notify."""
+    import asyncio
+
+    from custom_components.imou_life.const import SIGNAL_IMOU_ALARM_THUMBNAIL
+    from homeassistant.helpers.dispatcher import async_dispatcher_connect
+
     _setup_thumbnail_notify(hass, attach=True, notify_services=[])
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_ALARM, events.append)
+    thumbs: list[dict[str, Any]] = []
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(events))
+    unsub = async_dispatcher_connect(hass, SIGNAL_IMOU_ALARM_THUMBNAIL, thumbs.append)
     thumb_url = "/local/imou_life/thumbs/1.jpg"
+    decrypt_started = asyncio.Event()
+    allow_decrypt = asyncio.Event()
+
+    async def _slow_decrypt(*_args: Any, **_kwargs: Any) -> str:
+        decrypt_started.set()
+        await allow_decrypt.wait()
+        return thumb_url
+
+    try:
+        with patch(
+            "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
+            AsyncMock(side_effect=_slow_decrypt),
+        ) as mock_decrypt:
+            await async_handle_imou_webhook(
+                hass,
+                "webhook-id",
+                MockRequest(
+                    {
+                        "msgType": "detection.person.detected",
+                        "deviceId": "SN1",
+                        "channelId": "0",
+                        "picUrlArray": ["https://a/big?sig=secret"],
+                    }
+                ),
+            )
+            await decrypt_started.wait()
+            # Yield one loop turn so bus callbacks run while decrypt stays blocked.
+            await asyncio.sleep(0)
+            # Alarm event must already have fired before decrypt completes.
+            assert len(events) == 1
+            assert events[0].data["event_category"] == "person"
+            assert thumbs == []
+
+            allow_decrypt.set()
+            await hass.async_block_till_done(wait_background_tasks=True)
+    finally:
+        unsub()
+
+    mock_decrypt.assert_awaited_once()
+    assert len(thumbs) == 1
+    assert thumbs[0]["thumbnail_path"] == thumb_url
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_bus_redacts_secrets_and_sets_event_category(
+    hass: HomeAssistant,
+) -> None:
+    """Bus events drop top-level token, redact raw secrets, and add event_category."""
+    _setup_thumbnail_notify(hass, attach=True, notify_services=[])
+    events: list[Event] = []
+    alarms: list[Event] = []
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
+    seen_decrypt_raw: list[dict[str, Any]] = []
+
+    async def _capture_decrypt(
+        _hass: HomeAssistant,
+        _entry: MockConfigEntry,
+        _runtime: ImouRuntimeData,
+        event_data: dict[str, Any],
+    ) -> None:
+        seen_decrypt_raw.append(event_data["raw"])
+        return None
 
     with patch(
         "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
-        AsyncMock(return_value=thumb_url),
-    ) as mock_decrypt:
+        AsyncMock(side_effect=_capture_decrypt),
+    ):
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "msgType": "detection.vehicle.detected",
+                    "deviceId": "SN1",
+                    "channelId": "0",
+                    "token": "top-secret-token",
+                    "picUrlArray": ["https://cdn.example/pic.jpg?auth=secret123"],
+                }
+            ),
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    # Internal decrypt still receives the original signed URL.
+    assert seen_decrypt_raw[0]["picUrlArray"] == [
+        "https://cdn.example/pic.jpg?auth=secret123"
+    ]
+    for fired in (events[0].data, alarms[0].data):
+        assert "token" not in fired
+        assert fired["event_category"] == "vehicle"
+        assert fired["raw"]["token"] == "***"
+        assert fired["raw"]["picUrlArray"] == ["https://cdn.example/pic.jpg"]
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_companion_notify_groups_by_device_and_marks_urgent(
+    hass: HomeAssistant,
+) -> None:
+    """Companion notifications group by device and elevate urgent call/hijack pushes."""
+    _setup_thumbnail_notify(
+        hass,
+        attach=False,
+        notify_services=["notify.mobile_app_phone"],
+    )
+    calls = async_mock_service(hass, "notify", "mobile_app_phone")
+
+    with patch(
+        "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
+        AsyncMock(return_value=None),
+    ):
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "msgType": "detection.motion.detected",
+                    "deviceId": "SN1",
+                    "channelId": "0",
+                }
+            ),
+        )
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "msgType": "call.session.called",
+                    "deviceId": "SN1",
+                    "channelId": "0",
+                }
+            ),
+        )
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert len(calls) == 2
+    normal_data = calls[0].data["data"]
+    assert normal_data["group"] == "imou_life_SN1_0"
+    assert normal_data["channel"] == "imou_life_alarm"
+    assert "importance" not in normal_data
+    assert "push" not in normal_data
+
+    urgent_data = calls[1].data["data"]
+    assert urgent_data["group"] == "imou_life_SN1_0"
+    assert urgent_data["channel"] == "imou_life_urgent"
+    assert urgent_data["importance"] == "high"
+    assert urgent_data["push"] == {"interruption-level": "time-sensitive"}
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_skips_local_record_for_benign_closing_events(
+    hass: HomeAssistant,
+) -> None:
+    """Door-closed / lock-closed events must not trigger 60s alarm recording."""
+    _setup_thumbnail_notify(hass, attach=False, notify_services=[])
+
+    with (
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
+            AsyncMock(return_value=None),
+        ),
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_record_from_alarm",
+            new_callable=AsyncMock,
+        ) as mock_record,
+    ):
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "msgType": "detection.door.closed",
+                    "deviceId": "SN1",
+                    "channelId": "0",
+                }
+            ),
+        )
         await async_handle_imou_webhook(
             hass,
             "webhook-id",
@@ -2049,15 +2227,13 @@ async def test_webhook_decrypts_without_notify_and_sets_event_path(
                     "msgType": "detection.person.detected",
                     "deviceId": "SN1",
                     "channelId": "0",
-                    "picUrlArray": ["https://a/big"],
                 }
             ),
         )
         await hass.async_block_till_done(wait_background_tasks=True)
 
-    mock_decrypt.assert_awaited_once()
-    assert len(events) == 1
-    assert events[0].data["thumbnail_path"] == thumb_url
+    assert mock_record.await_count == 1
+    assert mock_record.call_args.args[2]["msg_type"] == "detection.person.detected"
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")
@@ -2249,7 +2425,7 @@ async def test_webhook_v2_capability_push_requires_subscription(
     from custom_components.imou_life.const import PARAM_EVENT_PUSH_TYPES
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2286,7 +2462,7 @@ async def test_webhook_v2_capability_push_gated_by_device_events(
     from pyimouapi2.capability.catalog import CapabilitySet
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2339,7 +2515,7 @@ async def test_webhook_v2_motion_maps_to_legacy_msg_type(
     from pyimouapi2.capability.catalog import CapabilitySet
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2396,7 +2572,7 @@ async def test_webhook_v2_property_report_updates_switch(
     from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2473,7 +2649,7 @@ async def test_webhook_v2_property_report_fires_event_without_mutation(
     from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2534,7 +2710,7 @@ async def test_webhook_v2_property_report_requires_subscription(
     from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2572,7 +2748,7 @@ async def test_webhook_v2_property_report_rejects_invalid_properties_envelope(
     from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2601,7 +2777,7 @@ async def test_webhook_v2_property_report_accepts_empty_properties_object(
     from pyimouapi2.push import V2_PROPERTY_REPORT_MSG_TYPE
 
     events: list[Event] = []
-    hass.bus.async_listen(EVENT_IMOU_EVENT, events.append)
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
     runtime = setup_imou_runtime(
         hass,
         selected_devices=["SN1"],
@@ -2638,3 +2814,177 @@ async def test_webhook_v2_property_report_accepts_empty_properties_object(
     mock_thumbnail.assert_not_awaited()
     mock_alarm.assert_not_called()
     mock_record.assert_not_awaited()
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_accepts_legacy_call_and_lock_pushes_and_drops_iot_event(
+    hass: HomeAssistant,
+) -> None:
+    """Allowlisted legacy call/lock pushes fire alarms while iotEvent stays dropped."""
+    from pyimouapi2.ha_device import ImouHaDevice
+
+    events: list[Event] = []
+    alarms: list[Event] = []
+    hass.bus.async_listen(EVENT_IMOU_EVENT, collect_into(events))
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
+
+    runtime = setup_imou_runtime(
+        hass,
+        push_enabled=True,
+        selected_devices=["BELL1", "LOCK1"],
+        options={"event_push_types": ["capability_event"]},
+    )
+    bell = ImouHaDevice("BELL1", "Doorbell", "Imou", "VM118SHX", "1.0")
+    bell.set_channel_id("0")
+    lock = ImouHaDevice("LOCK1", "Front Lock", "Imou", "LC-V8i-Pro", "1.0")
+    runtime.coordinator.devices = [bell, lock]
+    runtime.coordinator.devices_by_key = {
+        "BELL1_0": bell,
+        "LOCK1_0": lock,
+    }
+
+    with (
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
+            new_callable=AsyncMock,
+            return_value=None,
+        ),
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_record_from_alarm",
+            new_callable=AsyncMock,
+        ),
+    ):
+        for payload in (
+            {
+                "accessType": "IOT",
+                "action": "call",
+                "cid": 0,
+                "desc": {"mode": "phone", "type": "CallBellEvent"},
+                "did": "BELL1",
+                "msgType": "callEvent",
+            },
+            {
+                "msgType": "iotEvent",
+                "did": "BELL1",
+                "content": {"event": "309101"},
+            },
+            {
+                "msgType": "unlock",
+                "did": "LOCK1",
+                "localTime": "2026-12-22T10:00:00",
+            },
+            {
+                "msgType": "lock",
+                "did": "LOCK1",
+                "localTime": "2026-12-22T10:00:02",
+            },
+        ):
+            response = await async_handle_imou_webhook(
+                hass, "webhook-id", MockRequest(payload)
+            )
+            assert response.status == 200
+
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [e.data["msg_type"] for e in events] == ["callEvent", "unlock", "lock"]
+    assert [a.data["msg_type"] for a in alarms] == ["callEvent", "unlock", "lock"]
+    assert runtime.push_unhandled_counts.get("type_not_accepted") == 1
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_webhook_deduplicates_v1_and_v2_call_and_lock_pushes(
+    hass: HomeAssistant,
+) -> None:
+    """Equivalent v1/v2 call or lock pushes within 5s only dispatch once."""
+    from pyimouapi2.ha_device import ImouHaDevice
+
+    alarms: list[Event] = []
+    hass.bus.async_listen(EVENT_IMOU_ALARM, collect_into(alarms))
+
+    runtime = setup_imou_runtime(
+        hass,
+        push_enabled=True,
+        selected_devices=["BELL1", "LOCK1"],
+        options={"event_push_types": ["capability_event"]},
+    )
+    bell = ImouHaDevice("BELL1", "Doorbell", "Imou", "VM118SHX", "1.0")
+    bell.set_channel_id("0")
+    bell_ch1 = ImouHaDevice("BELL1", "Doorbell Ch1", "Imou", "VM118SHX", "1.0")
+    bell_ch1.set_channel_id("1")
+    lock = ImouHaDevice("LOCK1", "Front Lock", "Imou", "LC-V8i-Pro", "1.0")
+    runtime.coordinator.devices = [bell, bell_ch1, lock]
+    runtime.coordinator.devices_by_key = {
+        "BELL1_0": bell,
+        "BELL1_1": bell_ch1,
+        "LOCK1_0": lock,
+    }
+
+    now = [100.0]
+    with (
+        patch(
+            "custom_components.imou_life.webhook.time.monotonic",
+            side_effect=lambda: now[0],
+        ),
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_decrypt_thumbnail",
+            new_callable=AsyncMock,
+            return_value=None,
+        ),
+        patch(
+            "custom_components.imou_life.webhook.async_maybe_record_from_alarm",
+            new_callable=AsyncMock,
+        ),
+    ):
+        # Legacy callEvent then v2 call.session.called 1s later -> second dropped.
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest({"msgType": "callEvent", "did": "BELL1", "cid": 0}),
+        )
+        now[0] = 101.0
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {
+                    "msgType": "call.session.called",
+                    "deviceId": "BELL1",
+                    "channelId": "0",
+                }
+            ),
+        )
+        # Different channel still fires.
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest({"msgType": "callEvent", "did": "BELL1", "cid": 1}),
+        )
+        # Legacy unlock then v2 control.lock.unlockEvent 1s later -> second dropped.
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest({"msgType": "unlock", "did": "LOCK1"}),
+        )
+        now[0] = 102.0
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest(
+                {"msgType": "control.lock.unlockEvent", "deviceId": "LOCK1", "cid": 0}
+            ),
+        )
+        # After the 5s window expires, a new unlock fires again.
+        now[0] = 108.0
+        await async_handle_imou_webhook(
+            hass,
+            "webhook-id",
+            MockRequest({"msgType": "unlock", "did": "LOCK1"}),
+        )
+
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert [(a.data["device_id"], a.data["msg_type"]) for a in alarms] == [
+        ("BELL1", "callEvent"),
+        ("BELL1", "callEvent"),
+        ("LOCK1", "unlock"),
+        ("LOCK1", "unlock"),
+    ]
+    assert runtime.push_unhandled_counts.get("duplicate") == 2

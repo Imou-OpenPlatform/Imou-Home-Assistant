@@ -14,7 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from aiohttp import ClientSession, ClientTimeout, StreamReader, TCPConnector
+from aiohttp import (
+    ClientError,
+    ClientSession,
+    ClientTimeout,
+    StreamReader,
+    TCPConnector,
+)
 from aiohttp.abc import AbstractResolver, ResolveResult
 from homeassistant.core import HomeAssistant
 
@@ -152,11 +158,15 @@ def _sync_curl_response(
         if _lechange_cdn_url(pinned.url):
             cmd.extend(["-k", "--tlsv1.2"])
         cmd.append(pinned.url)
-        completed = subprocess.run(
-            cmd,
-            check=False,
-            capture_output=True,
-        )
+        try:
+            completed = subprocess.run(
+                cmd,
+                check=False,
+                capture_output=True,
+                timeout=max(1.0, timeout_seconds) + 2.0,
+            )
+        except subprocess.TimeoutExpired as err:
+            raise TimeoutError(f"curl timed out after {timeout_seconds:.1f}s") from err
         if completed.returncode == 63:  # CURLE_FILESIZE_EXCEEDED
             raise UrlFetchBodyTooLargeError(
                 f"Response body exceeds {max_filesize} bytes"
@@ -326,7 +336,7 @@ async def _async_fetch_pinned_once(
         )
     except UrlFetchBodyTooLargeError:
         raise
-    except Exception:
+    except (ClientError, OSError):
         if not _curl_available():
             raise OSError("aiohttp media fetch failed") from None
         _LOGGER.debug(

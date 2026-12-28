@@ -102,7 +102,9 @@
       "bind_device_not_listed": "Il dispositivo è stato associato ma non compare ancora nell'elenco dispositivi dell'account. Riprova tra un momento.",
       "callback_failed": "Impossibile registrare l'URL di callback con Imou: {error}",
       "callback_url_missing": "Un URL di callback è obbligatorio quando il push eventi è attivo.",
-      "decrypt_libs_missing": "Le librerie di decifratura non sono installate su questo host, quindi questo interruttore non farebbe nulla. Aggiungile prima, oppure lascialo spento."
+      "decrypt_libs_missing": "Le librerie di decifratura non sono installate su questo host, quindi questo interruttore non farebbe nulla. Aggiungile prima, oppure lascialo spento.",
+      "invalid_callback_url": "Inserisci un URL di callback http:// o https:// valido.",
+      "invalid_auth": "Imou ha rifiutato App ID o App Secret. Accedi di nuovo dall'avviso di riparazione."
     },
     "step": {
       "init": {
@@ -442,6 +444,7 @@
         "leakelectric": "Dispersione rilevata",
         "leftdetection": "Oggetto lasciato",
         "litelec": "Batteria al litio scarica",
+        "lock": "Porta bloccata",
         "lock_alarm": "Porta chiusa",
         "low_battery_alarm": "Batteria scarica",
         "low_humidity_alarm": "Umidità troppo bassa",
@@ -493,6 +496,7 @@
         "transferdeviceto": "Trasferimento dispositivo ricevuto",
         "unbinddevice": "Dispositivo dissociato",
         "unknownalarm": "Allarme sconosciuto",
+        "unlock": "Porta sbloccata",
         "unlock_alarm": "Porta aperta",
         "upgrade_failed": "Aggiornamento non riuscito",
         "upgrade_result": "Aggiornamento completato",
@@ -626,6 +630,9 @@
       },
       "insight_search_result": {
         "name": "Ricerca AI Insight"
+      },
+      "battery_lock": {
+        "name": "Batteria serratura"
       }
     },
     "select": {
@@ -684,11 +691,31 @@
           "continuous_recording": "Registrazione continua",
           "vlog": "Vlog",
           "aov": "AOV",
-          "constant_power": "Alimentazione continua"
+          "constant_power": "Alimentazione continua",
+          "long_battery_life": "Lunga autonomia"
         }
       },
       "insight_workbench_device": {
         "name": "Telecamera AI Insight"
+      },
+      "prompt_volume": {
+        "name": "Volume avvisi",
+        "state": {
+          "mute": "Muto",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5"
+        }
+      },
+      "motion_distance": {
+        "name": "Distanza di rilevamento",
+        "state": {
+          "far": "Lontano",
+          "medium": "Medio",
+          "near": "Vicino"
+        }
       }
     },
     "light": {
@@ -739,9 +766,6 @@
       "overcharge_switch": {
         "name": "Protezione da sovraccarico"
       },
-      "lock_remote": {
-        "name": "Sblocco remoto"
-      },
       "pet_detect": {
         "name": "Rilevamento animali"
       },
@@ -756,6 +780,12 @@
       },
       "wide_dynamic": {
         "name": "Ampia gamma dinamica"
+      },
+      "night_vision": {
+        "name": "Visione notturna"
+      },
+      "ringer_dnd": {
+        "name": "Non disturbare suoneria"
       }
     },
     "button": {
@@ -812,6 +842,17 @@
         "name": "Chiamata",
         "state": {
           "call": "Chiamata"
+        }
+      },
+      "detection": {
+        "name": "Rilevamento",
+        "state": {
+          "motion": "Movimento",
+          "person": "Persona",
+          "vehicle": "Veicolo",
+          "pet": "Animale domestico",
+          "loitering": "Sosta prolungata",
+          "sound": "Suono anomalo"
         }
       }
     },
@@ -895,6 +936,24 @@
           "description": "Briefing day to load"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "Imposta posizione PTZ",
+      "description": "Sposta la telecamera su una posizione assoluta orizzontale, verticale e di zoom.",
+      "fields": {
+        "horizontal": {
+          "name": "Orizzontale",
+          "description": "Posizione orizzontale (da -1 a 1)."
+        },
+        "vertical": {
+          "name": "Verticale",
+          "description": "Posizione verticale (da -1 a 1)."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Posizione zoom (da 0 a 1)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -912,9 +971,6 @@
     },
     "set_text_value_failed": {
       "message": "Imou ha rifiutato il nuovo valore: {error}"
-    },
-    "lock_action_unsupported": {
-      "message": "{name} non supporta questa azione remota della serratura."
     },
     "button_press_failed": {
       "message": "Imou ha rifiutato la pressione del pulsante: {error}"
@@ -996,6 +1052,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "Questa telecamera non è nell'elenco di AI Insight."
+    },
+    "ptz_location_failed": {
+      "message": "Impossibile spostare la telecamera nella posizione PTZ richiesta: {error}"
     }
   }
 }

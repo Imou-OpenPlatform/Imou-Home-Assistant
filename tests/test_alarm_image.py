@@ -233,3 +233,28 @@ async def test_loads_persisted_last_image_on_add(hass: HomeAssistant) -> None:
     async with _listening_image(hass, entity):
         assert entity.image() == JPEG
         assert entity.image_last_updated is not None
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_thumbnail_dispatcher_signal_updates_image(hass: HomeAssistant) -> None:
+    """Decoupled thumbnail signal updates the alarm image entity."""
+    from custom_components.imou_life.const import SIGNAL_IMOU_ALARM_THUMBNAIL
+    from homeassistant.helpers.dispatcher import async_dispatcher_send
+
+    device = _device(channel_id="0")
+    entity = _online_alarm_image(hass, device, push=True)
+    local_url = _write_www_thumb(hass, "alarm_sig.jpg", JPEG)
+    async with _listening_image(hass, entity):
+        async_dispatcher_send(
+            hass,
+            SIGNAL_IMOU_ALARM_THUMBNAIL,
+            {
+                "device_id": "SN1",
+                "channel_id": "0",
+                "product_id": None,
+                "thumbnail_path": local_url,
+            },
+        )
+        await hass.async_block_till_done()
+        assert entity.image() == JPEG
+        assert entity.image_last_updated is not None

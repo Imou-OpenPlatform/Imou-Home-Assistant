@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any, override
@@ -45,6 +46,8 @@ from pyimouapi2.ha_device import ImouHaDevice
 from .const import DOMAIN, PARAM_BULB, PARAM_WHITE_LIGHT, WHITE_LIGHT_OFF_DELAY
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .entity import ImouEntity, async_add_imou_entities
+
+_LOGGER = logging.getLogger(__name__)
 
 PARALLEL_UPDATES = 1
 
@@ -159,7 +162,17 @@ class ImouWhiteLight(ImouEntity, LightEntity):
     async def _async_auto_off(self, _now: datetime) -> None:
         """Turn the lamp off when the hold ends."""
         self._unsub_off = None
-        await self.async_turn_off()
+        try:
+            await self.async_turn_off()
+        except HomeAssistantError as err:
+            _LOGGER.warning(
+                "Auto-off for %s failed: %s",
+                self.entity_id,
+                err,
+            )
+            if self._uses_countdown():
+                self._held_on = False
+                self.async_write_ha_state()
 
     @property
     @override
@@ -176,6 +189,8 @@ class ImouWhiteLight(ImouEntity, LightEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Start the countdown lamp, or the steady lamp, for 30 seconds."""
         if self._uses_countdown():
+            if _COUNTDOWN_START not in (self.device.buttons or {}):
+                return
             await self._press(_COUNTDOWN_START)
             self._held_on = True
             self._schedule_off()

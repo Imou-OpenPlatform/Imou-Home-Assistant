@@ -13,7 +13,7 @@ function formatMessage(message) {
   return escapeHtml(message).replaceAll("\n", "<br>");
 }
 
-function showTrialDialog(title, message) {
+function showTrialDialog(title, message, okLabel = "OK") {
   let root = document.getElementById(ROOT_ID);
   if (!root) {
     root = document.createElement("div");
@@ -34,34 +34,70 @@ function showTrialDialog(title, message) {
     <h2 style="margin:0 0 .75rem;font-size:1.25rem;font-weight:500;">${escapeHtml(title)}</h2>
     <div style="margin:0 0 1.25rem;line-height:1.5;">${formatMessage(message)}</div>
     <div style="text-align:right;">
-      <button type="button" style="cursor:pointer;padding:.5rem 1.25rem;">确定</button>
+      <button type="button" style="cursor:pointer;padding:.5rem 1.25rem;">${escapeHtml(okLabel)}</button>
     </div>`;
   card.querySelector("button").addEventListener("click", () => root.remove());
   root.replaceChildren(card);
 }
 
+const HASS_POLL_INTERVAL_MS = 200;
+const HASS_POLL_MAX_MS = 30000;
+
 function whenHassReady(callback) {
-  const root = document.querySelector("home-assistant");
-  if (root?.hass?.connection) {
-    callback(root.hass);
+  const currentHass = () => document.querySelector("home-assistant")?.hass;
+  const isReady = (hass) => Boolean(hass?.connection && hass?.user);
+
+  const initial = currentHass();
+  if (isReady(initial)) {
+    callback(initial);
     return;
   }
-  const observer = new MutationObserver(() => {
-    const hass = document.querySelector("home-assistant")?.hass;
-    if (hass?.connection) {
-      observer.disconnect();
+
+  let done = false;
+  const stop = () => {
+    done = true;
+    observer.disconnect();
+    clearInterval(timer);
+  };
+
+  const check = () => {
+    if (done) {
+      return;
+    }
+    const hass = currentHass();
+    if (isReady(hass)) {
+      stop();
       callback(hass);
     }
-  });
+  };
+
+  const observer = new MutationObserver(check);
   observer.observe(document.body, { childList: true, subtree: true });
+
+  const deadline = Date.now() + HASS_POLL_MAX_MS;
+  const timer = setInterval(() => {
+    check();
+    if (!done && Date.now() >= deadline) {
+      stop();
+    }
+  }, HASS_POLL_INTERVAL_MS);
 }
 
 if (!window.__imouLifeTrialBound) {
   window.__imouLifeTrialBound = true;
   whenHassReady((hass) => {
+    if (!hass.user?.is_admin) {
+      return;
+    }
     hass.connection.subscribeEvents((ev) => {
       const data = ev?.data ?? {};
-      showTrialDialog(data.title ?? "AI智见试用", data.message ?? "");
+      const liveHass = document.querySelector("home-assistant")?.hass ?? hass;
+      const okLabel = liveHass.localize?.("ui.common.ok") || "OK";
+      showTrialDialog(
+        data.title ?? "AI Insight trial",
+        data.message ?? "",
+        okLabel,
+      );
     }, EVENT_TRIAL);
   });
 }

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from aiohttp import web
-from homeassistant.components.http import HomeAssistantView
+from homeassistant.components.http import KEY_HASS, HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.util import raise_if_invalid_filename
 
@@ -52,7 +52,7 @@ class ImouSavedRecordView(HomeAssistantView):
         self, request: web.Request, entry_id: str, filename: str
     ) -> web.StreamResponse:
         """Stream one mp4."""
-        hass = request.app["hass"]
+        hass = request.app[KEY_HASS]
         raise_if_invalid_filename(filename)
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.domain != DOMAIN:

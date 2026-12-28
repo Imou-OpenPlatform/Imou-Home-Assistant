@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 from pathlib import Path
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
 from .alarm_saved_clips import alarm_clip_folder, clip_name_prefix
 from .const import (
@@ -89,7 +89,7 @@ async def async_maybe_record_from_alarm(
     device_id = str(event_data.get("device_id") or "")
     channel_id = event_data.get("channel_id")
     channel = "x" if channel_id is None else str(channel_id)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    stamp = dt_util.now().strftime("%Y%m%d_%H%M%S")
     filename = str(Path(folder) / f"{clip_name_prefix(device_id, channel)}{stamp}.mp4")
     if not hass.config.is_allowed_path(filename):
         _LOGGER.warning(

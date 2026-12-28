@@ -13,15 +13,19 @@ from pyimouapi2.push import parse_callback_flag
 
 from .const import (
     BASE_PUSH_ALWAYS,
+    CALLBACK_FLAG_ALARM,
     CALLBACK_FLAG_CAPABILITY_EVENT,
     DOMAIN,
     EVENT_PUSH_TYPE_CAPABILITY_EVENT,
     HA_CALLBACK_FLAGS,
+    OPT_CAPABILITY_EVENT_SYNCED,
+    OPT_COMPAT_ALARM_SYNCED,
+    PARAM_COMPAT_ALARM_ADDED,
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_WEBHOOK_ID,
     PARAM_WEBHOOK_URL,
+    apply_ha_callback_flags,
     callback_flags_to_event_push_types,
-    merge_callback_flags,
 )
 from .helpers import (
     configured_event_push_types,
@@ -43,7 +47,6 @@ from .webhook import (
 _LOGGER = logging.getLogger(__name__)
 
 _SUBSCRIBED_TYPES_CACHE_KEY = f"{DOMAIN}_push_subscribed_types"
-_OPT_CAPABILITY_EVENT_SYNCED = "capability_event_cloud_synced"
 
 
 def remember_push_subscribed_types(
@@ -107,7 +110,7 @@ async def _async_migrate_legacy_event_push(
     push_enabled: bool,
     callback_url: str,
 ) -> None:
-    """Persist 1.x -> 2.0 push types and enable cloud capabilityEvent once."""
+    """Persist 1.x -> 2.0 push types and ensure cloud capabilityEvent + alarm once."""
     migrated = stored_event_push_types_needs_migration(entry)
     desired = migrated if migrated is not None else configured_event_push_types(entry)
     needs_cloud_sync = (
@@ -116,8 +119,9 @@ async def _async_migrate_legacy_event_push(
         and bool(callback_url)
         and (
             migrated is not None
+            or not entry.options.get(OPT_COMPAT_ALARM_SYNCED)
             or (
-                not entry.options.get(_OPT_CAPABILITY_EVENT_SYNCED)
+                not entry.options.get(OPT_CAPABILITY_EVENT_SYNCED)
                 and cached_push_subscribed_types(hass, entry) is None
             )
         )
@@ -133,8 +137,16 @@ async def _async_migrate_legacy_event_push(
             callback_flag = data.get("callbackFlags")
         existing_flags = set(parse_callback_flag(callback_flag))
         cloud_url = str(data.get("callbackUrl") or "").strip()
-        merged = merge_callback_flags(existing_flags, desired)
-        if CALLBACK_FLAG_CAPABILITY_EVENT not in existing_flags:
+        merged, next_compat_alarm_added = apply_ha_callback_flags(
+            existing_flags,
+            desired,
+            compat_alarm_added=bool(entry.options.get(PARAM_COMPAT_ALARM_ADDED)),
+        )
+        missing_required = (
+            CALLBACK_FLAG_CAPABILITY_EVENT not in existing_flags
+            or CALLBACK_FLAG_ALARM not in existing_flags
+        )
+        if missing_required:
             await imou_client.async_set_message_callback(
                 status="on",
                 callback_url=cloud_url or callback_url,
@@ -157,11 +169,19 @@ async def _async_migrate_legacy_event_push(
     )
     if migrated is not None:
         migrate_stored_event_push_types(hass, entry)
-    if not entry.options.get(_OPT_CAPABILITY_EVENT_SYNCED):
-        hass.config_entries.async_update_entry(
-            entry,
-            options={**entry.options, _OPT_CAPABILITY_EVENT_SYNCED: True},
-        )
+    updated_options = dict(entry.options)
+    changed = False
+    if not updated_options.get(OPT_CAPABILITY_EVENT_SYNCED):
+        updated_options[OPT_CAPABILITY_EVENT_SYNCED] = True
+        changed = True
+    if not updated_options.get(OPT_COMPAT_ALARM_SYNCED):
+        updated_options[OPT_COMPAT_ALARM_SYNCED] = True
+        changed = True
+    if bool(updated_options.get(PARAM_COMPAT_ALARM_ADDED)) != next_compat_alarm_added:
+        updated_options[PARAM_COMPAT_ALARM_ADDED] = next_compat_alarm_added
+        changed = True
+    if changed:
+        hass.config_entries.async_update_entry(entry, options=updated_options)
 
 
 async def async_setup_event_push(

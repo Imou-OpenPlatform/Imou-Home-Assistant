@@ -63,6 +63,7 @@ from custom_components.imou_life.repairs import (
     ISSUE_RECORD_PLAYBACK,
     async_create_record_playback_issue,
 )
+from homeassistant.components.http import KEY_HASS
 from homeassistant.components.media_source import Unresolvable
 from homeassistant.components.media_source.models import MediaSourceItem
 from homeassistant.config_entries import ConfigEntryState
@@ -220,7 +221,7 @@ def _ts_segment(*presentation_times: float) -> bytes:
 
 
 def _segment_request(hass: HomeAssistant) -> SimpleNamespace:
-    return SimpleNamespace(app={"hass": hass}, headers={})
+    return SimpleNamespace(app={KEY_HASS: hass}, headers={})
 
 
 async def _create_refreshable_session(

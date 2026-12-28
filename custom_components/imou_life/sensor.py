@@ -71,6 +71,15 @@ SENSOR_DESCRIPTIONS: dict[str, ImouSensorEntityDescription] = {
         entity_category=EntityCategory.DIAGNOSTIC,
         suggested_display_precision=0,
     ),
+    "battery_lock": ImouSensorEntityDescription(
+        key="battery_lock",
+        translation_key="battery_lock",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        suggested_display_precision=0,
+    ),
     "storage_used": ImouSensorEntityDescription(
         key="storage_used",
         translation_key="storage_used",

@@ -26,7 +26,7 @@
   ],
   "quality_scale": "silver",
   "requirements": [
-    "pyimouapi2==2.0.4"
+    "pyimouapi2==2.0.5"
   ],
-  "version": "2.0.4"
+  "version": "2.0.5"
 }

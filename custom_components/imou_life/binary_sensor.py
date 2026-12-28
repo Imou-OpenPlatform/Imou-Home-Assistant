@@ -122,7 +122,10 @@ class ImouBinarySensor(ImouEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """Return True when the sensor is active."""
-        return self.device.binary_sensors[self._entity_type][PARAM_STATE]
+        sensor = self.device.binary_sensors.get(self._entity_type)
+        if not isinstance(sensor, dict):
+            return None
+        return sensor.get(PARAM_STATE)
 
     @property
     def device_class(self) -> BinarySensorDeviceClass | None:

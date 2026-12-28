@@ -25,7 +25,7 @@ from .const import (
     SERVICE_REFRESH_AI_INSIGHT_BRIEFING,
     SERVICE_SEARCH_AI_ALARMS,
 )
-from .coordinator import ImouConfigEntry
+from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .detection_present import first_tag_chip, seen_line, ten_bar
 from .helpers import async_display_language, fill_template, selector_option_label
 from .insight_account import camera_select_options
@@ -38,7 +38,9 @@ _LOGGER = logging.getLogger(__name__)
 _SEARCH_PAGE_SIZE = 10
 
 
-def _device_for_key(coordinator, key: str) -> ImouHaDevice | None:
+def _device_for_key(
+    coordinator: ImouDataUpdateCoordinator, key: str
+) -> ImouHaDevice | None:
     return coordinator.devices_by_key.get(key)
 
 
@@ -241,7 +243,11 @@ async def async_handle_search_ai_alarms(hass: HomeAssistant, call: ServiceCall) 
             translation_key="insight_workbench_no_device",
         )
     runtime = get_runtime_data(entry)
-    assert runtime is not None
+    if runtime is None:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="insight_workbench_not_ready",
+        )
     go_next = _wants_next_page(call)
     session = runtime.search_session
     if go_next:
@@ -252,7 +258,11 @@ async def async_handle_search_ai_alarms(hass: HomeAssistant, call: ServiceCall) 
         ):
             session = None
         cursor, page = _next_page_target(session)
-        assert session is not None
+        if session is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="insight_search_page_unavailable",
+            )
         keyword = session.keyword
         begin, end = session.begin, session.end
     else:
@@ -355,7 +365,11 @@ async def async_handle_refresh_briefing(hass: HomeAssistant, call: ServiceCall) 
         )
     start_day, end_day = _briefing_stat_days(call)
     runtime = get_runtime_data(entry)
-    assert runtime is not None
+    if runtime is None:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="insight_workbench_not_ready",
+        )
     try:
         delegate = runtime.coordinator.device_manager.delegate
         raw = await delegate.async_get_alarm_message_statistics(

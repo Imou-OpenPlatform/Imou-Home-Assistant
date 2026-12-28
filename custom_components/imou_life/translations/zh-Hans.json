@@ -102,7 +102,9 @@
       "bind_device_not_listed": "设备已绑定，但尚未出现在账号设备列表中，请稍后再试。",
       "callback_failed": "向 Imou 注册回调地址失败：{error}",
       "callback_url_missing": "开启事件推送时必须填写回调地址。",
-      "decrypt_libs_missing": "本机没有装解密库，这个开关打开也不会有任何效果。请先放好库文件，或者保持关闭。"
+      "decrypt_libs_missing": "本机没有装解密库，这个开关打开也不会有任何效果。请先放好库文件，或者保持关闭。",
+      "invalid_callback_url": "请输入有效的 http:// 或 https:// 回调地址。",
+      "invalid_auth": "乐橙拒绝了 App ID 或 App Secret，请按修复提示重新登录。"
     },
     "step": {
       "init": {
@@ -442,6 +444,7 @@
         "leakelectric": "发生漏电",
         "leftdetection": "物品被遗留",
         "litelec": "锂电池电量低",
+        "lock": "门已上锁",
         "lock_alarm": "门已关闭",
         "low_battery_alarm": "电量过低",
         "low_humidity_alarm": "湿度过低",
@@ -493,6 +496,7 @@
         "transferdeviceto": "收到设备转移",
         "unbinddevice": "设备已解绑",
         "unknownalarm": "未知告警",
+        "unlock": "门已开锁",
         "unlock_alarm": "门已打开",
         "upgrade_failed": "设备升级失败",
         "upgrade_result": "设备升级完成",
@@ -626,6 +630,9 @@
       },
       "insight_search_result": {
         "name": "智见搜索"
+      },
+      "battery_lock": {
+        "name": "门锁电池电量"
       }
     },
     "select": {
@@ -684,11 +691,31 @@
           "continuous_recording": "连续录像",
           "vlog": "Vlog录制",
           "aov": "AOV模式",
-          "constant_power": "常电模式"
+          "constant_power": "常电模式",
+          "long_battery_life": "长续航模式"
         }
       },
       "insight_workbench_device": {
         "name": "智见设备"
+      },
+      "prompt_volume": {
+        "name": "提示音音量",
+        "state": {
+          "mute": "静音",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5"
+        }
+      },
+      "motion_distance": {
+        "name": "检测距离",
+        "state": {
+          "far": "远",
+          "medium": "中",
+          "near": "近"
+        }
       }
     },
     "light": {
@@ -739,9 +766,6 @@
       "overcharge_switch": {
         "name": "过充保护"
       },
-      "lock_remote": {
-        "name": "远程开门"
-      },
       "pet_detect": {
         "name": "宠物检测"
       },
@@ -756,6 +780,12 @@
       },
       "wide_dynamic": {
         "name": "宽动态"
+      },
+      "night_vision": {
+        "name": "夜视开关"
+      },
+      "ringer_dnd": {
+        "name": "铃声免打扰"
       }
     },
     "button": {
@@ -812,6 +842,17 @@
         "name": "呼叫",
         "state": {
           "call": "呼叫"
+        }
+      },
+      "detection": {
+        "name": "侦测事件",
+        "state": {
+          "motion": "画面移动",
+          "person": "人形",
+          "vehicle": "车辆",
+          "pet": "宠物",
+          "loitering": "徘徊",
+          "sound": "异常声音"
         }
       }
     },
@@ -895,6 +936,24 @@
           "description": "要加载的简报日期"
         }
       }
+    },
+    "control_location_ptz": {
+      "name": "设置云台绝对位置",
+      "description": "将摄像头云台移动到指定的水平、垂直和变焦位置。",
+      "fields": {
+        "horizontal": {
+          "name": "水平位置",
+          "description": "水平坐标（-1 到 1）。"
+        },
+        "vertical": {
+          "name": "垂直位置",
+          "description": "垂直坐标（-1 到 1）。"
+        },
+        "zoom": {
+          "name": "变焦",
+          "description": "变焦位置（0 到 1）。"
+        }
+      }
     }
   },
   "exceptions": {
@@ -912,9 +971,6 @@
     },
     "set_text_value_failed": {
       "message": "Imou 拒绝了此数值：{error}"
-    },
-    "lock_action_unsupported": {
-      "message": "{name} 不支持该远程门锁操作。"
     },
     "button_press_failed": {
       "message": "Imou 拒绝了此按钮操作：{error}"
@@ -996,6 +1052,9 @@
     },
     "insight_workbench_unknown_device": {
       "message": "这台摄像头不在智见设备列表里。"
+    },
+    "ptz_location_failed": {
+      "message": "无法将摄像头移动到指定云台位置：{error}"
     }
   }
 }

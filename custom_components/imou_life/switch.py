@@ -13,7 +13,11 @@ from homeassistant.const import STATE_ON, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
-from pyimouapi2.const import PARAM_LOCK_REMOTE, PARAM_STATE
+from pyimouapi2.const import (
+    PARAM_NIGHT_VISION,
+    PARAM_RINGER_DND,
+    PARAM_STATE,
+)
 from pyimouapi2.ha_device import ImouHaDevice
 
 from .const import (
@@ -121,8 +125,13 @@ SWITCH_TYPES: tuple[SwitchEntityDescription, ...] = (
         device_class=SwitchDeviceClass.SWITCH,
     ),
     SwitchEntityDescription(
-        key=PARAM_LOCK_REMOTE,
-        translation_key=PARAM_LOCK_REMOTE,
+        key=PARAM_NIGHT_VISION,
+        translation_key=PARAM_NIGHT_VISION,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    SwitchEntityDescription(
+        key=PARAM_RINGER_DND,
+        translation_key=PARAM_RINGER_DND,
         entity_category=EntityCategory.CONFIG,
     ),
 )
@@ -199,7 +208,10 @@ class ImouSwitch(ImouEntity, SwitchEntity):
     @override
     def is_on(self) -> bool | None:
         """Return True if the switch is on."""
-        return self.device.switches[self._entity_type][PARAM_STATE]
+        switch = self.device.switches.get(self._entity_type)
+        if not isinstance(switch, dict):
+            return None
+        return switch.get(PARAM_STATE)
 
     @override
     async def async_turn_on(self, **kwargs: Any) -> None:

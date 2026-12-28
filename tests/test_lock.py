@@ -1,196 +1,77 @@
-"""Remote lock control as a standard HA lock entity."""
+"""Tests for smart-lock button exposure and legacy lock cleanup."""
 
 from __future__ import annotations
 
-import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
-import pytest
 from custom_components.imou_life.button import _iter_buttons
-from custom_components.imou_life.const import DOMAIN, PARAM_LOCK
-from custom_components.imou_life.lock import ImouLock, _iter_locks
-from custom_components.imou_life.refusals import WriteRefusalMemory
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from custom_components.imou_life.const import PARAM_SNAP_DETECT
 from pyimouapi2.const import PARAM_LOCK_CLOSE, PARAM_LOCK_OPEN
 from pyimouapi2.ha_device import ImouHaDevice
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-
-from . import USER_INPUT
 
 
-def _device(
-    *,
-    device_id: str = "LOCK1",
-    buttons: dict | None = None,
-) -> MagicMock:
-    device = MagicMock(spec=ImouHaDevice)
-    device.device_id = device_id
-    device.channel_id = None
-    device.product_id = "pid"
-    device.device_name = "Front Door"
-    device.channel_name = "Front Door"
-    device.manufacturer = "Imou"
-    device.model = "Lock"
-    device.swversion = "1.0"
-    device.sensors = {}
-    device.buttons = (
-        buttons if buttons is not None else {PARAM_LOCK_OPEN: {}, PARAM_LOCK_CLOSE: {}}
-    )
+def _lock_device() -> ImouHaDevice:
+    device = ImouHaDevice("LOCK1", "Front Door Lock", "Imou", "LC-V8i-Pro", "1.0")
+    device.set_product_id("PID_LOCK")
+    device.set_product_device_type("Lock")
+    device.set_channel_id("0")
+    device.buttons.update({PARAM_LOCK_OPEN: {}, PARAM_LOCK_CLOSE: {}})
     return device
 
 
-def _coordinator(devices: list[MagicMock]) -> MagicMock:
+def test_lock_exposes_no_remote_lock_buttons() -> None:
+    """Remote unlock and lock stay hidden until the platform supports them."""
+    lock_dev = _lock_device()
+    cam_dev = ImouHaDevice("CAM1", "Living Room", "Imou", "IPC", "1.0")
+    cam_dev.set_product_id("PID_CAM")
+    cam_dev.set_product_device_type("IPC")
+    cam_dev.set_channel_id("0")
     coordinator = MagicMock()
-    coordinator.devices = devices
-    coordinator.devices_by_key = {}
-    coordinator.last_update_success = True
-    coordinator.device_manager.async_press_button = AsyncMock()
-    coordinator.write_refusals = WriteRefusalMemory()
-    coordinator.device_write_lock = MagicMock(return_value=asyncio.Lock())
-    return coordinator
+    coordinator.devices = [lock_dev, cam_dev]
+
+    pairs = _iter_buttons(coordinator)
+    lock_buttons = [key for key, dev in pairs if dev is lock_dev]
+    cam_buttons = [key for key, dev in pairs if dev is cam_dev]
+
+    assert PARAM_LOCK_OPEN not in lock_buttons
+    assert PARAM_LOCK_CLOSE not in lock_buttons
+    assert cam_buttons == [PARAM_SNAP_DETECT]
 
 
-def test_lock_entities_created_and_hidden_from_buttons() -> None:
-    lock_dev = _device()
-    other_dev = _device(device_id="CAM1", buttons={"restart_device": {}})
-    coordinator = _coordinator([lock_dev, other_dev])
+def test_legacy_lock_entities_removed_on_setup(hass) -> None:
+    """Leftover lock.* and lock button entities are removed from the registry."""
+    from custom_components.imou_life import async_remove_replaced_legacy_entities
+    from custom_components.imou_life.const import DOMAIN
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-    assert _iter_locks(coordinator) == [(PARAM_LOCK, lock_dev)]
-    button_keys = [key for key, _ in _iter_buttons(coordinator)]
-    assert PARAM_LOCK_OPEN not in button_keys
-    assert PARAM_LOCK_CLOSE not in button_keys
-    assert "restart_device" in button_keys
-
-
-@pytest.mark.asyncio
-async def test_lock_unlock_and_lock_calls_press_button(hass: HomeAssistant) -> None:
-    device = _device()
-    coordinator = _coordinator([device])
-    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
+    entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
-
-    entity = ImouLock(coordinator, entry, PARAM_LOCK, device)
-    entity.hass = hass
-    entity.entity_id = "lock.front_door_lock"
-    entity.async_write_ha_state = MagicMock()
-
-    assert entity.assumed_state is True
-    assert entity.is_locked is True
-
-    await entity.async_unlock()
-    coordinator.device_manager.async_press_button.assert_awaited_once_with(
-        device, PARAM_LOCK_OPEN, 0
+    registry = er.async_get(hass)
+    lock_entry = registry.async_get_or_create(
+        "lock", DOMAIN, "LOCK1_0$lock", config_entry=entry
     )
-    assert entity.is_locked is False
-
-    coordinator.device_manager.async_press_button.reset_mock()
-    await entity.async_lock()
-    coordinator.device_manager.async_press_button.assert_awaited_once_with(
-        device, PARAM_LOCK_CLOSE, 0
+    open_entry = registry.async_get_or_create(
+        "button", DOMAIN, "LOCK1_0$lock_open", config_entry=entry
     )
-    assert entity.is_locked is True
+    snap_entry = registry.async_get_or_create(
+        "button", DOMAIN, "LOCK1_0$snap_detect", config_entry=entry
+    )
+    remote_entry = registry.async_get_or_create(
+        "switch", DOMAIN, "LOCK1_0$lock_remote", config_entry=entry
+    )
+    status_entry = registry.async_get_or_create(
+        "sensor", DOMAIN, "LOCK1_0$lock_status", config_entry=entry
+    )
+    battery_entry = registry.async_get_or_create(
+        "sensor", DOMAIN, "LOCK1_0$battery_lock", config_entry=entry
+    )
 
+    async_remove_replaced_legacy_entities(hass, entry)
 
-@pytest.mark.asyncio
-async def test_lock_raises_when_close_not_supported(hass: HomeAssistant) -> None:
-    device = _device(buttons={PARAM_LOCK_OPEN: {}})
-    coordinator = _coordinator([device])
-    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
-    entry.add_to_hass(hass)
-
-    entity = ImouLock(coordinator, entry, PARAM_LOCK, device)
-    entity.hass = hass
-    entity.entity_id = "lock.front_door_lock"
-    entity.async_write_ha_state = MagicMock()
-
-    with pytest.raises(HomeAssistantError) as exc_info:
-        await entity.async_lock()
-    assert exc_info.value.translation_key == "lock_action_unsupported"
-    coordinator.device_manager.async_press_button.assert_not_called()
-
-
-def test_lock_reads_real_status_and_jammed_state(hass: HomeAssistant) -> None:
-    from pyimouapi2.const import PARAM_LOCK_STATUS, PARAM_STATE, PARAM_V2_TARGET_ID
-
-    device = _device()
-    device.sensors[PARAM_LOCK_STATUS] = {
-        PARAM_V2_TARGET_ID: "control.lock.state",
-        PARAM_STATE: "0",
-    }
-    coordinator = _coordinator([device])
-    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
-    entry.add_to_hass(hass)
-
-    entity = ImouLock(coordinator, entry, PARAM_LOCK, device)
-    assert entity.assumed_state is False
-    assert entity.is_locked is True
-    assert entity.is_jammed is False
-
-    device.sensors[PARAM_LOCK_STATUS][PARAM_STATE] = "1"
-    assert entity.is_locked is False
-    assert entity.is_jammed is False
-
-    device.sensors[PARAM_LOCK_STATUS][PARAM_STATE] = "2"
-    assert entity.is_locked is None
-    assert entity.is_jammed is True
-
-    device.sensors[PARAM_LOCK_STATUS][PARAM_V2_TARGET_ID] = "control.lock.status"
-    assert entity.is_locked is None
-    assert entity.is_jammed is False
-
-
-@pytest.mark.asyncio
-async def test_lock_updates_from_alarm_push_events(hass: HomeAssistant) -> None:
-    from custom_components.imou_life.const import EVENT_IMOU_ALARM
-
-    device = _device()
-    coordinator = _coordinator([device])
-    entry = MockConfigEntry(domain=DOMAIN, data=USER_INPUT)
-    entry.add_to_hass(hass)
-
-    entity = ImouLock(coordinator, entry, PARAM_LOCK, device)
-    entity.hass = hass
-    entity.entity_id = "lock.front_door_lock"
-    entity.async_write_ha_state = MagicMock()
-    await entity.async_added_to_hass()
-    try:
-        hass.bus.async_fire(
-            EVENT_IMOU_ALARM,
-            {"device_id": "LOCK1", "msg_type": "control.lock.unlockEvent"},
-        )
-        await hass.async_block_till_done()
-        assert entity.is_locked is False
-        assert entity.is_jammed is False
-
-        hass.bus.async_fire(
-            EVENT_IMOU_ALARM,
-            {"device_id": "LOCK1", "msg_type": "control.lock.blocked"},
-        )
-        await hass.async_block_till_done()
-        assert entity.is_jammed is True
-
-        hass.bus.async_fire(
-            EVENT_IMOU_ALARM,
-            {"device_id": "LOCK1", "msg_type": "lock_alarm"},
-        )
-        await hass.async_block_till_done()
-        assert entity.is_locked is True
-        assert entity.is_jammed is False
-
-        # Jammed push flag clears when polling reports normal state.
-        from pyimouapi2.const import PARAM_LOCK_STATUS, PARAM_STATE
-
-        device.sensors[PARAM_LOCK_STATUS] = {PARAM_STATE: "0"}
-        hass.bus.async_fire(
-            EVENT_IMOU_ALARM,
-            {"device_id": "LOCK1", "msg_type": "control.lock.blocked"},
-        )
-        await hass.async_block_till_done()
-        assert entity.is_jammed is True
-        entity._handle_coordinator_update()
-        assert entity.is_jammed is False
-    finally:
-        if entity._on_remove:
-            while entity._on_remove:
-                entity._on_remove.pop()()
+    assert registry.async_get(lock_entry.entity_id) is None
+    assert registry.async_get(open_entry.entity_id) is None
+    assert registry.async_get(remote_entry.entity_id) is None
+    assert registry.async_get(status_entry.entity_id) is None
+    assert registry.async_get(battery_entry.entity_id) is not None
+    assert registry.async_get(snap_entry.entity_id) is not None

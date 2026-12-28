@@ -1,12 +1,13 @@
 """Pytest fixtures for the Imou Life integration."""
 
-from collections.abc import Generator
+from collections.abc import Callable, Generator
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from custom_components.imou_life.const import DOMAIN, PARAM_WEBHOOK_ID
 from custom_components.imou_life.runtime_data import ImouRuntimeData
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from pyimouapi2 import InvalidAppIdOrSecretException
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -20,6 +21,21 @@ IMOU_TOKEN_RETURN = {
 }
 
 _MESSAGE_CALLBACK_FLAGS = "alarm,deviceStatus,iot,capabilityEvent"
+
+
+def collect_into(target: list[Any]) -> Callable[[Event[Any]], None]:
+    """Return a bus listener that appends each event to ``target``.
+
+    A bare ``list.append`` is not marked as a callback, so Home Assistant runs
+    it in the executor: events land late and out of order. This listener runs
+    on the event loop, in the order the events were fired.
+    """
+
+    @callback
+    def _append(event: Event[Any]) -> None:
+        target.append(event)
+
+    return _append
 
 
 def _imou_client_instance() -> MagicMock:

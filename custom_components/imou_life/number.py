@@ -122,7 +122,12 @@ class ImouOverchargeNumber(ImouEntity, NumberEntity):
     @property
     def native_value(self) -> float | None:
         """Return the configured watt limit."""
-        raw = self.device.texts[PARAM_OVERCHARGE_SWITCH][PARAM_STATE]
+        text = self.device.texts.get(PARAM_OVERCHARGE_SWITCH)
+        if not isinstance(text, dict):
+            return None
+        raw = text.get(PARAM_STATE)
+        if raw is None:
+            return None
         try:
             return float(int(raw))
         except (TypeError, ValueError):

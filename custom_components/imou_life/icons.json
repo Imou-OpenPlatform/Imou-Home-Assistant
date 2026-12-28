@@ -61,6 +61,12 @@
 					"medium": "mdi:volume-medium",
 					"mute": "mdi:volume-off"
 				}
+			},
+			"prompt_volume": {
+				"default": "mdi:volume-high"
+			},
+			"motion_distance": {
+				"default": "mdi:motion-sensor"
 			}
 		},
 		"light": {
@@ -119,6 +125,12 @@
 			},
 			"wide_dynamic": {
 				"default": "mdi:hdr"
+			},
+			"night_vision": {
+				"default": "mdi:weather-night"
+			},
+			"ringer_dnd": {
+				"default": "mdi:bell-off"
 			}
 		},
 		"button": {
@@ -147,6 +159,9 @@
 		"event": {
 			"call": {
 				"default": "mdi:phone-incoming"
+			},
+			"detection": {
+				"default": "mdi:motion-sensor"
 			}
 		},
 		"camera": {
@@ -171,6 +186,9 @@
 	"services": {
 		"control_move_ptz": {
 			"service": "mdi:cursor-move"
+		},
+		"control_location_ptz": {
+			"service": "mdi:crosshairs-gps"
 		},
 		"device_snap_detect": {
 			"service": "mdi:image-search"

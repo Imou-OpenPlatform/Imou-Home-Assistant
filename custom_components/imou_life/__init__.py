@@ -7,7 +7,7 @@ import uuid
 from collections.abc import Mapping
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
@@ -22,6 +22,7 @@ from .const import (
     PARAM_APP_ID,
     PARAM_APP_SECRET,
     PARAM_CALL,
+    PARAM_DETECTION,
     PARAM_ENABLE_EVENT_PUSH,
     PARAM_ENABLE_POLLING,
     PARAM_EVENT_PUSH_TYPES,
@@ -51,10 +52,14 @@ _REPLACED_BUTTON_SUFFIXES = (
     "$siren_stop",
     "$white_light_start",
     "$white_light_stop",
+    "$lock_open",
+    "$lock_close",
 )
-_REPLACED_SWITCH_SUFFIXES = ("$white_light", "$wide_dynamic")
+_REPLACED_SWITCH_SUFFIXES = ("$white_light", "$wide_dynamic", "$lock_remote")
 _REPLACED_DOORBELL_SUFFIX = "$doorbell"
 _REPLACED_MOTION_EVENT_SUFFIX = "$motion"
+# Hidden until the platform returns control.lock.state for locks.
+_HIDDEN_SENSOR_SUFFIXES = ("$lock_status",)
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -86,6 +91,10 @@ def async_remove_replaced_legacy_entities(
         drop_motion_event = entity_entry.domain == "event" and unique_id.endswith(
             _REPLACED_MOTION_EVENT_SUFFIX
         )
+        drop_lock = entity_entry.domain == "lock"
+        drop_sensor = entity_entry.domain == "sensor" and unique_id.endswith(
+            _HIDDEN_SENSOR_SUFFIXES
+        )
         if (
             drop_select
             or drop_button
@@ -93,6 +102,8 @@ def async_remove_replaced_legacy_entities(
             or drop_switch
             or drop_doorbell
             or drop_motion_event
+            or drop_lock
+            or drop_sensor
         ):
             registry.async_remove(entity_entry.entity_id)
 
@@ -146,13 +157,17 @@ def async_remove_ungated_push_entities(hass: HomeAssistant, entry: ConfigEntry) 
     """
     coordinator = entry.runtime_data.coordinator
     from .binary_sensor import _iter_motion_sensors
-    from .event import _iter_call_events
+    from .event import _iter_call_events, _iter_detection_events
 
     allowed_motion = {
         imou_life_device_key(device) for _, device in _iter_motion_sensors(coordinator)
     }
     allowed_call = {
         imou_life_device_key(device) for _, device in _iter_call_events(coordinator)
+    }
+    allowed_detection = {
+        imou_life_device_key(device)
+        for _, device in _iter_detection_events(coordinator)
     }
     known = set(coordinator.devices_by_key)
     registry = er.async_get(hass)
@@ -162,13 +177,21 @@ def async_remove_ungated_push_entities(hass: HomeAssistant, entry: ConfigEntry) 
         if not sep or device_key not in known:
             continue
         drop = (
-            entity_entry.domain == "binary_sensor"
-            and entity_type == PARAM_MOTION
-            and device_key not in allowed_motion
-        ) or (
-            entity_entry.domain == "event"
-            and entity_type == PARAM_CALL
-            and device_key not in allowed_call
+            (
+                entity_entry.domain == "binary_sensor"
+                and entity_type == PARAM_MOTION
+                and device_key not in allowed_motion
+            )
+            or (
+                entity_entry.domain == "event"
+                and entity_type == PARAM_CALL
+                and device_key not in allowed_call
+            )
+            or (
+                entity_entry.domain == "event"
+                and entity_type == PARAM_DETECTION
+                and device_key not in allowed_detection
+            )
         )
         if drop:
             registry.async_remove(entity_entry.entity_id)
@@ -343,8 +366,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
     from .repairs import async_delete_decrypt_library_issues, async_delete_quota_issue
 
     _LOGGER.debug("Unloading entry %s", entry.entry_id)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
     async_delete_quota_issue(hass, entry)
-    if len(hass.config_entries.async_entries(DOMAIN)) <= 1:
+    other_active = any(
+        candidate.entry_id != entry.entry_id
+        and candidate.state
+        in (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
+        for candidate in hass.config_entries.async_entries(DOMAIN)
+    )
+    if not other_active:
         async_delete_decrypt_library_issues(hass)
         if hass.services.has_service(DOMAIN, SERVICE_DEVICE_SNAP_DETECT):
             hass.services.async_remove(DOMAIN, SERVICE_DEVICE_SNAP_DETECT)
@@ -352,8 +383,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ImouConfigEntry) -> boo
             hass.services.async_remove(DOMAIN, SERVICE_SEARCH_AI_ALARMS)
         if hass.services.has_service(DOMAIN, SERVICE_REFRESH_AI_INSIGHT_BRIEFING):
             hass.services.async_remove(DOMAIN, SERVICE_REFRESH_AI_INSIGHT_BRIEFING)
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        return False
     await async_unload_insight_dashboard(hass, entry)
     await async_remove_record_playback_sources(hass, entry.entry_id)
     await async_remove_record_hls_proxy_sessions(hass, entry.entry_id)

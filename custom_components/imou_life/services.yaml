@@ -13,6 +13,39 @@ control_move_ptz:
           min: 100
           max: 10000
           unit_of_measurement: ms
+control_location_ptz:
+  target:
+    entity:
+      domain: camera
+      integration: imou_life
+  fields:
+    horizontal:
+      required: true
+      default: 0
+      example: 0
+      selector:
+        number:
+          min: -1
+          max: 1
+          step: 0.1
+    vertical:
+      required: true
+      default: 0
+      example: 0
+      selector:
+        number:
+          min: -1
+          max: 1
+          step: 0.1
+    zoom:
+      required: true
+      default: 0
+      example: 0
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.1
 device_snap_detect:
   target:
     device:

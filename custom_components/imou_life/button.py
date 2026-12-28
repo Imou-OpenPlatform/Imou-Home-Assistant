@@ -125,7 +125,7 @@ class ImouButton(ImouEntity, ButtonEntity):
 
     @property
     def icon(self) -> str | None:
-        """Return the snapshot detection icon."""
+        """Return button icons for actions without a device class."""
         if self._entity_type == PARAM_SNAP_DETECT:
             return "mdi:image-search"
         return None
@@ -146,7 +146,9 @@ class ImouButton(ImouEntity, ButtonEntity):
 
     async def async_handle_control_move_ptz(self, duration: int) -> None:
         """Service: move PTZ for the given duration."""
-        _LOGGER.debug("PTZ move for %ss on entity type %s", duration, self._entity_type)
+        _LOGGER.debug(
+            "PTZ move for %sms on entity type %s", duration, self._entity_type
+        )
         if PARAM_PTZ not in self._entity_type:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,

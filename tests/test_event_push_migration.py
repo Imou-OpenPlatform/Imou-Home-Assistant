@@ -152,7 +152,7 @@ async def test_setup_keeps_legacy_option_for_retry_when_cloud_sync_fails(
 async def test_setup_skips_cloud_write_when_capability_event_already_subscribed(
     hass: HomeAssistant,
 ) -> None:
-    """When the cloud already has capabilityEvent, only local options are persisted."""
+    """Skip cloud write when capabilityEvent and alarm are already subscribed."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         data={**USER_INPUT, PARAM_WEBHOOK_ID: "wh-already"},
@@ -165,7 +165,7 @@ async def test_setup_skips_cloud_write_when_capability_event_already_subscribed(
     entry.add_to_hass(hass)
     client = MagicMock()
     client.async_get_message_callback = AsyncMock(
-        return_value={"callbackFlag": "capabilityEvent,deviceStatus"}
+        return_value={"callbackFlag": "alarm,capabilityEvent,deviceStatus"}
     )
     client.async_set_message_callback = AsyncMock()
     runtime = ImouRuntimeData(coordinator=MagicMock())
@@ -182,6 +182,53 @@ async def test_setup_skips_cloud_write_when_capability_event_already_subscribed(
         EVENT_PUSH_TYPE_CAPABILITY_EVENT,
         EVENT_PUSH_TYPE_DEVICE_STATUS,
     ]
+
+
+@pytest.mark.usefixtures("enable_custom_integrations")
+async def test_setup_adds_companion_alarm_flag_for_2_0_4_install(
+    hass: HomeAssistant,
+) -> None:
+    """A 2.0.x install with only capabilityEvent on cloud adds alarm once."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={**USER_INPUT, PARAM_WEBHOOK_ID: "wh-204"},
+        options={
+            PARAM_ENABLE_EVENT_PUSH: True,
+            PARAM_EVENT_PUSH_TYPES: [
+                EVENT_PUSH_TYPE_CAPABILITY_EVENT,
+                EVENT_PUSH_TYPE_DEVICE_STATUS,
+            ],
+            "capability_event_cloud_synced": True,
+        },
+        version=2,
+    )
+    entry.add_to_hass(hass)
+    client = MagicMock()
+    client.async_get_message_callback = AsyncMock(
+        return_value={
+            "callbackFlag": "capabilityEvent,deviceStatus",
+            "callbackUrl": "https://cloud.example.test/api/webhook/wh-204",
+        }
+    )
+    client.async_set_message_callback = AsyncMock()
+    runtime = ImouRuntimeData(coordinator=MagicMock())
+
+    with patch(
+        "custom_components.imou_life.event_push.async_register_imou_webhook",
+        return_value="https://local.example.test/api/webhook/wh-204",
+    ):
+        await async_setup_event_push(hass, entry, client, runtime)
+        await async_setup_event_push(hass, entry, client, runtime)
+
+    client.async_get_message_callback.assert_awaited_once()
+    client.async_set_message_callback.assert_awaited_once_with(
+        status="on",
+        callback_url="https://cloud.example.test/api/webhook/wh-204",
+        callback_flag=["alarm", "capabilityEvent", "deviceStatus"],
+        base_push=BASE_PUSH_ALWAYS,
+    )
+    assert entry.options["compat_alarm_flag_added"] is True
+    assert entry.options["compat_alarm_cloud_synced"] is True
 
 
 @pytest.mark.usefixtures("enable_custom_integrations")

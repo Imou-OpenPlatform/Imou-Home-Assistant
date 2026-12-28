@@ -122,13 +122,27 @@ class CountdownTracker:
         if written is not None and monotonic() - written < _WRITE_GUARD_SECONDS:
             return
         cloud = parse_countdown_minutes(device)
+        if cloud == 0 and not self.tracks(device_key):
+            return
         if (
             self.tracks(device_key)
             and abs(cloud - self.remaining_minutes(device_key)) <= 1
         ):
             return
         self._written_at.pop(device_key, None)
-        self.start_minutes(hass, coordinator, device_key, cloud)
+        self._cancel_expire(device_key)
+        if cloud <= 0:
+            self._ends.pop(device_key, None)
+            self._local_expired.add(device_key)
+            self._maybe_stop_tick()
+            return
+        self._local_expired.discard(device_key)
+        self._arm(
+            hass,
+            coordinator,
+            device_key,
+            dt_util.utcnow() + timedelta(minutes=cloud),
+        )
 
     def sync_all(
         self, hass: HomeAssistant, coordinator: ImouDataUpdateCoordinator

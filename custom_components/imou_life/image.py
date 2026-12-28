@@ -6,12 +6,13 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.components.image import ImageEntity
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 from pyimouapi2.ha_device import ImouHaDevice
 
-from .const import EVENT_IMOU_ALARM, PARAM_ALARM_PICTURE
+from .const import EVENT_IMOU_ALARM, PARAM_ALARM_PICTURE, SIGNAL_IMOU_ALARM_THUMBNAIL
 from .coordinator import ImouConfigEntry, ImouDataUpdateCoordinator
 from .entity import ImouEntity, async_add_imou_entities
 from .helpers import camera_channel_devices, decrypt_pictures_active
@@ -79,6 +80,13 @@ class ImouAlarmImage(ImouEntity, ImageEntity):
         self.async_on_remove(
             self.hass.bus.async_listen(EVENT_IMOU_ALARM, self._async_handle_alarm)
         )
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass,
+                SIGNAL_IMOU_ALARM_THUMBNAIL,
+                self._handle_thumbnail_signal,
+            )
+        )
 
     def _apply_image(
         self, jpeg: bytes, *, last_updated: datetime | None = None
@@ -88,9 +96,19 @@ class ImouAlarmImage(ImouEntity, ImageEntity):
         self._cached_image = None
         self._attr_image_last_updated = last_updated or dt_util.utcnow()
 
+    @callback
+    def _handle_thumbnail_signal(self, event_data: dict[str, Any]) -> None:
+        """Schedule image adoption when webhook thumbnail decryption finishes."""
+        self.hass.async_create_task(
+            self._async_apply_thumbnail(event_data), eager_start=True
+        )
+
     async def _async_handle_alarm(self, event: Event[dict[str, Any]]) -> None:
+        """Load a decrypted still attached directly to an alarm event."""
+        await self._async_apply_thumbnail(event.data)
+
+    async def _async_apply_thumbnail(self, event_data: dict[str, Any]) -> None:
         """Load a newly decrypted still for this camera."""
-        event_data = event.data
         if not self._event_matches_this_device(event_data):
             return
         thumbnail_path = event_data.get("thumbnail_path")

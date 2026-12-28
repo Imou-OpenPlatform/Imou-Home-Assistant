@@ -42,6 +42,8 @@ class ImouRuntimeData:
     push_unhandled_last_reason: str | None = None
     push_unhandled_last_msg_type: str | None = None
     local_record_started_at: dict[str, float] = field(default_factory=dict)
+    # Short-window dedup for call/lock pushes keyed by (device_id, channel, kind).
+    recent_push_dedup: dict[tuple[str, str, str], float] = field(default_factory=dict)
     pic_decoder: LCOpenPicDecoder | None = None
     pic_decoder_failed: bool = False
     # Options that force unload/setup when they change. Soft keys (passwords,

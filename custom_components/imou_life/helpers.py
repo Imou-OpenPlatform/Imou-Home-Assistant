@@ -14,6 +14,7 @@ from homeassistant.helpers import translation
 from homeassistant.helpers.selector import SelectOptionDict
 from pyimouapi2.device import ImouDeviceSummary
 from pyimouapi2.ha_device import ImouHaDevice
+from pyimouapi2.openapi import ImouOpenApiClient
 
 from .const import (
     DEFAULT_DORMANT_WRITE_RETRY_WAIT,
@@ -342,9 +343,9 @@ def default_notify_service_targets(hass: HomeAssistant) -> list[str]:
     """
     targets = ["notify.persistent_notification"]
     notify = hass.services.async_services().get("notify", {})
-    for name in notify:
-        if name.startswith("mobile_app_"):
-            targets.append(f"notify.{name}")
+    targets.extend(
+        f"notify.{name}" for name in notify if name.startswith("mobile_app_")
+    )
     return sorted(targets)
 
 
@@ -442,7 +443,9 @@ def notify_service_selector_options(
     return [SelectOptionDict(value=item, label=labels[item]) for item in sorted(labels)]
 
 
-async def async_build_device_map(hass: HomeAssistant, api_client) -> dict[str, str]:
+async def async_build_device_map(
+    hass: HomeAssistant, api_client: ImouOpenApiClient
+) -> dict[str, str]:
     """Fetch device summaries and return {device_id: label}."""
     from pyimouapi2.device import ImouDeviceManager
 

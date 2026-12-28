@@ -20,6 +20,7 @@ from aiohttp import ClientError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.network import NoURLAvailableError, get_url
+from pyimouapi2.exceptions import InvalidAppIdOrSecretException
 from pyimouapi2.pic_decode import (
     CLIENT_LIB,
     SDK_LIB,
@@ -95,8 +96,8 @@ def persist_last_alarm_image(hass: HomeAssistant, device_key: str, jpeg: bytes) 
     dest = last_alarm_image_path(hass, device_key)
     if dest is None:
         return
-    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(jpeg)
     except OSError:
         _LOGGER.debug("Could not persist last alarm image for %s", device_key)
@@ -271,6 +272,8 @@ async def async_remember_picture_passwords(
         runtime.picture_password_ready.add(device_id)
         try:
             key = await client.async_get_play_token_key(device_id)
+        except InvalidAppIdOrSecretException:
+            raise
         except Exception:
             _LOGGER.warning("Picture password was not read for %s", device_id)
             continue
